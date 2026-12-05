@@ -1,0 +1,194 @@
+-- overcooked-loop.hypercubical — Zero-GCC, Zero-Libc Standalone Linux ELF64 Overcooked Observation-Fiber Engine
+-- Synthesized directly from De Morgan cubical type theory to raw x86-64 machine code + Linux syscalls (#build-loop):
+--   * Constant-time branchless 64-bit hardware pipelines (zero data-dependent branches inside the kernel)
+--   * Maintains persistent PartnerStandpoint observation fiber (`fiber : Int64`) & tick counter in bounded memory
+--   * Executes exact Top-2x2 conflict-masked comparative-advantage assignment, monotone observation-fiber refinement,
+--     and 3x3 vertex/edge-swap collision-free joint step selection via parallel bit-plane ctz4
+--   * Reads 32-byte state frames from fd 0, writes 8-byte certified action+fiber+tick words to fd 1.
+
+import "../../lib/library.hypercubical"
+
+le8-32L : le 8 32
+le8-32L = (24 , λ i → 32)
+
+le16-32L : le 16 32
+le16-32L = (16 , λ i → 32)
+
+le24-32L : le 24 32
+le24-32L = (8 , λ i → 32)
+
+data OcLoopSt = oc-loop-st (fiber : Int64) (ticks : Int64)
+
+oc-loop-init : OcLoopSt
+oc-loop-init = oc-loop-st (i64 #15) (i64 #0)
+
+oc-loop-copy : OcLoopSt → OcLoopSt
+oc-loop-copy s = case s of
+  oc-loop-st f t → oc-loop-st f t
+
+oc-loop-copy-id : (s : OcLoopSt) → oc-loop-copy s ≡ s
+oc-loop-copy-id s = case s return (λ q → oc-loop-copy q ≡ q) of
+  oc-loop-st f t → λ i → oc-loop-st f t
+
+-- Linear-use non-zero & zero indicators for 0 <= x < 2^62 (`x` read ONCE -> zero AST duplication)
+oc-i64-nz : Int64 → Int64
+oc-i64-nz x = i64and (i64shr (i64sub (i64 #0) x) (i64 #63)) (i64 #1)
+
+oc-i64-ez : Int64 → Int64
+oc-i64-ez x = i64sub (i64 #1) (oc-i64-nz x)
+
+oc-i64-eq-bit : Int64 → Int64 → Int64
+oc-i64-eq-bit x y =
+  let d = i64sub x y
+  in oc-i64-ez (i64mul d d)
+
+oc-i64-lt-bit : Int64 → Int64 → Int64
+oc-i64-lt-bit x y =
+  i64and (i64shr (i64sub x y) (i64 #63)) (i64 #1)
+
+oc-i64-sel : Int64 → Int64 → Int64 → Int64
+oc-i64-sel bit t f0 =
+  let f = f0
+      mask = i64sub (i64 #0) bit
+  in i64add f (i64and (i64sub t f) mask)
+
+oc-i64-min : Int64 → Int64 → Int64
+oc-i64-min a0 b0 =
+  let a = a0
+      b = b0
+  in oc-i64-sel (oc-i64-lt-bit a b) a b
+
+-- 1. Branchless 2-agent vertex & edge-swap collision indicator (1 = collision, 0 = safe)
+oc-i64-collide : Int64 → Int64 → Int64 → Int64 → Int64
+oc-i64-collide o0 o1 n0 n1 =
+  let vert = oc-i64-eq-bit n0 n1
+      swap = i64and (oc-i64-eq-bit n0 o1) (oc-i64-eq-bit n1 o0)
+  in oc-i64-nz (i64add vert swap)
+
+-- 2. Branchless monotone 4-bit PartnerStandpoint observation-fiber refinement
+oc-i64-fiber-step : Int64 → Int64 → Int64
+oc-i64-fiber-step fib0 flags0 =
+  let fib = fib0
+      flags = flags0
+      b_hx = i64and flags (i64 #1)
+      b_cnt = i64and (i64shr flags (i64 #1)) (i64 #1)
+      b_ign = i64and (i64shr flags (i64 #2)) (i64 #1)
+      b_rst = i64and (i64shr flags (i64 #3)) (i64 #1)
+      f1 = oc-i64-sel b_cnt (i64or (i64and fib (i64 #14)) (i64 #2)) fib
+      f2 = oc-i64-sel b_ign (i64or (i64and f1 (i64 #13)) (i64 #1)) f1
+      f3 = oc-i64-sel b_hx (i64or (i64and f2 (i64 #7)) (i64 #6)) f2
+      f4 = oc-i64-sel (oc-i64-ez f3) (i64 #15) f3
+  in oc-i64-sel b_rst (i64 #15) f4
+
+-- 3. Exact 2-Agent Top-2x2 Comparative-Advantage Assignment
+oc-i64-slot15 : Int64 → Int64 → Int64
+oc-i64-slot15 packed idx =
+  i64and (i64shr packed (i64mul idx (i64 #15))) (i64 #32767)
+
+oc-i64-pair-score : Int64 → Int64 → Int64 → Int64 → Int64 → Int64
+oc-i64-pair-score c0i c1j cmask i j =
+  let conf = i64and (i64shr cmask (i64add (i64mul i (i64 #4)) j)) (i64 #1)
+      valid = i64or (i64shl (i64add c0i c1j) (i64 #8)) (i64or (i64shl j (i64 #4)) i)
+  in oc-i64-sel conf (i64 #1677721600) valid
+
+oc-i64-assign-best : Int64 → Int64 → Int64 → Int64
+oc-i64-assign-best c0p c1p cmask =
+  let a0 = oc-i64-slot15 c0p (i64 #0)
+      a1 = oc-i64-slot15 c0p (i64 #1)
+      b0 = oc-i64-slot15 c1p (i64 #0)
+      b1 = oc-i64-slot15 c1p (i64 #1)
+      p00 = oc-i64-pair-score a0 b0 cmask (i64 #0) (i64 #0)
+      p01 = oc-i64-pair-score a0 b1 cmask (i64 #0) (i64 #1)
+      p10 = oc-i64-pair-score a1 b0 cmask (i64 #1) (i64 #0)
+      p11 = oc-i64-pair-score a1 b1 cmask (i64 #1) (i64 #1)
+  in oc-i64-min (oc-i64-min p00 p01) (oc-i64-min p10 p11)
+
+-- 4. Ranked 3x3 collision-free joint step selector via single bitmask + parallel bit-plane ctz4
+--    Chef 0 candidates in bits 0..17 (3 x 6b), Chef 1 candidates in bits 18..35 (3 x 6b).
+--    Pair (k0, k1) sits at bit ((k0 << 2) | k1) in 0..10; bit 10 = (2,2) = (STAY, STAY) fallback.
+oc-i64-cand-cell : Int64 → Int64 → Int64 → Int64
+oc-i64-cand-cell targets base k =
+  i64and (i64shr targets (i64add base (i64mul k (i64 #6)))) (i64 #63)
+
+oc-i64-safe-bit : Int64 → Int64 → Int64 → Int64 → Int64 → Int64
+oc-i64-safe-bit o0 o1 n0 n1 shift =
+  i64shl (i64sub (i64 #1) (oc-i64-collide o0 o1 n0 n1)) shift
+
+oc-i64-row3 : Int64 → Int64 → Int64 → Int64 → Int64 → Int64 → Int64 → Int64
+oc-i64-row3 o0 o1 p0k p10 p11 p12 base =
+  i64or (oc-i64-safe-bit o0 o1 p0k p10 base)
+    (i64or (oc-i64-safe-bit o0 o1 p0k p11 (i64add base (i64 #1)))
+           (oc-i64-safe-bit o0 o1 p0k p12 (i64add base (i64 #2))))
+
+oc-i64-ctz4 : Int64 → Int64
+oc-i64-ctz4 lsb =
+  let b0 = oc-i64-nz (i64and lsb (i64 #43690))
+      b1 = i64shl (oc-i64-nz (i64and lsb (i64 #52428))) (i64 #1)
+      b2 = i64shl (oc-i64-nz (i64and lsb (i64 #61680))) (i64 #2)
+      b3 = i64shl (oc-i64-nz (i64and lsb (i64 #65280))) (i64 #3)
+  in i64add (i64add b0 b1) (i64add b2 b3)
+
+oc-i64-safe-joint-act : Int64 → Int64 → Int64 → Int64
+oc-i64-safe-joint-act o0 o1 tg =
+  let p00 = oc-i64-cand-cell tg (i64 #0) (i64 #0)
+      p01 = oc-i64-cand-cell tg (i64 #0) (i64 #1)
+      p02 = oc-i64-cand-cell tg (i64 #0) (i64 #2)
+      p10 = oc-i64-cand-cell tg (i64 #18) (i64 #0)
+      p11 = oc-i64-cand-cell tg (i64 #18) (i64 #1)
+      p12 = oc-i64-cand-cell tg (i64 #18) (i64 #2)
+      m0 = oc-i64-row3 o0 o1 p00 p10 p11 p12 (i64 #0)
+      m1 = oc-i64-row3 o0 o1 p01 p10 p11 p12 (i64 #4)
+      m2 = oc-i64-row3 o0 o1 p02 p10 p11 p12 (i64 #8)
+      mask = i64or (i64 #1024) (i64or m0 (i64or m1 m2))
+      lsb = i64and mask (i64sub (i64 #0) mask)
+      idx = oc-i64-ctz4 lsb
+      k0 = i64shr idx (i64 #2)
+      k1 = i64and idx (i64 #3)
+  in i64or k0 (i64shl k1 (i64 #4))
+
+-- Compute new loop state & 8-byte single-word output frame from 32-byte input frame
+oc-loop-upd : OcLoopSt → Bytes 32 → OcLoopSt
+oc-loop-upd s m = case s of
+  oc-loop-st fib t →
+    let w0 = load64 32 m 0 le8-32L
+        flags = i64and (i64shr w0 (i64 #24)) (i64 #255)
+        nfib = oc-i64-fiber-step fib flags
+    in oc-loop-st nfib (i64add t (i64 #1))
+
+oc-loop-out : OcLoopSt → Bytes 32 → Bytes 8
+oc-loop-out s m = case s of
+  oc-loop-st fib t →
+    let w0 = load64 32 m 0 le8-32L
+        c0p = load64 32 m 8 le16-32L
+        c1p = load64 32 m 16 le24-32L
+        targets = load64 32 m 24 (le-refl 32)
+        o0 = i64and (i64shr w0 (i64 #8)) (i64 #255)
+        o1 = i64and (i64shr w0 (i64 #16)) (i64 #255)
+        flags = i64and (i64shr w0 (i64 #24)) (i64 #255)
+        cmask = i64and (i64shr w0 (i64 #32)) (i64 #65535)
+        nfib = oc-i64-fiber-step fib flags
+        nticks = i64and (i64add t (i64 #1)) (i64 #16777215)
+        best = oc-i64-assign-best c0p c1p cmask
+        acts = oc-i64-safe-joint-act o0 o1 targets
+        out0 = i64or (i64and best (i64 #255))
+               (i64or (i64shl acts (i64 #8))
+                 (i64or (i64shl (i64and (i64shr best (i64 #8)) (i64 #65535)) (i64 #16))
+                   (i64or (i64shl nfib (i64 #32))
+                          (i64shl nticks (i64 #40)))))
+    in store64 8 (bytes 8) 0 (le-refl 8) out0
+
+oc-loop-step : OcLoopSt → Step W OcLoopSt
+oc-loop-step s = to-step {W} {OcLoopSt}
+  (bind {lzero} {W} {Word × Bytes 32} {OcLoopSt} (read #0 32) (λ r →
+     if %wlt (fst r) #32
+       then bind {lzero} {W} {Unit} {OcLoopSt} (exit #0) (λ u → ret {lzero} {W} {OcLoopSt} s)
+       else bind {lzero} {W} {Word} {OcLoopSt} (write #1 8 (oc-loop-out s (snd r)))
+              (λ w → ret {lzero} {W} {OcLoopSt} (oc-loop-upd s (snd r)))))
+
+#safe oc-loop-copy-id
+#safe oc-i64-collide
+#safe oc-i64-fiber-step
+#safe oc-i64-assign-best
+#safe oc-i64-safe-joint-act
+
+#build-loop oc-loop-init oc-loop-step oc-loop-copy oc-loop-copy-id "build/overcooked-hx"
