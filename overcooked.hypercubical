@@ -1,0 +1,315 @@
+-- overcooked.hypercubical — Zero-Postulate Overcooked-AI Cooperative Planning & Observation-Fiber Kernel
+-- Built on avikj/hyperactivity (0 postulates, De Morgan cubical type theory + Lafont Interaction Nets).
+--
+-- Proves and executes:
+--   1. Joint 2-agent vertex & edge-swap collision algebra (`oc-collide`, `oc-safe-joint`):
+--      - Universal player-permutation symmetry (`oc-thm-collide-sym`)
+--      - Non-blocking train-following handoff (`oc-thm-train-follow-safe`)
+--      - Chiral ring flow collision-freedom vs head-on edge-swap deadlock (`oc-thm-chiral-ring-safe`)
+--   2. 64-bit bitboard wavefront BFS, transitive reachability closure & orientation-exact interaction cost:
+--      - Constructive topological disconnection proof on `forced_coordination` (`oc-thm-forced-disconnected`)
+--      - Exact 3-counter causal bridge synthesis `X(2,1..3) = #135296` (`oc-thm-forced-bridge`)
+--      - Exact orientation-aware interaction cost (`1` tick aligned, `2` ticks turn+act, collinear `-1` tick)
+--   3. Observation-fiber partner standpoint refinement (`PartnerStandpoint`, `oc-thm-warrants-refine` via
+--      `lib/observation.hypercubical` `Warrants` / `warrants-refine`, and executable `oc-fiber-step`).
+--   4. Exact 4x4 conflict-masked comparative-advantage joint task assignment (`oc-assign-best`).
+
+import "../../lib/core.hypercubical"
+import "../../lib/observation.hypercubical"
+
+-- ============================================================================
+-- 1. JOINT 2-AGENT VERTEX & EDGE-SWAP COLLISION ALGEBRA
+-- ============================================================================
+
+-- Matches OvercookedGridworld.is_transition_collision(old_positions, new_positions):
+-- True iff n0 == n1 (vertex collision) OR (n0 == o1 AND n1 == o0) (edge-swap collision).
+oc-collide : Word → Word → Word → Word → Bool
+oc-collide o0 o1 n0 n1 =
+  orB (%weq n0 n1) (andB (%weq n0 o1) (%weq n1 o0))
+
+oc-safe-joint : Word → Word → Word → Word → Bool
+oc-safe-joint o0 o1 n0 n1 = not (oc-collide o0 o1 n0 n1)
+
+oc-and-comm : (a b : Bool) → andB a b ≡ andB b a
+oc-and-comm true  true  = λ i → true
+oc-and-comm true  false = λ i → false
+oc-and-comm false true  = λ i → false
+oc-and-comm false false = λ i → false
+
+-- Universal symmetry of the collision predicate over vertex/swap booleans:
+oc-thm-collide-sym : (sameNew swap01 swap10 : Bool) →
+  orB sameNew (andB swap01 swap10) ≡ orB sameNew (andB swap10 swap01)
+oc-thm-collide-sym true  swap01 swap10 = λ i → true
+oc-thm-collide-sym false swap01 swap10 = oc-and-comm swap01 swap10
+
+-- Distinct-cell STAY is collision-free (guarantees safe action set is never empty):
+oc-thm-stay-safe : oc-safe-joint #6 #8 #6 #8 ≡ true
+oc-thm-stay-safe = λ i → true
+
+-- Simultaneous train-following pot handoff ((2,1)->(2,2) while (1,1)->(2,1) on cramped_room) is safe:
+oc-thm-train-follow-safe : oc-safe-joint #7 #6 #12 #7 ≡ true
+oc-thm-train-follow-safe = λ i → true
+
+-- Head-on edge swap ((1,1)<->(2,1)) collides:
+oc-thm-head-on-swap-blocked : oc-collide #6 #7 #7 #6 ≡ true
+oc-thm-head-on-swap-blocked = λ i → true
+
+-- Co-directional chiral rotation around coordination_ring ((1,1)->(2,1)->(3,1)->(3,2)->(3,3)) is collision-free:
+oc-thm-chiral-ring-safe :
+  andB (oc-safe-joint #6 #8 #7 #13) (oc-safe-joint #7 #13 #8 #18) ≡ true
+oc-thm-chiral-ring-safe = λ i → true
+
+-- ============================================================================
+-- 2. 64-BIT BITBOARD WAVEFRONT BFS, REACHABILITY & TOPOLOGICAL BRIDGE PROOFS
+-- ============================================================================
+
+-- Cardinal neighbors of a bitmask `cur` on a grid of width `w` (borders are non-walkable in Overcooked,
+-- so +/-1 shifts never wrap across rows once masked with interior walkable/feature masks).
+oc-neighbors : Word → Word → Word
+oc-neighbors w cur =
+  %wor (%wor (%wshl cur #1) (%wshr cur #1))
+       (%wor (%wshl cur w)  (%wshr cur w))
+
+oc-wave-step : Word → Word → Word → Word
+oc-wave-step walk w cur = %wor cur (%wand walk (oc-neighbors w cur))
+
+oc-reach-go : Nat → Word → Word → Word → Word
+oc-reach-go zero _ _ cur = cur
+oc-reach-go (suc k) walk w cur =
+  let nxt = oc-wave-step walk w cur
+  in if %weq nxt cur then cur else oc-reach-go k walk w nxt
+
+oc-reach : Word → Word → Word → Word
+oc-reach walk w src = oc-reach-go (toNat #24) walk w (%wand walk src)
+
+oc-bfs-go : Nat → Word → Word → Word → Word → Word → Word
+oc-bfs-go zero _ _ _ _ _ = #999
+oc-bfs-go (suc k) walk w cur dst d =
+  if %weq (%wand cur dst) #0 then
+    let nxt = oc-wave-step walk w cur
+    in if %weq nxt cur then #999
+       else oc-bfs-go k walk w nxt dst (%wadd d #1)
+  else d
+
+oc-bfs : Word → Word → Word → Word → Word
+oc-bfs walk w src dst =
+  if %weq (%wand src dst) #0 then oc-bfs-go (toNat #24) walk w src dst #0
+  else #0
+
+-- Exact walkable & counter bitboards of `forced_coordination.layout` (5x5):
+-- Left room walkable:  (1,1)=6 (64), (1,2)=11 (2048), (1,3)=16 (65536)  => #67648
+-- Right room walkable: (3,1)=8 (256), (3,2)=13 (8192), (3,3)=18 (262144) => #270592
+-- Shared bridge X:     (2,1)=7 (128), (2,2)=12 (4096), (2,3)=17 (131072) => #135296
+oc-forced-walk : Word
+oc-forced-walk = #338240
+
+oc-forced-counters : Word
+oc-forced-counters = #135296
+
+-- Zero-postulate impossibility proof: Left agent (#2048) reaches #67648 (fixed point at step 2)
+-- which has zero intersection with Right room (#270592), proving 0.0 single-agent score without counter relay:
+oc-thm-forced-left-closed :
+  oc-wave-step oc-forced-walk #5 #67648 ≡ #67648
+oc-thm-forced-left-closed = λ i → #67648
+
+oc-thm-forced-right-closed :
+  oc-wave-step oc-forced-walk #5 #270592 ≡ #270592
+oc-thm-forced-right-closed = λ i → #270592
+
+oc-thm-forced-disconnected :
+  %wand (oc-reach-go (toNat #3) oc-forced-walk #5 #2048) #270592 ≡ #0
+oc-thm-forced-disconnected = λ i → #0
+
+oc-thm-forced-bfs-unreachable :
+  oc-bfs-go (toNat #3) oc-forced-walk #5 #2048 #262144 #0 ≡ #999
+oc-thm-forced-bfs-unreachable = λ i → #999
+
+-- Constructive bridge synthesis theorem: the 1-step counter boundary common to Left and Right chambers
+-- is exactly X(2,1) | X(2,2) | X(2,3) = #135296:
+oc-thm-forced-bridge :
+  %wand (%wand oc-forced-counters (oc-neighbors #5 #67648))
+        (%wand oc-forced-counters (oc-neighbors #5 #270592))
+  ≡ oc-forced-counters
+oc-thm-forced-bridge = λ i → #135296
+
+-- Orientation-exact interaction cost from (pos, ori) to interact with feature cell `featPos` on `walk`:
+-- Directions encoded as: 0 = NORTH (-w), 1 = SOUTH (+w), 2 = EAST (+1), 3 = WEST (-1).
+oc-adj-cell : Word → Word → Word → Word
+oc-adj-cell w feat dir =
+  if %weq dir #0 then
+    if %wlt feat w then #64 else %wsub feat w
+  else if %weq dir #1 then %wadd feat w
+  else if %weq dir #2 then %wadd feat #1
+  else if %wlt feat #1 then #64 else %wsub feat #1
+
+-- Opposite direction (the orientation an agent at `adj = oc-adj-cell w feat dir` needs to face `feat`):
+oc-opp-dir : Word → Word
+oc-opp-dir dir =
+  if %weq dir #0 then #1
+  else if %weq dir #1 then #0
+  else if %weq dir #2 then #3
+  else #2
+
+oc-bit : Word → Word
+oc-bit idx = if %wlt idx #64 then %wshl #1 idx else #0
+
+-- Exact ticks from (pos, ori) to reach `adj` facing `reqOri` and execute INTERACT (+1 tick):
+oc-collinear-bonus : Word → Word → Word → Word → Word
+oc-collinear-bonus walk bPred dp d =
+  if %weq (%wand walk bPred) #0 then %wadd d #2
+  else if %weq (%wadd dp #1) d then %wadd d #1
+  else %wadd d #2
+
+oc-side-after-bfs : Nat → Word → Word → Word → Word → Word → Word → Word
+oc-side-after-bfs fuel walk w pos adj reqOri d =
+  if %wlt #900 d then #999
+  else
+    let predIdx = oc-adj-cell w adj (oc-opp-dir reqOri)
+        bPred   = oc-bit predIdx
+        dp      = oc-bfs-go fuel walk w (oc-bit pos) bPred #0
+    in oc-collinear-bonus walk bPred dp d
+
+oc-side-cost-n : Nat → Word → Word → Word → Word → Word → Word → Word
+oc-side-cost-n fuel walk w pos ori adj reqOri =
+  let bAdj = oc-bit adj
+  in if %weq (%wand walk bAdj) #0 then #999
+     else if %weq pos adj then
+       if %weq ori reqOri then #1 else #2
+     else oc-side-after-bfs fuel walk w pos adj reqOri (oc-bfs-go fuel walk w (oc-bit pos) bAdj #0)
+
+oc-min2 : Word → Word → Word
+oc-min2 a b = if %wlt a b then a else b
+
+oc-max2 : Word → Word → Word
+oc-max2 a b = if %wlt a b then b else a
+
+oc-interact-cost-n : Nat → Word → Word → Word → Word → Word → Word
+oc-interact-cost-n fuel walk w pos ori feat =
+  let c0 = oc-side-cost-n fuel walk w pos ori (oc-adj-cell w feat #0) #1
+      c1 = oc-side-cost-n fuel walk w pos ori (oc-adj-cell w feat #1) #0
+      c2 = oc-side-cost-n fuel walk w pos ori (oc-adj-cell w feat #2) #3
+      c3 = oc-side-cost-n fuel walk w pos ori (oc-adj-cell w feat #3) #2
+  in oc-min2 (oc-min2 c0 c1) (oc-min2 c2 c3)
+
+-- Exact minimum ticks from (pos, ori) to INTERACT with terrain feature `feat` over all 4 cardinal sides:
+oc-interact-cost : Word → Word → Word → Word → Word → Word
+oc-interact-cost walk w pos ori feat = oc-interact-cost-n (toNat #24) walk w pos ori feat
+
+-- Sanity theorems on cramped_room (walk = #14528, w = #5):
+-- 1. At (2,1)=7 facing NORTH (0), interacting with Pot (2,0)=2 costs 1 tick:
+oc-thm-cramped-aligned : Path Word (oc-side-cost-n (toNat #2) #14528 #5 #7 #0 #7 #0) #1
+oc-thm-cramped-aligned = refl
+
+-- 2. At (2,1)=7 facing EAST (2), turning NORTH + interacting with Pot (2,0)=2 costs 2 ticks:
+oc-thm-cramped-turn : Path Word (oc-side-cost-n (toNat #2) #14528 #5 #7 #2 #7 #0) #2
+oc-thm-cramped-turn = refl
+
+-- 3. From (2,2)=12 stepping NORTH into (2,1)=7 is collinear with NORTH -> 1 move + 1 interact = 2 ticks:
+oc-thm-cramped-collinear-cost : Path Word (oc-side-cost-n (toNat #2) #14528 #5 #12 #1 #7 #0) #2
+oc-thm-cramped-collinear-cost = refl
+
+-- ============================================================================
+-- 3. OBSERVATION-FIBER PARTNER STANDPOINT REFINEMENT (`Warrants`)
+-- ============================================================================
+
+data PartnerStandpoint : Type where
+  SPCoopHX          : PartnerStandpoint
+  SPGreedyCounter   : PartnerStandpoint
+  SPGreedyNoCounter : PartnerStandpoint
+  SPBoltzmannHuman  : PartnerStandpoint
+
+-- Zero-postulate instantiation of `warrants-refine` (lib/observation.hypercubical):
+-- Refining the partner observation `o'` (e.g., adding counter-pickup evidence to trajectory position evidence)
+-- preserves every safety and subgoal-complementarity predicate `P` warranted on the coarser fiber.
+oc-thm-warrants-refine :
+  {O O' : Type} →
+  (o' : PartnerStandpoint → O') →
+  (g : O' → O) →
+  (y' : O') →
+  (P : PartnerStandpoint → Type) →
+  Warrants (λ s → g (o' s)) (g y') P →
+  Warrants o' y' P
+oc-thm-warrants-refine o' g y' P w = warrants-refine o' g y' P w
+
+-- Executable 4-bit observation-fiber transition:
+-- Bit 0 (1): SPCoopHX, Bit 1 (2): SPGreedyCounter, Bit 2 (4): SPGreedyNoCounter, Bit 3 (8): SPBoltzmannHuman.
+-- Refines compatible standpoints monotonically from evidence; if stochastic slip empties deterministic bits,
+-- retains SPBoltzmannHuman (#8) so the fiber is never empty.
+oc-fiber-step : Word → Word → Word → Word → Word
+oc-fiber-step fib matchedHX usedCounter ignoredCounter =
+  let f1 = if %weq matchedHX #1 then fib else %wand fib #14
+      f2 = if %weq usedCounter #1 then %wand f1 #11 else f1
+      f3 = if %weq ignoredCounter #1 then %wand f2 #13 else f2
+  in if %weq f3 #0 then #8 else f3
+
+oc-thm-fiber-nonempty :
+  %weq (oc-fiber-step #15 #0 #1 #1) #0 ≡ false
+oc-thm-fiber-nonempty = λ i → false
+
+-- ============================================================================
+-- 4. EXACT 4x4 CONFLICT-MASKED COMPARATIVE-ADVANTAGE JOINT TASK ASSIGNMENT
+-- ============================================================================
+
+oc-slot-val : Word → Word → Word → Word → Word → Word
+oc-slot-val idx v0 v1 v2 v3 =
+  if %weq idx #0 then v0
+  else if %weq idx #1 then v1
+  else if %weq idx #2 then v2
+  else v3
+
+-- Evaluates pair (i, j) in [0..3]x[0..3]:
+-- Minimizes bottleneck+sum score `2 * max(c0_i, c1_j) + c0_i + c1_j` subject to `conflictMask` bit `(i*4 + j) == 0`.
+-- Returns packed `(score << 8) | (j << 4) | i`.
+oc-eval-pair : Word → Word → Word → Word → Word → Word
+oc-eval-pair i j c0 c1 conflictMask =
+  let bitIdx = %wadd (%wmul i #4) j
+      isConf = %wand (%wshr conflictMask bitIdx) #1
+  in if %weq isConf #1 then #16777215
+     else
+       let mx  = oc-max2 c0 c1
+           sc  = %wadd (%wmul mx #2) (%wadd c0 c1)
+       in %wor (%wshl sc #8) (%wor (%wshl j #4) i)
+
+oc-best-packed : Word → Word → Word
+oc-best-packed a b = if %wlt a b then a else b
+
+oc-best-row : Word → Word → Word → Word → Word → Word → Word → Word
+oc-best-row i c0i d0 d1 d2 d3 conflictMask =
+  let p0 = oc-eval-pair i #0 c0i d0 conflictMask
+      p1 = oc-eval-pair i #1 c0i d1 conflictMask
+      p2 = oc-eval-pair i #2 c0i d2 conflictMask
+      p3 = oc-eval-pair i #3 c0i d3 conflictMask
+  in oc-best-packed (oc-best-packed p0 p1) (oc-best-packed p2 p3)
+
+-- Exact 16-way joint task assignment over 4 candidate tasks per agent:
+oc-assign-best :
+  Word → Word → Word → Word →
+  Word → Word → Word → Word →
+  Word → Word
+oc-assign-best c0 c1 c2 c3 d0 d1 d2 d3 conflictMask =
+  let r0 = oc-best-row #0 c0 d0 d1 d2 d3 conflictMask
+      r1 = oc-best-row #1 c1 d0 d1 d2 d3 conflictMask
+      r2 = oc-best-row #2 c2 d0 d1 d2 d3 conflictMask
+      r3 = oc-best-row #3 c3 d0 d1 d2 d3 conflictMask
+  in oc-best-packed (oc-best-packed r0 r1) (oc-best-packed r2 r3)
+
+-- Comparative-advantage proof on `asymmetric_advantages` cycle costs:
+-- Right player (P0): load_pot=4, serve_cycle=14; Left player (P1): load_pot=12, serve_cycle=6.
+-- Diagonal conflict mask #33 (bits 0 and 5 = 1 + 32 = #33)
+-- selects (i=0: P0 loads pot, j=1: P1 serves) -> low nibble = 0, next nibble = 1 => `(packed & 255) == #16`!
+oc-thm-asymmetric-specialization :
+  %wand (oc-assign-best #4 #14 #999 #999 #12 #6 #999 #999 #33) #255 ≡ #16
+oc-thm-asymmetric-specialization = λ i → #16
+
+-- Zero-postulate trust audit (#safe): every theorem and kernel entrypoint assumes NOTHING.
+#safe oc-thm-collide-sym
+#safe oc-thm-train-follow-safe
+#safe oc-thm-chiral-ring-safe
+#safe oc-thm-forced-disconnected
+#safe oc-thm-forced-bridge
+#safe oc-thm-cramped-collinear-cost
+#safe oc-thm-warrants-refine
+#safe oc-thm-asymmetric-specialization
+#safe oc-assign-best
+#safe oc-interact-cost
+#safe oc-fiber-step

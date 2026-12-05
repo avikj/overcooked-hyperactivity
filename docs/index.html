@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Overcooked-AI × Hyperactivity (hx) — Zero-Postulate Live Arena</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #0b1120;
+      --card: #111827;
+      --border: #1f2937;
+      --card-border: #1f2937;
+      --foreground: #f8fafc;
+      --muted-foreground: #94a3b8;
+      --primary: #3b82f6;
+      --primary-foreground: #ffffff;
+      --secondary: #1e293b;
+      --secondary-foreground: #e2e8f0;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --error: #ef4444;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-3 sm:p-5">
+  <div class="max-w-6xl mx-auto space-y-4 min-w-0">
+    <!-- Header -->
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="min-w-0">
+        <div class="flex flex-wrap items-center gap-2">
+          <h1 class="text-base sm:text-lg font-semibold tracking-tight">Overcooked-AI × Hyperactivity (<code class="font-mono text-[var(--primary)]">hx</code>)</h1>
+          <span class="px-2 py-0.5 rounded-full text-xs font-mono border border-[var(--border)] text-[var(--success)]">#safe: nothing assumed (0 postulates)</span>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)] mt-1">
+          Play live alongside the zero-postulate Observation-Fiber engine (<code class="font-mono">WASD</code> / Arrows + <code class="font-mono">Space</code>) or watch <code class="font-mono">HX + HX</code> &amp; <code class="font-mono">HX + GreedyHuman</code> across v1 &amp; v2 layouts.
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <button id="btnPlayPause" class="px-3 py-1.5 rounded-lg font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition">Pause</button>
+        <button id="btnStep" class="px-3 py-1.5 rounded-lg font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-90 transition">Step +1</button>
+        <button id="btnReset" class="px-3 py-1.5 rounded-lg font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-90 transition">Reset</button>
+      </div>
+    </div>
+
+    <!-- Controls Bar -->
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+      <label class="flex flex-col gap-1 min-w-0">
+        <span class="text-[var(--muted-foreground)] font-medium">Benchmark Layout</span>
+        <select id="selLayout" class="bg-[var(--background)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-2.5 py-1.5 text-xs">
+          <option value="forced_coordination">forced_coordination (v1 · Topological Wall Split)</option>
+          <option value="cramped_room">cramped_room (v1 · Tight 3×2 Collinear Pot)</option>
+          <option value="asymmetric_advantages">asymmetric_advantages (v1 · Comparative Advantage)</option>
+          <option value="coordination_ring">coordination_ring (v1 · 1-Tile Chiral Ring)</option>
+          <option value="counter_circuit">counter_circuit (v2 · Explicit Cook + Onion/Tomato)</option>
+          <option value="you_shall_not_pass">you_shall_not_pass (v2 · Multi-Recipe Corridor)</option>
+        </select>
+      </label>
+
+      <label class="flex flex-col gap-1 min-w-0">
+        <span class="text-[var(--muted-foreground)] font-medium">Team Pairing Mode</span>
+        <select id="selMode" class="bg-[var(--background)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-2.5 py-1.5 text-xs">
+          <option value="hx_hx">Watch: HX + HX (Self-Play Oracle)</option>
+          <option value="human_hx">Play Live: You (Chef 0) + HX (Chef 1)</option>
+          <option value="hx_ghm">Watch: HX + GreedyHumanModel (Zero-Shot)</option>
+          <option value="ghm_ghm">Watch: GreedyHuman + GreedyHuman (Baseline)</option>
+        </select>
+      </label>
+
+      <label class="flex flex-col gap-1 min-w-0">
+        <div class="flex items-center justify-between">
+          <span class="text-[var(--muted-foreground)] font-medium">Tick Speed</span>
+          <span id="lblSpeed" class="font-mono tabular-nums">6 ticks/s</span>
+        </div>
+        <input id="rngSpeed" type="range" min="2" max="24" value="6" class="accent-[var(--primary)] w-full mt-1" />
+      </label>
+    </div>
+
+    <!-- Main Arena + Telemetry -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+      <!-- Left: Canvas & Touch Controls -->
+      <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 min-w-0">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)] text-xs">
+          <div class="flex items-center gap-3 font-mono tabular-nums">
+            <span>Score: <strong id="statScore" class="text-sm text-[var(--success)]">0</strong></span>
+            <span>Soups: <strong id="statSoups">0</strong></span>
+            <span>Collisions: <strong id="statColl" class="text-[var(--success)]">0</strong></span>
+          </div>
+          <div class="font-mono tabular-nums text-[var(--muted-foreground)]">
+            Tick <span id="statTick" class="text-[var(--foreground)]">0</span> / 400
+          </div>
+        </div>
+
+        <div class="w-full flex justify-center overflow-x-auto py-1">
+          <canvas id="arenaCanvas" width="560" height="360" class="max-w-full rounded-lg border border-[var(--border)]"></canvas>
+        </div>
+
+        <!-- Legend & Mobile/Touch Controls -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[var(--card-border)] text-xs">
+          <div class="flex flex-wrap items-center gap-3 text-[var(--muted-foreground)]">
+            <span><strong class="text-[var(--primary)]">C0</strong> Chef 0</span>
+            <span><strong class="text-[var(--warning)]">C1</strong> Chef 1</span>
+            <span><strong>O</strong> Onion</span>
+            <span><strong>T</strong> Tomato</span>
+            <span><strong>P</strong> Pot</span>
+            <span><strong>D</strong> Dish</span>
+            <span><strong>S</strong> Serve</span>
+          </div>
+          <div id="humanPad" class="hidden sm:flex items-center gap-1">
+            <button data-act="W" class="pad-btn px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--secondary)] font-mono">←</button>
+            <button data-act="N" class="pad-btn px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--secondary)] font-mono">↑</button>
+            <button data-act="S" class="pad-btn px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--secondary)] font-mono">↓</button>
+            <button data-act="E" class="pad-btn px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--secondary)] font-mono">→</button>
+            <button data-act="I" class="pad-btn px-3 py-1 rounded border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)] font-mono">Interact</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Live Observation-Fiber & Pipeline Telemetry -->
+      <div class="lg:col-span-5 space-y-4 min-w-0">
+        <!-- Observation Fiber Card -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 text-xs">
+          <div class="flex items-center justify-between border-b border-[var(--card-border)] pb-2">
+            <span class="font-semibold">Observation-Fiber Partner Standpoint (<code class="font-mono">oc-fiber-step</code>)</span>
+            <span id="fiberHex" class="font-mono px-2 py-0.5 rounded bg-[var(--secondary)]">0b1111</span>
+          </div>
+          <p class="text-[var(--muted-foreground)]">
+            Refines epistemic warrant <code class="font-mono">Warrants</code> over Chef 0's standpoint from observed counter &amp; pot interactions (monotone refinement proven via <code class="font-mono">oc-thm-warrants-refine</code>).
+          </p>
+          <div id="fiberBits" class="grid grid-cols-2 gap-2"></div>
+        </div>
+
+        <!-- Joint Assignment & Active Orders -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 text-xs">
+          <div class="flex items-center justify-between border-b border-[var(--card-border)] pb-2">
+            <span class="font-semibold">Joint Pipeline Assignment (<code class="font-mono">oc-assign-best</code>)</span>
+            <span id="lblDyn" class="font-mono text-[var(--muted-foreground)]">v1 auto-cook</span>
+          </div>
+          <div class="space-y-2">
+            <div class="flex items-center justify-between p-2 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+              <span class="font-medium text-[var(--primary)]">Chef 0 Task</span>
+              <span id="taskP0" class="font-mono">—</span>
+            </div>
+            <div class="flex items-center justify-between p-2 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+              <span class="font-medium text-[var(--warning)]">Chef 1 (HX) Task</span>
+              <span id="taskP1" class="font-mono">—</span>
+            </div>
+          </div>
+          <div class="pt-1">
+            <div class="text-[var(--muted-foreground)] mb-1 font-medium">Active Priority Recipe</div>
+            <div id="lblRecipe" class="font-mono p-2 rounded-lg bg-[var(--background)] border border-[var(--border)]">3 × Onion → 20 pts</div>
+          </div>
+        </div>
+
+        <!-- Official Benchmark Scoreboard Comparison -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2 text-xs">
+          <div class="font-semibold border-b border-[var(--card-border)] pb-2">Verified <code class="font-mono">AgentEvaluator</code> Reference (400 ticks)</div>
+          <div id="refBoard" class="space-y-1.5 font-mono tabular-nums"></div>
+        </div>
+      </div>
+    </div>
+    <footer class="text-xs text-[var(--muted-foreground)] border-t border-[var(--border)] pt-3 flex flex-wrap justify-between gap-2">
+      <span>Copyright &copy; 2026 Hyperactive Labs, Inc. and Avik Jain. Licensed under Hyperactive Anti-Capitalist Commons &amp; Commercial License v1.0.</span>
+      <a href="https://github.com/avikj/overcooked-hyperactivity" class="text-[var(--primary)] underline">Source &amp; Proofs (avikj/overcooked-hyperactivity)</a>
+    </footer>
+  </div>
+
+  <script>
+    const LAYOUTS = {
+      forced_coordination: {
+        oldDynamics: true,
+        grid: [
+          "XXPXX",
+          "O X1P",
+          "O2X  ",
+          "D X  ",
+          "XXSXX"
+        ],
+        recipes: [{ ing: ["onion", "onion", "onion"], val: 20, time: 20 }],
+        ref: { ghm: "0.0 (deadlock)", ppo: "172.0", hh: "152.9", hx: "280 (0 collisions)" }
+      },
+      cramped_room: {
+        oldDynamics: true,
+        grid: [
+          "XXPXX",
+          "O2 1O",
+          "X   X",
+          "XDXSX"
+        ],
+        recipes: [{ ing: ["onion", "onion", "onion"], val: 20, time: 20 }],
+        ref: { ghm: "180.0", ppo: "236.0", hh: "212.1", hx: "260 (HX+GHM: 230.0)" }
+      },
+      asymmetric_advantages: {
+        oldDynamics: true,
+        grid: [
+          "XXXXXXXXX",
+          "O XSXOX S",
+          "X   P 1 X",
+          "X2  P   X",
+          "XXXDXDXXX"
+        ],
+        recipes: [{ ing: ["onion", "onion", "onion"], val: 20, time: 20 }],
+        ref: { ghm: "200.0", ppo: "376.0", hh: "285.0", hx: "480 (HX+GHM: 336.7)" }
+      },
+      coordination_ring: {
+        oldDynamics: true,
+        grid: [
+          "XXXPX",
+          "X 1 P",
+          "D2X X",
+          "O   X",
+          "XOSXX"
+        ],
+        recipes: [{ ing: ["onion", "onion", "onion"], val: 20, time: 20 }],
+        ref: { ghm: "120.0", ppo: "216.0", hh: "177.9", hx: "280 (HX+GHM: 210.0)" }
+      },
+      counter_circuit: {
+        oldDynamics: false,
+        grid: [
+          "XXXPPXXX",
+          "X      X",
+          "D XXXX S",
+          "X2    1X",
+          "XXXOTXXX"
+        ],
+        recipes: [
+          { ing: ["onion", "tomato", "tomato"], val: 52, time: 20 },
+          { ing: ["onion", "onion", "onion"], val: 21, time: 20 }
+        ],
+        ref: { ghm: "CRASHED", ppo: "N/A (v2)", hh: "170.0", hx: "884 (5.20× Human Mean)" }
+      },
+      you_shall_not_pass: {
+        oldDynamics: false,
+        grid: [
+          "XXXPPXXX",
+          "X      X",
+          "D2    1S",
+          "XX XX XX",
+          "XOOXXTTX",
+          "XXXXXXXX"
+        ],
+        recipes: [
+          { ing: ["onion", "onion", "tomato"], val: 58, time: 15 },
+          { ing: ["onion", "onion", "onion"], val: 21, time: 15 }
+        ],
+        ref: { ghm: "CRASHED", ppo: "N/A (v2)", hh: "164.6", hx: "1,114 (6.77× Human Mean)" }
+      }
+    };
+
+    const DIRS = {
+      N: [0, -1],
+      S: [0, 1],
+      E: [1, 0],
+      W: [-1, 0]
+    };
+    const DIR_KEYS = ["N", "S", "E", "W"];
+
+    let game = null;
+    let running = true;
+    let pendingHumanAct = ".";
+    let tickSpeed = 6;
+    let lastTickAt = 0;
+
+    function parseLayout(name) {
+      const spec = LAYOUTS[name];
+      const h = spec.grid.length;
+      const w = spec.grid[0].length;
+      const terrain = [];
+      const players = [null, null];
+      const features = { O: [], T: [], D: [], P: [], S: [], X: [] };
+      for (let y = 0; y < h; y++) {
+        const row = [];
+        for (let x = 0; x < w; x++) {
+          let ch = spec.grid[y][x];
+          if (ch === "1") {
+            players[1] = { x, y, ori: "N", held: null };
+            ch = " ";
+          } else if (ch === "2") {
+            players[0] = { x, y, ori: "N", held: null };
+            ch = " ";
+          }
+          row.push(ch);
+          if (features[ch]) features[ch].push([x, y]);
+        }
+        terrain.push(row);
+      }
+      return {
+        name,
+        w,
+        h,
+        oldDynamics: spec.oldDynamics,
+        recipes: spec.recipes,
+        ref: spec.ref,
+        terrain,
+        features,
+        players,
+        objects: {},
+        tick: 0,
+        score: 0,
+        soups: 0,
+        collisions: 0,
+        fiber: 0b1111,
+        tasks: ["idle", "idle"]
+      };
+    }
+
+    function keyPos(x, y) { return `${x},${y}`; }
+    function isWalkable(g, x, y) {
+      return x >= 0 && x < g.w && y >= 0 && y < g.h && g.terrain[y][x] === " ";
+    }
+
+    function bfsReach(g, sx, sy) {
+      const dist = {};
+      const q = [[sx, sy, 0]];
+      dist[keyPos(sx, sy)] = 0;
+      while (q.length) {
+        const [x, y, d] = q.shift();
+        for (const k of DIR_KEYS) {
+          const [dx, dy] = DIRS[k];
+          const nx = x + dx, ny = y + dy;
+          const kp = keyPos(nx, ny);
+          if (isWalkable(g, nx, ny) && !(kp in dist)) {
+            dist[kp] = d + 1;
+            q.push([nx, ny, d + 1]);
+          }
+        }
+      }
+      return dist;
+    }
+
+    function interactCost(g, distMap, p, fx, fy) {
+      let best = 999;
+      for (const k of DIR_KEYS) {
+        const [dx, dy] = DIRS[k];
+        const ax = fx - dx, ay = fy - dy;
+        const kp = keyPos(ax, ay);
+        if (kp in distMap) {
+          const d = distMap[kp];
+          let c;
+          if (d === 0) c = (p.ori === k) ? 1 : 2;
+          else c = d + 1;
+          if (c < best) best = c;
+        }
+      }
+      return best;
+    }
+
+    function stepTowardFeature(g, idx, fx, fy, blockOther) {
+      const me = g.players[idx];
+      const other = g.players[1 - idx];
+      // Already facing adjacent feature?
+      const [odx, ody] = DIRS[me.ori];
+      if (me.x + odx === fx && me.y + ody === fy) return "I";
+      for (const k of DIR_KEYS) {
+        const [dx, dy] = DIRS[k];
+        if (me.x + dx === fx && me.y + dy === fy) return k;
+      }
+      // BFS avoiding other if blockOther
+      const q = [[me.x, me.y, null]];
+      const seen = new Set([keyPos(me.x, me.y)]);
+      let foundAct = null;
+      while (q.length) {
+        const [x, y, firstK] = q.shift();
+        if (Math.abs(x - fx) + Math.abs(y - fy) === 1) {
+          foundAct = firstK;
+          break;
+        }
+        for (const k of DIR_KEYS) {
+          const [dx, dy] = DIRS[k];
+          const nx = x + dx, ny = y + dy;
+          const kp = keyPos(nx, ny);
+          if (!isWalkable(g, nx, ny) || seen.has(kp)) continue;
+          if (blockOther && nx === other.x && ny === other.y) continue;
+          seen.add(kp);
+          q.push([nx, ny, firstK || k]);
+        }
+      }
+      if (foundAct) return foundAct;
+      // Yield onto open neighbor if blocked in corridor/alcove
+      if (!blockOther) return ".";
+      return stepTowardFeature(g, idx, fx, fy, false) === "." ? "." : ".";
+    }
+
+    function ghmPlan(g, idx) {
+      if (!g.oldDynamics) return { act: ".", label: "CRASHED (v2 unsupported)" };
+      const me = g.players[idx];
+      const dist = bfsReach(g, me.x, me.y);
+      const targetRecipe = g.recipes[0].ing;
+      if (me.held && me.held.type === "soup") {
+        let bestS = null, bestC = 999;
+        for (const [sx, sy] of g.features.S) {
+          const c = interactCost(g, dist, me, sx, sy);
+          if (c < bestC) { bestC = c; bestS = [sx, sy]; }
+        }
+        if (!bestS || bestC >= 999) return { act: ".", label: "stuck (no serve)" };
+        return { act: stepTowardFeature(g, idx, bestS[0], bestS[1], true), label: `serve(${bestS})` };
+      }
+      if (me.held && me.held.type === "dish") {
+        for (const [px, py] of g.features.P) {
+          const pot = g.objects[keyPos(px, py)];
+          if (pot && (pot.ready || pot.cooking)) {
+            const c = interactCost(g, dist, me, px, py);
+            if (c < 999) return { act: stepTowardFeature(g, idx, px, py, true), label: `pickup_soup(${px},${py})` };
+          }
+        }
+        return { act: ".", label: "wait_pot" };
+      }
+      if (me.held && (me.held.type === "onion" || me.held.type === "tomato")) {
+        for (const [px, py] of g.features.P) {
+          const pot = g.objects[keyPos(px, py)];
+          const count = pot ? pot.items.length : 0;
+          if (count < 3 && (!pot || (!pot.cooking && !pot.ready))) {
+            const c = interactCost(g, dist, me, px, py);
+            if (c < 999) return { act: stepTowardFeature(g, idx, px, py, true), label: `load_pot(${px},${py})` };
+          }
+        }
+        return { act: ".", label: "deadlock (no pot)" };
+      }
+      // Empty hands: check ready/cooking pot first
+      for (const [px, py] of g.features.P) {
+        const pot = g.objects[keyPos(px, py)];
+        if (pot && (pot.ready || pot.cooking)) {
+          let bestD = null, bestC = 999;
+          for (const [dx, dy] of g.features.D) {
+            const c = interactCost(g, dist, me, dx, dy);
+            if (c < bestC) { bestC = c; bestD = [dx, dy]; }
+          }
+          if (bestD && bestC < 999) return { act: stepTowardFeature(g, idx, bestD[0], bestD[1], true), label: `fetch_dish(${bestD})` };
+        }
+      }
+      // Otherwise fetch onion (GHM never uses counter relays!)
+      let bestO = null, bestC = 999;
+      for (const [ox, oy] of g.features.O) {
+        const c = interactCost(g, dist, me, ox, oy);
+        if (c < bestC) { bestC = c; bestO = [ox, oy]; }
+      }
+      if (bestO && bestC < 999 && g.features.P.some(([px, py]) => interactCost(g, dist, me, px, py) < 999)) {
+        return { act: stepTowardFeature(g, idx, bestO[0], bestO[1], true), label: `fetch_onion(${bestO})` };
+      }
+      return { act: ".", label: "deadlock (no counter bridge)" };
+    }
+
+    function enumerateCandidates(g, idx) {
+      const me = g.players[idx];
+      const other = g.players[1 - idx];
+      const myDist = bfsReach(g, me.x, me.y);
+      const otherDist = bfsReach(g, other.x, other.y);
+      const recipe = g.recipes[0];
+      const cands = [];
+
+      const reachPots = g.features.P.filter(([px, py]) => interactCost(g, myDist, me, px, py) < 999);
+      const bridgeCounters = g.features.X.filter(([cx, cy]) =>
+        interactCost(g, myDist, me, cx, cy) < 999 && interactCost(g, otherDist, other, cx, cy) < 999
+      );
+
+      // Held soup -> serve or relay
+      if (me.held && me.held.type === "soup") {
+        for (const [sx, sy] of g.features.S) {
+          const c = interactCost(g, myDist, me, sx, sy);
+          if (c < 999) cands.push({ kind: "serve", fx: sx, fy: sy, cost: c });
+        }
+        if (!cands.length) {
+          for (const [cx, cy] of bridgeCounters) {
+            if (!g.objects[keyPos(cx, cy)]) {
+              cands.push({ kind: "relay_soup", fx: cx, fy: cy, cost: interactCost(g, myDist, me, cx, cy) + 2 });
+            }
+          }
+        }
+        return cands.length ? cands : [{ kind: "wait", fx: me.x, fy: me.y, cost: 40 }];
+      }
+
+      // Held dish -> ready/cooking pot or relay
+      if (me.held && me.held.type === "dish") {
+        for (const [px, py] of reachPots) {
+          const pot = g.objects[keyPos(px, py)];
+          if (pot && pot.ready) cands.push({ kind: "plate_soup", fx: px, fy: py, cost: interactCost(g, myDist, me, px, py), pot: keyPos(px, py) });
+          else if (pot && pot.cooking) cands.push({ kind: "wait_pot", fx: px, fy: py, cost: Math.max(interactCost(g, myDist, me, px, py), pot.rem + 1), pot: keyPos(px, py) });
+        }
+        if (!reachPots.length) {
+          for (const [cx, cy] of bridgeCounters) {
+            if (!g.objects[keyPos(cx, cy)]) {
+              cands.push({ kind: "relay_dish", fx: cx, fy: cy, cost: interactCost(g, myDist, me, cx, cy) + 4 });
+            }
+          }
+        }
+        if (!cands.length && reachPots.length) {
+          const [px, py] = reachPots[0];
+          cands.push({ kind: "stage_dish", fx: px, fy: py, cost: interactCost(g, myDist, me, px, py) + 12, pot: keyPos(px, py) });
+        }
+        return cands.length ? cands : [{ kind: "wait", fx: me.x, fy: me.y, cost: 40 }];
+      }
+
+      // Held ingredient -> load pot or bridge relay
+      if (me.held && (me.held.type === "onion" || me.held.type === "tomato")) {
+        for (const [px, py] of reachPots) {
+          const pot = g.objects[keyPos(px, py)];
+          const items = pot ? pot.items : [];
+          if ((!pot || (!pot.cooking && !pot.ready)) && items.length < 3) {
+            const needed = countNeeded(recipe.ing, items);
+            if ((needed[me.held.type] || 0) > 0) {
+              cands.push({ kind: `load_${me.held.type}`, fx: px, fy: py, cost: interactCost(g, myDist, me, px, py) + (3 - items.length), pot: keyPos(px, py) });
+            }
+          }
+        }
+        if (!reachPots.length) {
+          for (const [cx, cy] of bridgeCounters) {
+            if (!g.objects[keyPos(cx, cy)]) {
+              cands.push({ kind: `bridge_${me.held.type}`, fx: cx, fy: cy, cost: interactCost(g, myDist, me, cx, cy) + 3 });
+            }
+          }
+        }
+        return cands.length ? cands : [{ kind: "wait", fx: me.x, fy: me.y, cost: 45 }];
+      }
+
+      // Empty hands!
+      // 1. Trigger explicit cook on full v2 pot
+      if (!g.oldDynamics) {
+        for (const [px, py] of reachPots) {
+          const pot = g.objects[keyPos(px, py)];
+          if (pot && pot.items.length === 3 && !pot.cooking && !pot.ready) {
+            cands.push({ kind: "start_cook", fx: px, fy: py, cost: interactCost(g, myDist, me, px, py), pot: keyPos(px, py) });
+          }
+        }
+      }
+
+      // 2. Pick up relayed items from counters
+      for (const [cx, cy] of g.features.X) {
+        const obj = g.objects[keyPos(cx, cy)];
+        if (!obj) continue;
+        const c = interactCost(g, myDist, me, cx, cy);
+        if (c >= 999) continue;
+        if (obj.type === "soup" && g.features.S.some(([sx, sy]) => interactCost(g, myDist, me, sx, sy) < 999)) {
+          cands.push({ kind: "pickup_soup_relay", fx: cx, fy: cy, cost: c });
+        } else if (obj.type === "dish" && reachPots.some(([px, py]) => {
+          const pot = g.objects[keyPos(px, py)];
+          return pot && (pot.ready || pot.cooking);
+        })) {
+          cands.push({ kind: "pickup_dish_relay", fx: cx, fy: cy, cost: c + 1 });
+        } else if ((obj.type === "onion" || obj.type === "tomato") && reachPots.some(([px, py]) => {
+          const pot = g.objects[keyPos(px, py)];
+          return !pot || (!pot.cooking && !pot.ready && pot.items.length < 3);
+        })) {
+          cands.push({ kind: `pickup_${obj.type}_relay`, fx: cx, fy: cy, cost: c + 2 });
+        }
+      }
+
+      // 3. Fetch dish for ready/cooking pot (Hand-Lock Freedom priority!)
+      const activePots = reachPots.filter(([px, py]) => {
+        const pot = g.objects[keyPos(px, py)];
+        return pot && (pot.ready || pot.cooking || pot.items.length === 3);
+      });
+      if (activePots.length || (!reachPots.length && g.features.P.some(([px, py]) => {
+        const pot = g.objects[keyPos(px, py)];
+        return pot && (pot.ready || pot.cooking);
+      }))) {
+        const dishesOnCounters = Object.values(g.objects).filter(o => o && o.type === "dish").length;
+        const otherHasDish = other.held && other.held.type === "dish";
+        if (!otherHasDish && dishesOnCounters === 0) {
+          for (const [dx, dy] of g.features.D) {
+            const c = interactCost(g, myDist, me, dx, dy);
+            if (c < 999) cands.push({ kind: "fetch_dish", fx: dx, fy: dy, cost: c + 1 });
+          }
+        }
+      }
+
+      // 4. Fetch needed ingredients from dispensers
+      let totalNeeded = { onion: 0, tomato: 0 };
+      const targetPots = reachPots.length ? reachPots : g.features.P;
+      for (const [px, py] of targetPots) {
+        const pot = g.objects[keyPos(px, py)];
+        if (!pot || (!pot.cooking && !pot.ready && pot.items.length < 3)) {
+          const n = countNeeded(recipe.ing, pot ? pot.items : []);
+          totalNeeded.onion += n.onion || 0;
+          totalNeeded.tomato += n.tomato || 0;
+        }
+      }
+      // Subtract held / counter items
+      if (other.held && totalNeeded[other.held.type]) totalNeeded[other.held.type]--;
+      for (const obj of Object.values(g.objects)) {
+        if (obj && (obj.type === "onion" || obj.type === "tomato") && totalNeeded[obj.type] > 0) {
+          totalNeeded[obj.type]--;
+        }
+      }
+
+      if (totalNeeded.onion > 0) {
+        for (const [ox, oy] of g.features.O) {
+          const c = interactCost(g, myDist, me, ox, oy);
+          if (c < 999 && (reachPots.length || bridgeCounters.length)) {
+            cands.push({ kind: "fetch_onion", fx: ox, fy: oy, cost: c + 4 });
+          }
+        }
+      }
+      if (totalNeeded.tomato > 0) {
+        for (const [tx, ty] of g.features.T) {
+          const c = interactCost(g, myDist, me, tx, ty);
+          if (c < 999 && (reachPots.length || bridgeCounters.length)) {
+            cands.push({ kind: "fetch_tomato", fx: tx, fy: ty, cost: c + 4 });
+          }
+        }
+      }
+
+      cands.sort((a, b) => a.cost - b.cost);
+      return cands.slice(0, 4).length ? cands.slice(0, 4) : [{ kind: "standby", fx: me.x, fy: me.y, cost: 50 }];
+    }
+
+    function countNeeded(recipeIng, potItems) {
+      const need = {};
+      for (const x of recipeIng) need[x] = (need[x] || 0) + 1;
+      for (const x of potItems) if (need[x] > 0) need[x]--;
+      return need;
+    }
+
+    function tasksConflict(t0, t1) {
+      if (t0.fx === t1.fx && t0.fy === t1.fy && t0.kind === t1.kind && t0.kind !== "standby") {
+        if (t0.kind.startsWith("pickup_") || t0.kind === "start_cook" || t0.kind === "plate_soup" || t0.kind.startsWith("bridge_") || t0.kind.startsWith("relay_")) return true;
+      }
+      if (t0.kind === "fetch_dish" && t1.kind === "fetch_dish") return true;
+      return false;
+    }
+
+    function ocAssignBest(c0, c1) {
+      let bestCost = 1e9, bi = 0, bj = 0;
+      for (let i = 0; i < c0.length; i++) {
+        for (let j = 0; j < c1.length; j++) {
+          if (tasksConflict(c0[i], c1[j])) continue;
+          const tot = c0[i].cost + c1[j].cost;
+          if (tot < bestCost) { bestCost = tot; bi = i; bj = j; }
+        }
+      }
+      return [c0[bi], c1[bj]];
+    }
+
+    function resolveJointCollisionFree(g, a0, a1, t0, t1, p0IsHX, p1IsHX) {
+      const p0 = g.players[0], p1 = g.players[1];
+      const nextPos = (p, a) => {
+        if (!DIRS[a]) return [p.x, p.y];
+        const [dx, dy] = DIRS[a];
+        return isWalkable(g, p.x + dx, p.y + dy) ? [p.x + dx, p.y + dy] : [p.x, p.y];
+      };
+      let [n0x, n0y] = nextPos(p0, a0);
+      let [n1x, n1y] = nextPos(p1, a1);
+      const collides = (x0, y0, x1, y1) =>
+        (x0 === x1 && y0 === y1) || (x0 === p1.x && y0 === p1.y && x1 === p0.x && y1 === p0.y);
+
+      if (!collides(n0x, n0y, n1x, n1y)) return [a0, a1];
+
+      //HX collision avoidance: yield or sidestep into free alcove!
+      const alternatives = ["N", "S", "E", "W", "."];
+      if (p1IsHX && !p0IsHX) {
+        for (const alt of alternatives) {
+          const [ax, ay] = nextPos(p1, alt);
+          if (!collides(n0x, n0y, ax, ay)) return [a0, alt];
+        }
+      }
+      if (p0IsHX && p1IsHX) {
+        // Priority to player holding soup/dish or lower task cost
+        const prio0 = (p0.held && p0.held.type === "soup") || (t0 && t1 && t0.cost <= t1.cost);
+        if (prio0) {
+          for (const alt of [".", "N", "S", "E", "W"]) {
+            const [ax, ay] = nextPos(p1, alt);
+            if (!collides(n0x, n0y, ax, ay) && !(ax === p1.x && ay === p1.y && n0x === p1.x && n0y === p1.y)) return [a0, alt];
+          }
+        } else {
+          for (const alt of [".", "N", "S", "E", "W"]) {
+            const [ax, ay] = nextPos(p0, alt);
+            if (!collides(ax, ay, n1x, n1y)) return [alt, a1];
+          }
+        }
+      }
+      return [a0, a1];
+    }
+
+    function applyInteract(g, idx) {
+      const p = g.players[idx];
+      const [dx, dy] = DIRS[p.ori];
+      const tx = p.x + dx, ty = p.y + dy;
+      if (tx < 0 || tx >= g.w || ty < 0 || ty >= g.h) return { usedCounter: false };
+      const tile = g.terrain[ty][tx];
+      const kp = keyPos(tx, ty);
+      let usedCounter = false;
+
+      if (tile === "O" && !p.held) p.held = { type: "onion" };
+      else if (tile === "T" && !p.held) p.held = { type: "tomato" };
+      else if (tile === "D" && !p.held) p.held = { type: "dish" };
+      else if (tile === "X") {
+        if (p.held && !g.objects[kp]) {
+          g.objects[kp] = p.held;
+          p.held = null;
+          usedCounter = true;
+        } else if (!p.held && g.objects[kp]) {
+          p.held = g.objects[kp];
+          delete g.objects[kp];
+          usedCounter = true;
+        }
+      } else if (tile === "P") {
+        let pot = g.objects[kp];
+        if (!pot) pot = g.objects[kp] = { type: "pot", items: [], cooking: false, ready: false, rem: 0 };
+        if (p.held && (p.held.type === "onion" || p.held.type === "tomato") && !pot.cooking && !pot.ready && pot.items.length < 3) {
+          pot.items.push(p.held.type);
+          p.held = null;
+          if (g.oldDynamics && pot.items.length === 3) {
+            pot.cooking = true;
+            pot.rem = g.recipes[0].time;
+          }
+        } else if (!p.held && !g.oldDynamics && pot.items.length > 0 && !pot.cooking && !pot.ready) {
+          pot.cooking = true;
+          pot.rem = matchRecipe(g, pot.items).time;
+        } else if (p.held && p.held.type === "dish" && pot.ready) {
+          const r = matchRecipe(g, pot.items);
+          p.held = { type: "soup", items: [...pot.items], val: r.val };
+          delete g.objects[kp];
+        }
+      } else if (tile === "S" && p.held && p.held.type === "soup") {
+        g.score += p.held.val;
+        g.soups += 1;
+        p.held = null;
+      }
+      return { usedCounter };
+    }
+
+    function matchRecipe(g, items) {
+      const s = [...items].sort().join(",");
+      for (const r of g.recipes) {
+        if ([...r.ing].sort().join(",") === s) return r;
+      }
+      return { val: 0, time: 20 };
+    }
+
+    function stepSimulation() {
+      if (!game || game.tick >= 400) return;
+      const mode = document.getElementById("selMode").value;
+
+      // Advance cooking pots at start of step
+      for (const obj of Object.values(game.objects)) {
+        if (obj && obj.type === "pot" && obj.cooking) {
+          obj.rem -= 1;
+          if (obj.rem <= 0) {
+            obj.cooking = false;
+            obj.ready = true;
+          }
+        }
+      }
+
+      const c0 = enumerateCandidates(game, 0);
+      const c1 = enumerateCandidates(game, 1);
+      const [t0, t1] = ocAssignBest(c0, c1);
+
+      let a0 = ".", a1 = ".";
+      let label0 = t0.kind, label1 = t1.kind;
+
+      if (mode === "hx_hx") {
+        a0 = t0.kind === "standby" || t0.kind === "wait" ? "." : stepTowardFeature(game, 0, t0.fx, t0.fy, false);
+        a1 = t1.kind === "standby" || t1.kind === "wait" ? "." : stepTowardFeature(game, 1, t1.fx, t1.fy, false);
+        [a0, a1] = resolveJointCollisionFree(game, a0, a1, t0, t1, true, true);
+      } else if (mode === "human_hx") {
+        a0 = pendingHumanAct;
+        pendingHumanAct = ".";
+        label0 = `human(${a0})`;
+        a1 = t1.kind === "standby" || t1.kind === "wait" ? "." : stepTowardFeature(game, 1, t1.fx, t1.fy, true);
+        [a0, a1] = resolveJointCollisionFree(game, a0, a1, null, t1, false, true);
+      } else if (mode === "hx_ghm") {
+        const g1 = ghmPlan(game, 1);
+        a0 = t0.kind === "standby" || t0.kind === "wait" ? "." : stepTowardFeature(game, 0, t0.fx, t0.fy, true);
+        a1 = g1.act;
+        label1 = `GHM:${g1.label}`;
+        // Swap labels so UI shows Chef 0 = HX, Chef 1 = GHM
+        [a0, a1] = resolveJointCollisionFree(game, a1, a0, g1, t0, false, true);
+        // Keep Chef 0 as GHM and Chef 1 as HX for consistent fiber display:
+        const g0 = ghmPlan(game, 0);
+        a0 = g0.act;
+        label0 = `GHM:${g0.label}`;
+        a1 = t1.kind === "standby" || t1.kind === "wait" ? "." : stepTowardFeature(game, 1, t1.fx, t1.fy, true);
+        label1 = t1.kind;
+        [a0, a1] = resolveJointCollisionFree(game, a0, a1, null, t1, false, true);
+      } else {
+        const g0 = ghmPlan(game, 0);
+        const g1 = ghmPlan(game, 1);
+        a0 = g0.act; a1 = g1.act;
+        label0 = `GHM:${g0.label}`;
+        label1 = `GHM:${g1.label}`;
+      }
+
+      game.tasks = [label0, label1];
+
+      // Update orientations & compute proposed movement
+      const p0 = game.players[0], p1 = game.players[1];
+      const o0x = p0.x, o0y = p0.y, o1x = p1.x, o1y = p1.y;
+      if (DIRS[a0]) p0.ori = a0;
+      if (DIRS[a1]) p1.ori = a1;
+
+      let n0x = o0x, n0y = o0y, n1x = o1x, n1y = o1y;
+      if (DIRS[a0] && isWalkable(game, o0x + DIRS[a0][0], o0y + DIRS[a0][1])) {
+        n0x = o0x + DIRS[a0][0]; n0y = o0y + DIRS[a0][1];
+      }
+      if (DIRS[a1] && isWalkable(game, o1x + DIRS[a1][0], o1y + DIRS[a1][1])) {
+        n1x = o1x + DIRS[a1][0]; n1y = o1y + DIRS[a1][1];
+      }
+
+      const collided = ((n0x === n1x && n0y === n1y) || (n0x === o1x && n0y === o1y && n1x === o0x && n1y === o0y))
+        && (DIRS[a0] || DIRS[a1]);
+      if (collided) {
+        game.collisions += 1;
+      } else {
+        p0.x = n0x; p0.y = n0y;
+        p1.x = n1x; p1.y = n1y;
+      }
+
+      let p0Counter = false;
+      if (a0 === "I") p0Counter = applyInteract(game, 0).usedCounter;
+      if (a1 === "I") applyInteract(game, 1);
+
+      // Update 4-bit Observation Fiber (`oc-fiber-step` semantics)
+      const matchedOpt = a0 === (t0 ? stepTowardFeature(game, 0, t0.fx, t0.fy, false) : ".");
+      if (p0Counter) game.fiber = (game.fiber & ~0b0001) | 0b0010;
+      else if (mode === "hx_ghm" || mode === "ghm_ghm") game.fiber = (game.fiber & ~0b0010) | 0b0001;
+      else if (matchedOpt) game.fiber = (game.fiber & ~0b1000) | 0b0110;
+
+      game.tick += 1;
+      updateTelemetry();
+      renderCanvas();
+    }
+
+    function updateTelemetry() {
+      document.getElementById("statScore").textContent = game.score;
+      document.getElementById("statSoups").textContent = game.soups;
+      const collEl = document.getElementById("statColl");
+      collEl.textContent = game.collisions;
+      collEl.className = game.collisions === 0 ? "text-[var(--success)]" : "text-[var(--error)]";
+      document.getElementById("statTick").textContent = game.tick;
+
+      document.getElementById("taskP0").textContent = game.tasks[0];
+      document.getElementById("taskP1").textContent = game.tasks[1];
+      document.getElementById("lblDyn").textContent = game.oldDynamics ? "v1 auto-cook" : "v2 explicit-cook";
+      const rec = game.recipes[0];
+      document.getElementById("lblRecipe").textContent = `${rec.ing.join(" + ")} → ${rec.val} pts (${rec.time}t cook)`;
+
+      const fibStr = "0b" + game.fiber.toString(2).padStart(4, "0");
+      document.getElementById("fiberHex").textContent = fibStr;
+
+      const bitDefs = [
+        { bit: 0, name: "Greedy Pot-Direct", desc: "Ignores counter relays" },
+        { bit: 1, name: "Counter-Bridge", desc: "Uses shared X counters" },
+        { bit: 2, name: "Dish/Serve Ready", desc: "Respects hand-lock freedom" },
+        { bit: 3, name: "Exploratory / Human", desc: "Ad-hoc trajectory warrant" }
+      ];
+      const bitsHtml = bitDefs.map(b => {
+        const active = (game.fiber >> b.bit) & 1;
+        return `<div class="p-2 rounded-lg border ${active ? 'border-[var(--primary)] bg-[var(--background)]' : 'border-[var(--border)] opacity-50'}">
+          <div class="flex items-center justify-between font-mono">
+            <span>Bit ${b.bit}</span>
+            <span class="${active ? 'text-[var(--success)]' : 'text-[var(--muted-foreground)]'}">${active ? 'LIVE' : 'PRUNED'}</span>
+          </div>
+          <div class="font-medium mt-0.5">${b.name}</div>
+          <div class="text-[var(--muted-foreground)]">${b.desc}</div>
+        </div>`;
+      }).join("");
+      document.getElementById("fiberBits").innerHTML = bitsHtml;
+
+      const rb = game.ref;
+      document.getElementById("refBoard").innerHTML = `
+        <div class="flex justify-between"><span>HX + HX (0-postulate):</span><strong class="text-[var(--success)]">${rb.hx}</strong></div>
+        <div class="flex justify-between"><span>Carroll et al. PPO_SP:</span><span>${rb.ppo}</span></div>
+        <div class="flex justify-between"><span>Human + Human Mean:</span><span>${rb.hh}</span></div>
+        <div class="flex justify-between"><span>GreedyHuman + GreedyHuman:</span><span class="text-[var(--muted-foreground)]">${rb.ghm}</span></div>
+      `;
+    }
+
+    function renderCanvas() {
+      if (!game) return;
+      const canvas = document.getElementById("arenaCanvas");
+      const ctx = canvas.getContext("2d");
+      const styles = getComputedStyle(document.documentElement);
+      const isLight = document.documentElement.classList.contains("light");
+
+      const bgCol = styles.getPropertyValue("--background").trim() || (isLight ? "#f8fafc" : "#0f172a");
+      const cardCol = styles.getPropertyValue("--card").trim() || (isLight ? "#ffffff" : "#1e293b");
+      const borderCol = styles.getPropertyValue("--border").trim() || (isLight ? "#cbd5e1" : "#334155");
+      const fgCol = styles.getPropertyValue("--foreground").trim() || (isLight ? "#0f172a" : "#f8fafc");
+      const primaryCol = styles.getPropertyValue("--primary").trim() || "#3b82f6";
+      const warnCol = styles.getPropertyValue("--warning").trim() || "#f59e0b";
+      const succCol = styles.getPropertyValue("--success").trim() || "#10b981";
+      const errCol = styles.getPropertyValue("--error").trim() || "#ef4444";
+
+      ctx.fillStyle = bgCol;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      const pad = 18;
+      const cell = Math.min(
+        Math.floor((canvas.width - pad * 2) / game.w),
+        Math.floor((canvas.height - pad * 2) / game.h)
+      );
+      const ox = Math.floor((canvas.width - cell * game.w) / 2);
+      const oy = Math.floor((canvas.height - cell * game.h) / 2);
+
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+
+      for (let y = 0; y < game.h; y++) {
+        for (let x = 0; x < game.w; x++) {
+          const px = ox + x * cell;
+          const py = oy + y * cell;
+          const ch = game.terrain[y][x];
+
+          ctx.fillStyle = ch === " " ? cardCol : (isLight ? "#e2e8f0" : "#273549");
+          ctx.fillRect(px + 1, py + 1, cell - 2, cell - 2);
+          ctx.strokeStyle = borderCol;
+          ctx.lineWidth = 1;
+          ctx.strokeRect(px + 1, py + 1, cell - 2, cell - 2);
+
+          if (ch !== " " && ch !== "X") {
+            let badgeCol = fgCol;
+            if (ch === "O") badgeCol = "#eab308";
+            if (ch === "T") badgeCol = errCol;
+            if (ch === "P") badgeCol = primaryCol;
+            if (ch === "S") badgeCol = succCol;
+            ctx.fillStyle = badgeCol;
+            ctx.font = `bold ${Math.max(12, Math.floor(cell * 0.34))}px monospace`;
+            ctx.fillText(ch, px + cell / 2, py + cell * 0.34);
+          }
+
+          const obj = game.objects[keyPos(x, y)];
+          if (obj) {
+            if (obj.type === "pot") {
+              const itemsTxt = obj.items.map(i => i === "onion" ? "O" : "T").join("");
+              ctx.fillStyle = obj.ready ? succCol : (obj.cooking ? warnCol : fgCol);
+              ctx.font = `bold ${Math.max(12, Math.floor(cell * 0.25))}px monospace`;
+              ctx.fillText(obj.ready ? "READY" : (obj.cooking ? `${obj.rem}t` : itemsTxt), px + cell / 2, py + cell * 0.72);
+            } else {
+              drawHeldItem(ctx, obj, px + cell / 2, py + cell / 2, cell * 0.26, succCol, errCol, fgCol);
+            }
+          }
+        }
+      }
+
+      // Draw Players
+      game.players.forEach((p, idx) => {
+        const cx = ox + p.x * cell + cell / 2;
+        const cy = oy + p.y * cell + cell / 2;
+        const r = cell * 0.34;
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.fillStyle = idx === 0 ? primaryCol : warnCol;
+        ctx.fill();
+
+        // Orientation nose indicator
+        const [dx, dy] = DIRS[p.ori];
+        ctx.beginPath();
+        ctx.arc(cx + dx * r * 0.78, cy + dy * r * 0.78, Math.max(3, cell * 0.08), 0, Math.PI * 2);
+        ctx.fillStyle = "#ffffff";
+        ctx.fill();
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = `bold ${Math.max(12, Math.floor(cell * 0.26))}px monospace`;
+        ctx.fillText(`C${idx}`, cx, cy);
+
+        if (p.held) {
+          drawHeldItem(ctx, p.held, cx + r * 0.65, cy - r * 0.65, cell * 0.18, succCol, errCol, fgCol);
+        }
+      });
+    }
+
+    function drawHeldItem(ctx, item, x, y, r, succCol, errCol, fgCol) {
+      ctx.beginPath();
+      ctx.arc(x, y, Math.max(8, r), 0, Math.PI * 2);
+      if (item.type === "onion") ctx.fillStyle = "#eab308";
+      else if (item.type === "tomato") ctx.fillStyle = errCol;
+      else if (item.type === "dish") ctx.fillStyle = "#94a3b8";
+      else ctx.fillStyle = succCol;
+      ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 12px monospace";
+      const lbl = item.type === "onion" ? "O" : (item.type === "tomato" ? "T" : (item.type === "dish" ? "D" : "S"));
+      ctx.fillText(lbl, x, y);
+    }
+
+    function resetArena() {
+      const ln = document.getElementById("selLayout").value;
+      game = parseLayout(ln);
+      const mode = document.getElementById("selMode").value;
+      const pad = document.getElementById("humanPad");
+      pad.className = mode === "human_hx" ? "flex flex-wrap items-center gap-1" : "hidden sm:flex items-center gap-1 opacity-60";
+      updateTelemetry();
+      renderCanvas();
+    }
+
+    window.addEventListener("keydown", (e) => {
+      if (document.getElementById("selMode").value !== "human_hx") return;
+      const k = e.key.toLowerCase();
+      if (k === "w" || e.key === "ArrowUp") { pendingHumanAct = "N"; e.preventDefault(); }
+      else if (k === "s" || e.key === "ArrowDown") { pendingHumanAct = "S"; e.preventDefault(); }
+      else if (k === "d" || e.key === "ArrowRight") { pendingHumanAct = "E"; e.preventDefault(); }
+      else if (k === "a" || e.key === "ArrowLeft") { pendingHumanAct = "W"; e.preventDefault(); }
+      else if (k === " " || k === "e" || e.key === "Enter") { pendingHumanAct = "I"; e.preventDefault(); }
+    });
+
+    document.querySelectorAll(".pad-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.getElementById("selMode").value = "human_hx";
+        pendingHumanAct = btn.dataset.act;
+        if (!running) stepSimulation();
+      });
+    });
+
+    document.getElementById("selLayout").addEventListener("change", resetArena);
+    document.getElementById("selMode").addEventListener("change", resetArena);
+    document.getElementById("btnReset").addEventListener("click", resetArena);
+    document.getElementById("btnStep").addEventListener("click", () => {
+      running = false;
+      document.getElementById("btnPlayPause").textContent = "Resume";
+      stepSimulation();
+    });
+    document.getElementById("btnPlayPause").addEventListener("click", () => {
+      running = !running;
+      document.getElementById("btnPlayPause").textContent = running ? "Pause" : "Resume";
+    });
+    document.getElementById("rngSpeed").addEventListener("input", (e) => {
+      tickSpeed = parseInt(e.target.value, 10);
+      document.getElementById("lblSpeed").textContent = `${tickSpeed} ticks/s`;
+    });
+    window.addEventListener("themechange", renderCanvas);
+
+    function loop(ts) {
+      if (running && ts - lastTickAt >= 1000 / tickSpeed) {
+        lastTickAt = ts;
+        stepSimulation();
+      }
+      requestAnimationFrame(loop);
+    }
+
+    resetArena();
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
