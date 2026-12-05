@@ -37,7 +37,23 @@ from overcooked_ai_py.agents.benchmarking import AgentEvaluator
 from overcooked_ai_py.mdp.overcooked_mdp import OvercookedGridworld
 from overcooked_ai_py.planning.planners import MediumLevelActionManager, NO_COUNTERS_PARAMS
 
-OVERCOOKED_REPO = os.environ.get("OVERCOOKED_REPO", "/home/antigravity/overcooked_ai")
+def _discover_overcooked_repo() -> str:
+    env_repo = os.environ.get("OVERCOOKED_REPO")
+    if env_repo and os.path.isdir(env_repo):
+        return os.path.abspath(env_repo)
+    home = os.path.expanduser("~")
+    for cand in (
+        os.path.join(THIS_DIR, "..", "overcooked_ai"),
+        os.path.join(home, "overcooked_ai"),
+    ):
+        if os.path.isdir(cand):
+            return os.path.abspath(cand)
+    import overcooked_ai_py
+
+    return os.path.abspath(os.path.join(os.path.dirname(overcooked_ai_py.__file__), "..", ".."))
+
+
+OVERCOOKED_REPO = _discover_overcooked_repo()
 HH_2019_PICKLE = os.path.join(
     OVERCOOKED_REPO, "src/human_aware_rl/static/human_data/cleaned/2019_hh_trials_all.pickle"
 )
@@ -90,16 +106,18 @@ def load_human_stats(pickle_path: str) -> Dict[str, Dict[str, float]]:
     return out
 
 
-def count_collisions(trajs: Dict[str, Any]) -> int:
-    # A joint move attempted where neither changed pos while at least one chose a cardinal direction into walkable space
+def count_collisions(trajs: Dict[str, Any], mdp: OvercookedGridworld) -> int:
+    walkable = set(mdp.get_valid_player_positions())
     total = 0
     states = trajs["ep_states"][0]
     actions = trajs["ep_actions"][0]
     for s, (a0, a1) in zip(states, actions):
         p0, p1 = s.players[0].position, s.players[1].position
         if a0 not in ("interact", (0, 0)) and a1 not in ("interact", (0, 0)):
-            n0 = (p0[0] + a0[0], p0[1] + a0[1])
-            n1 = (p1[0] + a1[0], p1[1] + a1[1])
+            c0 = (p0[0] + a0[0], p0[1] + a0[1])
+            c1 = (p1[0] + a1[0], p1[1] + a1[1])
+            n0 = c0 if c0 in walkable else p0
+            n1 = c1 if c1 in walkable else p1
             if n0 == n1 or (n0 == p1 and n1 == p0):
                 total += 1
     return total
@@ -160,7 +178,7 @@ def main() -> None:
         hx_ms = (time.perf_counter() - t0) * 1000.0
         AgentEvaluator.check_trajectories(tr_hx)
         hx_sp = int(tr_hx["ep_returns"][0])
-        hx_coll = count_collisions(tr_hx)
+        hx_coll = count_collisions(tr_hx, mdp)
 
         # 4. Zero-Shot HX + GreedyHumanModel (both seats!)
         # Note: on forced_coordination, Carroll et al. enable counter pickup on H_proxy; we evaluate standard mlam
@@ -249,7 +267,7 @@ def main() -> None:
         hx_ms = (time.perf_counter() - t0) * 1000.0
         AgentEvaluator.check_trajectories(tr_hx)
         hx_sp = int(tr_hx["ep_returns"][0])
-        hx_coll = count_collisions(tr_hx)
+        hx_coll = count_collisions(tr_hx, mdp)
 
         hh_entry = hh20.get(ln) or hh19.get(ln) or {}
         hh_mean = hh_entry.get("mean")

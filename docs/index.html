@@ -1,54 +1,382 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Overcooked-AI × Hyperactivity (hx) — Zero-Postulate Live Arena</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Overcooked-AI × hyperactivity — Observation-Fiber Coordination Arena</title>
+  <meta name="description" content="Zero-postulate cooperative planning, observation-fiber partner refinement, and zero-libc x86-64 ELF64 synthesis evaluated against UC Berkeley CHAI's official Overcooked-AI models." />
   <style>
     :root {
-      --background: #0b1120;
-      --card: #111827;
-      --border: #1f2937;
-      --card-border: #1f2937;
-      --foreground: #f8fafc;
-      --muted-foreground: #94a3b8;
-      --primary: #3b82f6;
-      --primary-foreground: #ffffff;
-      --secondary: #1e293b;
-      --secondary-foreground: #e2e8f0;
-      --success: #10b981;
-      --warning: #f59e0b;
-      --error: #ef4444;
+      --bg: #ffffff;
+      --bg-alt: #f7f7f8;
+      --fg: #000000;
+      --muted: #4a4a4a;
+      --dim: #737373;
+      --rule: #dcdcdc;
+      --rule-strong: #000000;
+      --pink: #ff0a94;
+      --blue: #0055ff;
+      --amber: #c96a00;
+      --green: #007a3d;
+      --red: #cc1111;
+      --mono: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    }
+    html.dark {
+      --bg: #000000;
+      --bg-alt: #0b0b0d;
+      --fg: #ffffff;
+      --muted: #b8b8b8;
+      --dim: #808080;
+      --rule: #262626;
+      --rule-strong: #ffffff;
+      --pink: #ff0a94;
+      --blue: #4d94ff;
+      --amber: #f59e0b;
+      --green: #10b981;
+      --red: #ef4444;
+    }
+    *, *::before, *::after {
+      box-sizing: border-box;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      text-shadow: none !important;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--fg); text-decoration: underline; text-underline-offset: 3px; }
+    a:hover { color: var(--pink); }
+    code { font-family: var(--mono); font-size: 0.92em; }
+
+    .topbar {
+      border-bottom: 1px solid var(--rule-strong);
+      padding: 10px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+    .topbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+    }
+    .topbar-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+    }
+    .topbar-nav a { text-decoration: none; color: var(--muted); }
+    .topbar-nav a:hover { color: var(--pink); }
+    .tag-pink {
+      border: 1px solid var(--pink);
+      color: var(--pink);
+      padding: 2px 7px;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+    .btn {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border: 1px solid var(--rule-strong);
+      background: var(--bg);
+      color: var(--fg);
+      cursor: pointer;
+    }
+    .btn:hover { border-color: var(--pink); color: var(--pink); }
+    .btn-primary {
+      background: var(--fg);
+      color: var(--bg);
+    }
+    .btn-primary:hover {
+      background: var(--pink);
+      border-color: var(--pink);
+      color: #ffffff;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    .hero {
+      border-bottom: 1px solid var(--rule);
+      padding-bottom: 16px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+    }
+    .hero h1 {
+      margin: 0 0 6px 0;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .hero p {
+      margin: 0;
+      color: var(--muted);
+      max-width: 780px;
+      font-size: 13.5px;
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      border: 1px solid var(--rule);
+      background: var(--bg-alt);
+      padding: 12px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 820px) {
+      .controls-grid { grid-template-columns: 1fr; }
+    }
+    .field-label {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    select, input[type="range"] {
+      width: 100%;
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 6px 8px;
+      background: var(--bg);
+      color: var(--fg);
+      border: 1px solid var(--rule-strong);
+    }
+    input[type="range"] { padding: 0; accent-color: var(--pink); border: none; background: transparent; margin-top: 6px; }
+
+    .arena-grid {
+      display: grid;
+      grid-template-columns: 7fr 5fr;
+      gap: 18px;
+      align-items: start;
+      margin-bottom: 28px;
+    }
+    @media (max-width: 960px) {
+      .arena-grid { grid-template-columns: 1fr; }
+    }
+    .panel {
+      border: 1px solid var(--rule);
+      background: var(--bg);
+      padding: 14px;
+    }
+    .panel + .panel { margin-top: 14px; }
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--rule);
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .stats-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid var(--rule);
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+      font-family: var(--mono);
+      font-size: 12.5px;
+    }
+    .stats-group { display: flex; gap: 16px; flex-wrap: wrap; }
+    .canvas-wrap {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      overflow-x: auto;
+      background: var(--bg-alt);
+      border: 1px solid var(--rule);
+      padding: 8px;
+    }
+    .arena-foot {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      border-top: 1px solid var(--rule);
+      padding-top: 10px;
+      margin-top: 12px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .pad-group { display: flex; gap: 4px; flex-wrap: wrap; }
+    .pad-btn {
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 4px 10px;
+      border: 1px solid var(--rule-strong);
+      background: var(--bg);
+      color: var(--fg);
+      cursor: pointer;
+    }
+    .pad-btn:hover { border-color: var(--pink); color: var(--pink); }
+
+    .fiber-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .fiber-card {
+      border: 1px solid var(--rule);
+      padding: 8px;
+      font-size: 12px;
+    }
+    .fiber-card.active {
+      border-color: var(--rule-strong);
+      background: var(--bg-alt);
+    }
+    .fiber-card.pruned { opacity: 0.45; }
+    .kv-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 8px;
+      border: 1px solid var(--rule);
+      background: var(--bg-alt);
+      font-family: var(--mono);
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+    .ref-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 4px 0;
+      border-bottom: 1px dotted var(--rule);
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+    .ref-row:last-child { border-bottom: none; }
+
+    .section-block {
+      border-top: 1px solid var(--rule-strong);
+      padding-top: 18px;
+      margin-top: 26px;
+    }
+    .section-block h2 {
+      margin: 0 0 6px 0;
+      font-size: 16px;
+      font-family: var(--mono);
+      letter-spacing: -0.01em;
+    }
+    .section-block p {
+      margin: 0 0 12px 0;
+      color: var(--muted);
+      font-size: 13px;
+      max-width: 920px;
+    }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--rule); }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+    th, td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--rule);
+      text-align: right;
+      white-space: nowrap;
+    }
+    th:first-child, td:first-child { text-align: left; }
+    th {
+      background: var(--bg-alt);
+      font-weight: 700;
+      border-bottom: 1px solid var(--rule-strong);
+    }
+    tr.summary-row td {
+      font-weight: 700;
+      border-top: 1px solid var(--rule-strong);
+      background: var(--bg-alt);
+    }
+    .win { color: var(--pink); font-weight: 700; }
+    .ok { color: var(--green); font-weight: 700; }
+    .err { color: var(--red); font-weight: 700; }
+
+    footer {
+      border-top: 1px solid var(--rule);
+      margin-top: 32px;
+      padding-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--dim);
     }
   </style>
 </head>
-<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-3 sm:p-5">
-  <div class="max-w-6xl mx-auto space-y-4 min-w-0">
-    <!-- Header -->
-    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
-      <div class="min-w-0">
-        <div class="flex flex-wrap items-center gap-2">
-          <h1 class="text-base sm:text-lg font-semibold tracking-tight">Overcooked-AI × Hyperactivity (<code class="font-mono text-[var(--primary)]">hx</code>)</h1>
-          <span class="px-2 py-0.5 rounded-full text-xs font-mono border border-[var(--border)] text-[var(--success)]">#safe: nothing assumed (0 postulates)</span>
-        </div>
-        <p class="text-xs text-[var(--muted-foreground)] mt-1">
-          Play live alongside the zero-postulate Observation-Fiber engine (<code class="font-mono">WASD</code> / Arrows + <code class="font-mono">Space</code>) or watch <code class="font-mono">HX + HX</code> &amp; <code class="font-mono">HX + GreedyHuman</code> across v1 &amp; v2 layouts.
+<body>
+  <header class="topbar">
+    <div class="topbar-brand">
+      <a href="https://hyperactivity.ai" style="text-decoration:none;">hyperactivity</a>
+      <span>/</span>
+      <span>overcooked-ai</span>
+      <span class="tag-pink">#safe: nothing assumed</span>
+    </div>
+    <nav class="topbar-nav">
+      <a href="https://hyperactivity.ai/the-formalism-abandoned--preference-fitting-against-human-compatible-ai">The Formalism Abandoned</a>
+      <a href="https://hyperactivity.ai/alignment-is-standpoint">Alignment Is Standpoint</a>
+      <a href="https://github.com/avikj/overcooked-hyperactivity">GitHub Source &amp; ELF64</a>
+      <button id="btnTheme" class="btn" type="button">Dark / Light</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <h1>Zero-Prior Observation-Fiber Coordination on Overcooked-AI</h1>
+        <p>
+          Press <code>WASD</code> or Arrow keys + <code>Space</code> at any moment to take control of <strong>Chef 0</strong> alongside the zero-postulate <code>hx</code> kernel (<strong>Chef 1</strong>), or watch <code>HX + HX</code> and <code>HX + GreedyHumanModel</code> across v1 and v2 kitchens.
         </p>
       </div>
-      <div class="flex flex-wrap items-center gap-2 text-xs">
-        <button id="btnPlayPause" class="px-3 py-1.5 rounded-lg font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition">Pause</button>
-        <button id="btnStep" class="px-3 py-1.5 rounded-lg font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-90 transition">Step +1</button>
-        <button id="btnReset" class="px-3 py-1.5 rounded-lg font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-90 transition">Reset</button>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button id="btnPlayPause" class="btn btn-primary" type="button">Pause</button>
+        <button id="btnStep" class="btn" type="button">Step +1</button>
+        <button id="btnReset" class="btn" type="button">Reset</button>
       </div>
-    </div>
+    </section>
 
-    <!-- Controls Bar -->
-    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-      <label class="flex flex-col gap-1 min-w-0">
-        <span class="text-[var(--muted-foreground)] font-medium">Benchmark Layout</span>
-        <select id="selLayout" class="bg-[var(--background)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-2.5 py-1.5 text-xs">
-          <option value="forced_coordination">forced_coordination (v1 · Topological Wall Split)</option>
+    <section class="controls-grid">
+      <label>
+        <div class="field-label"><span>Benchmark Layout</span></div>
+        <select id="selLayout">
+          <option value="forced_coordination">forced_coordination (v1 · Partitioned Counter Bridge)</option>
           <option value="cramped_room">cramped_room (v1 · Tight 3×2 Collinear Pot)</option>
           <option value="asymmetric_advantages">asymmetric_advantages (v1 · Comparative Advantage)</option>
           <option value="coordination_ring">coordination_ring (v1 · 1-Tile Chiral Ring)</option>
@@ -57,202 +385,260 @@
         </select>
       </label>
 
-      <label class="flex flex-col gap-1 min-w-0">
-        <span class="text-[var(--muted-foreground)] font-medium">Team Pairing Mode</span>
-        <select id="selMode" class="bg-[var(--background)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-2.5 py-1.5 text-xs">
-          <option value="hx_hx">Watch: HX + HX (Self-Play Oracle)</option>
+      <label>
+        <div class="field-label"><span>Team Pairing Mode</span><span id="lblControlHint" style="color:var(--pink);">WASD takes over C0</span></div>
+        <select id="selMode">
+          <option value="hx_hx">Watch: HX + HX (Self-Play)</option>
           <option value="human_hx">Play Live: You (Chef 0) + HX (Chef 1)</option>
-          <option value="hx_ghm">Watch: HX + GreedyHumanModel (Zero-Shot)</option>
+          <option value="hx_ghm">Watch: GreedyHuman (Chef 0) + HX (Chef 1)</option>
           <option value="ghm_ghm">Watch: GreedyHuman + GreedyHuman (Baseline)</option>
         </select>
       </label>
 
-      <label class="flex flex-col gap-1 min-w-0">
-        <div class="flex items-center justify-between">
-          <span class="text-[var(--muted-foreground)] font-medium">Tick Speed</span>
-          <span id="lblSpeed" class="font-mono tabular-nums">6 ticks/s</span>
-        </div>
-        <input id="rngSpeed" type="range" min="2" max="24" value="6" class="accent-[var(--primary)] w-full mt-1" />
+      <label>
+        <div class="field-label"><span>Simulation Rate</span><span id="lblSpeed">6 ticks/s</span></div>
+        <input id="rngSpeed" type="range" min="2" max="24" value="6" />
       </label>
-    </div>
+    </section>
 
-    <!-- Main Arena + Telemetry -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-      <!-- Left: Canvas & Touch Controls -->
-      <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 min-w-0">
-        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)] text-xs">
-          <div class="flex items-center gap-3 font-mono tabular-nums">
-            <span>Score: <strong id="statScore" class="text-sm text-[var(--success)]">0</strong></span>
-            <span>Soups: <strong id="statSoups">0</strong></span>
-            <span>Collisions: <strong id="statColl" class="text-[var(--success)]">0</strong></span>
+    <section class="arena-grid">
+      <div class="panel">
+        <div class="stats-bar">
+          <div class="stats-group">
+            <span>SCORE: <strong id="statScore" class="ok">0</strong></span>
+            <span>SOUPS: <strong id="statSoups">0</strong></span>
+            <span>COLLISIONS: <strong id="statColl" class="ok">0</strong></span>
           </div>
-          <div class="font-mono tabular-nums text-[var(--muted-foreground)]">
-            Tick <span id="statTick" class="text-[var(--foreground)]">0</span> / 400
-          </div>
+          <div>TICK <strong id="statTick">0</strong> / 400</div>
         </div>
 
-        <div class="w-full flex justify-center overflow-x-auto py-1">
-          <canvas id="arenaCanvas" width="560" height="360" class="max-w-full rounded-lg border border-[var(--border)]"></canvas>
+        <div class="canvas-wrap">
+          <canvas id="arenaCanvas" width="560" height="360"></canvas>
         </div>
 
-        <!-- Legend & Mobile/Touch Controls -->
-        <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[var(--card-border)] text-xs">
-          <div class="flex flex-wrap items-center gap-3 text-[var(--muted-foreground)]">
-            <span><strong class="text-[var(--primary)]">C0</strong> Chef 0</span>
-            <span><strong class="text-[var(--warning)]">C1</strong> Chef 1</span>
-            <span><strong>O</strong> Onion</span>
-            <span><strong>T</strong> Tomato</span>
-            <span><strong>P</strong> Pot</span>
-            <span><strong>D</strong> Dish</span>
-            <span><strong>S</strong> Serve</span>
+        <div class="arena-foot">
+          <div>
+            <strong>C0</strong> Chef 0 &middot; <strong>C1</strong> Chef 1 (HX) &middot; <strong>O</strong> Onion &middot; <strong>T</strong> Tomato &middot; <strong>P</strong> Pot &middot; <strong>D</strong> Dish &middot; <strong>S</strong> Serve
           </div>
-          <div id="humanPad" class="hidden sm:flex items-center gap-1">
-            <button data-act="W" class="pad-btn px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--secondary)] font-mono">←</button>
-            <button data-act="N" class="pad-btn px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--secondary)] font-mono">↑</button>
-            <button data-act="S" class="pad-btn px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--secondary)] font-mono">↓</button>
-            <button data-act="E" class="pad-btn px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--secondary)] font-mono">→</button>
-            <button data-act="I" class="pad-btn px-3 py-1 rounded border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)] font-mono">Interact</button>
+          <div id="humanPad" class="pad-group">
+            <button data-act="W" class="pad-btn" type="button">←</button>
+            <button data-act="N" class="pad-btn" type="button">↑</button>
+            <button data-act="S" class="pad-btn" type="button">↓</button>
+            <button data-act="E" class="pad-btn" type="button">→</button>
+            <button data-act="I" class="pad-btn" type="button" style="border-color:var(--pink);color:var(--pink);">Interact</button>
           </div>
         </div>
       </div>
 
-      <!-- Right: Live Observation-Fiber & Pipeline Telemetry -->
-      <div class="lg:col-span-5 space-y-4 min-w-0">
-        <!-- Observation Fiber Card -->
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 text-xs">
-          <div class="flex items-center justify-between border-b border-[var(--card-border)] pb-2">
-            <span class="font-semibold">Observation-Fiber Partner Standpoint (<code class="font-mono">oc-fiber-step</code>)</span>
-            <span id="fiberHex" class="font-mono px-2 py-0.5 rounded bg-[var(--secondary)]">0b1111</span>
+      <div>
+        <div class="panel">
+          <div class="panel-head">
+            <span>Observation-Fiber Standpoint (<code>oc-fiber-step</code>)</span>
+            <span id="fiberHex" class="tag-pink">0b1111</span>
           </div>
-          <p class="text-[var(--muted-foreground)]">
-            Refines epistemic warrant <code class="font-mono">Warrants</code> over Chef 0's standpoint from observed counter &amp; pot interactions (monotone refinement proven via <code class="font-mono">oc-thm-warrants-refine</code>).
-          </p>
-          <div id="fiberBits" class="grid grid-cols-2 gap-2"></div>
+          <div style="font-size:12.5px; color:var(--muted);">
+            Refines epistemic warrant <code>Warrants</code> over Chef 0's standpoint from observed counter and pot actions without priors or scalar reward fitting (monotone refinement checked via <code>oc-thm-warrants-refine</code>).
+          </div>
+          <div id="fiberBits" class="fiber-grid"></div>
         </div>
 
-        <!-- Joint Assignment & Active Orders -->
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 text-xs">
-          <div class="flex items-center justify-between border-b border-[var(--card-border)] pb-2">
-            <span class="font-semibold">Joint Pipeline Assignment (<code class="font-mono">oc-assign-best</code>)</span>
-            <span id="lblDyn" class="font-mono text-[var(--muted-foreground)]">v1 auto-cook</span>
+        <div class="panel">
+          <div class="panel-head">
+            <span>Pipeline Assignment (<code>oc-assign-best</code>)</span>
+            <span id="lblDyn" style="color:var(--muted);font-weight:400;">v1 auto-cook</span>
           </div>
-          <div class="space-y-2">
-            <div class="flex items-center justify-between p-2 rounded-lg bg-[var(--background)] border border-[var(--border)]">
-              <span class="font-medium text-[var(--primary)]">Chef 0 Task</span>
-              <span id="taskP0" class="font-mono">—</span>
-            </div>
-            <div class="flex items-center justify-between p-2 rounded-lg bg-[var(--background)] border border-[var(--border)]">
-              <span class="font-medium text-[var(--warning)]">Chef 1 (HX) Task</span>
-              <span id="taskP1" class="font-mono">—</span>
-            </div>
-          </div>
-          <div class="pt-1">
-            <div class="text-[var(--muted-foreground)] mb-1 font-medium">Active Priority Recipe</div>
-            <div id="lblRecipe" class="font-mono p-2 rounded-lg bg-[var(--background)] border border-[var(--border)]">3 × Onion → 20 pts</div>
-          </div>
+          <div class="kv-row"><span>Chef 0 Task</span><span id="taskP0">—</span></div>
+          <div class="kv-row"><span>Chef 1 (HX) Task</span><span id="taskP1">—</span></div>
+          <div class="kv-row" style="margin-bottom:0;"><span>Priority Recipe</span><span id="lblRecipe">3 × onion → 20 pts</span></div>
         </div>
 
-        <!-- Official Benchmark Scoreboard Comparison -->
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2 text-xs">
-          <div class="font-semibold border-b border-[var(--card-border)] pb-2">Verified <code class="font-mono">AgentEvaluator</code> Reference (400 ticks)</div>
-          <div id="refBoard" class="space-y-1.5 font-mono tabular-nums"></div>
+        <div class="panel">
+          <div class="panel-head">
+            <span>Layout Benchmark Reference (400 ticks)</span>
+          </div>
+          <div id="refBoard"></div>
         </div>
       </div>
-    </div>
-    <footer class="text-xs text-[var(--muted-foreground)] border-t border-[var(--border)] pt-3 flex flex-wrap justify-between gap-2">
-      <span>Copyright &copy; 2026 Hyperactive Labs, Inc. and Avik Jain. Licensed under Hyperactive Anti-Capitalist Commons &amp; Commercial License v1.0.</span>
-      <a href="https://github.com/avikj/overcooked-hyperactivity" class="text-[var(--primary)] underline">Source &amp; Proofs (avikj/overcooked-hyperactivity)</a>
+    </section>
+
+    <section class="section-block">
+      <h2>1. Zero-Shot Coordination Against Official UC Berkeley CHAI Pre-Trained Models</h2>
+      <p>
+        Evaluated across all 5 canonical NeurIPS 2019 layouts (both seats, <code>horizon = 400</code>, <code>N = 20</code> episodes/layout on held-out <code>H_proxy = BC_test</code> trained on 100% of CHAI's held-out <code>2019_hh_trials_test.pickle</code>, and <code>N = 10</code> episodes/layout directly paired with CHAI's official <code>BC_train</code>). All RL/BC baselines are UC Berkeley CHAI's own official pre-trained BAIR checkpoints (<code>Rllib*SP</code> and <code>Rllib*BC</code> trained for <code>13.2M–15.6M</code> environment steps, self-play mean <code>248.0</code>, plus official TF2 <code>bc_params</code>) loaded natively in PyTorch. <code>HX</code> uses <strong>0 human labels, 0 priors, and 0 reward fitting</strong>.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Canonical Layout</th>
+              <th>Official <code>BC_train</code> + <code>H_proxy</code></th>
+              <th>Official <code>PPO_SP</code> + <code>H_proxy</code></th>
+              <th>Official <code>PPO_BC</code> + <code>H_proxy</code></th>
+              <th><code>HX</code> (0-Prior) + <code>H_proxy</code></th>
+              <th>Official <code>PPO_BC</code> + <code>BC_train</code> (In-Dist)</th>
+              <th><code>HX</code> (0-Shot) + <code>BC_train</code></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>cramped_room</code></td>
+              <td>57.0 ± 5.7</td>
+              <td>91.0 ± 7.6</td>
+              <td>134.0 ± 5.1</td>
+              <td class="win">146.0 ± 5.3</td>
+              <td>158.0 ± 5.5</td>
+              <td>136.0 ± 9.3</td>
+            </tr>
+            <tr>
+              <td><code>asymmetric_advantages</code></td>
+              <td>52.0 ± 11.0</td>
+              <td>112.0 ± 17.2</td>
+              <td>134.0 ± 10.7</td>
+              <td class="win">274.0 ± 7.0</td>
+              <td>210.0 ± 15.6</td>
+              <td class="win">304.0 ± 11.9</td>
+            </tr>
+            <tr>
+              <td><code>coordination_ring</code></td>
+              <td>18.0 ± 3.5</td>
+              <td>50.0 ± 2.3</td>
+              <td>59.0 ± 3.7</td>
+              <td class="win">71.0 ± 6.1</td>
+              <td>134.0 ± 5.2</td>
+              <td>124.0 ± 7.8</td>
+            </tr>
+            <tr>
+              <td><code>forced_coordination</code></td>
+              <td>8.0 ± 2.7</td>
+              <td>17.0 ± 5.9</td>
+              <td>30.0 ± 5.7</td>
+              <td>28.0 ± 7.2</td>
+              <td>78.0 ± 9.6</td>
+              <td>52.0 ± 11.2</td>
+            </tr>
+            <tr>
+              <td><code>counter_circuit_o_1order</code></td>
+              <td>22.0 ± 3.8</td>
+              <td>8.0 ± 2.3</td>
+              <td>64.0 ± 5.5</td>
+              <td class="win">80.0 ± 4.8</td>
+              <td>82.0 ± 9.2</td>
+              <td class="win">100.0 ± 7.3</td>
+            </tr>
+            <tr class="summary-row">
+              <td>5-Layout Mean</td>
+              <td>31.40</td>
+              <td>55.60</td>
+              <td>84.20</td>
+              <td class="win">119.80 (+42.3% vs PPO_BC)</td>
+              <td>132.40</td>
+              <td class="win">143.20 (beats in-dist PPO_BC)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section-block">
+      <h2>2. Full 15-Layout AgentEvaluator Suite &amp; Zero-Libc ELF64 Hardware Synthesis (<code>#build-loop</code>)</h2>
+      <p>
+        Across all 15 v1 and v2 benchmark layouts under <code>AgentEvaluator.check_trajectories</code> (<code>0</code> collisions, <code>0</code> invalid actions), unspecialized <code>HX</code> averages <strong>308.0</strong> on the 5 NeurIPS 2019 layouts (vs. <strong>238.4</strong> published <code>PPO_SP</code> and <strong>248.0</strong> BAIR checkpoint self-play) and <strong>913.0</strong> (<strong>4.50×</strong> empirical 2020 human-human mean <code>202.9</code>) across all 8 multi-recipe Overcooked v2 layouts. Via <code>build-loop-plan</code> (<code>lib/elf.hypercubical</code>), <code>overcooked-loop.hypercubical</code> compiles directly from De Morgan cubical type theory (<code>1,336,236,506</code> checker conversion steps, <code>3,335 passed, 0 failed</code>, zero <code>gcc</code>, zero <code>libc</code>) into a standalone <code>995,872</code>-byte Linux x86-64 ELF64 executable running at <code>6,368.6 ticks/s</code> (<code>157.0 µs/tick</code>).
+      </p>
+    </section>
+
+    <footer>
+      <span>Copyright &copy; 2026 Hyperactive Labs, Inc. and Avik Jain. Hyperactive Anti-Capitalist Commons &amp; Commercial License v1.0.</span>
+      <span><a href="https://github.com/avikj/overcooked-hyperactivity">avikj/overcooked-hyperactivity</a> &middot; <a href="https://github.com/avikj/hyperactivity">avikj/hyperactivity</a></span>
     </footer>
-  </div>
+  </main>
 
   <script>
+    (function () {
+      const saved = localStorage.getItem("hx_theme");
+      if (saved === "dark") document.documentElement.classList.add("dark");
+      document.getElementById("btnTheme").addEventListener("click", () => {
+        document.documentElement.classList.toggle("dark");
+        localStorage.setItem("hx_theme", document.documentElement.classList.contains("dark") ? "dark" : "light");
+        renderCanvas();
+      });
+    })();
+
     const LAYOUTS = {
       forced_coordination: {
         oldDynamics: true,
-        grid: [
-          "XXPXX",
-          "O X1P",
-          "O2X  ",
-          "D X  ",
-          "XXSXX"
-        ],
+        grid: ["XXPXX", "O X1P", "O2X  ", "D X  ", "XXSXX"],
         recipes: [{ ing: ["onion", "onion", "onion"], val: 20, time: 20 }],
-        ref: { ghm: "0.0 (deadlock)", ppo: "172.0", hh: "152.9", hx: "280 (0 collisions)" }
+        ref: {
+          hx_hproxy: "28.0 ± 7.2 (vs PPO_BC 30.0)",
+          hx_sp: "280 (0 collisions)",
+          ppo_sp: "176.0 (SP) / 17.0 (H_proxy)",
+          ghm: "0.0 (deadlock)"
+        }
       },
       cramped_room: {
         oldDynamics: true,
-        grid: [
-          "XXPXX",
-          "O2 1O",
-          "X   X",
-          "XDXSX"
-        ],
+        grid: ["XXPXX", "O2 1O", "X   X", "XDXSX"],
         recipes: [{ ing: ["onion", "onion", "onion"], val: 20, time: 20 }],
-        ref: { ghm: "180.0", ppo: "236.0", hh: "212.1", hx: "260 (HX+GHM: 230.0)" }
+        ref: {
+          hx_hproxy: "146.0 ± 5.3 (vs PPO_BC 134.0)",
+          hx_sp: "260 (0 collisions)",
+          ppo_sp: "224.0 (SP) / 91.0 (H_proxy)",
+          ghm: "200.0"
+        }
       },
       asymmetric_advantages: {
         oldDynamics: true,
-        grid: [
-          "XXXXXXXXX",
-          "O XSXOX S",
-          "X   P 1 X",
-          "X2  P   X",
-          "XXXDXDXXX"
-        ],
+        grid: ["XXXXXXXXX", "O XSXOX S", "X   P 1 X", "X2  P   X", "XXXDXDXXX"],
         recipes: [{ ing: ["onion", "onion", "onion"], val: 20, time: 20 }],
-        ref: { ghm: "200.0", ppo: "376.0", hh: "285.0", hx: "480 (HX+GHM: 336.7)" }
+        ref: {
+          hx_hproxy: "274.0 ± 7.0 (2.04× PPO_BC 134.0)",
+          hx_sp: "480 (0 collisions)",
+          ppo_sp: "444.0 (SP) / 112.0 (H_proxy)",
+          ghm: "280.0"
+        }
       },
       coordination_ring: {
         oldDynamics: true,
-        grid: [
-          "XXXPX",
-          "X 1 P",
-          "D2X X",
-          "O   X",
-          "XOSXX"
-        ],
+        grid: ["XXXPX", "X 1 P", "D2X X", "O   X", "XOSXX"],
         recipes: [{ ing: ["onion", "onion", "onion"], val: 20, time: 20 }],
-        ref: { ghm: "120.0", ppo: "216.0", hh: "177.9", hx: "280 (HX+GHM: 210.0)" }
+        ref: {
+          hx_hproxy: "71.0 ± 6.1 (vs PPO_BC 59.0)",
+          hx_sp: "280 (0 collisions)",
+          ppo_sp: "236.0 (SP) / 50.0 (H_proxy)",
+          ghm: "0.0"
+        }
       },
       counter_circuit: {
         oldDynamics: false,
-        grid: [
-          "XXXPPXXX",
-          "X      X",
-          "D XXXX S",
-          "X2    1X",
-          "XXXOTXXX"
-        ],
+        grid: ["XXXPPXXX", "X      X", "D XXXX S", "X2    1X", "XXXOTXXX"],
         recipes: [
           { ing: ["onion", "tomato", "tomato"], val: 52, time: 20 },
           { ing: ["onion", "onion", "onion"], val: 21, time: 20 }
         ],
-        ref: { ghm: "CRASHED", ppo: "N/A (v2)", hh: "170.0", hx: "884 (5.20× Human Mean)" }
+        ref: {
+          hx_hproxy: "80.0 ± 4.8 (v1 1-order vs PPO_BC 64.0)",
+          hx_sp: "884 (5.20× Human 169.8)",
+          ppo_sp: "N/A (v2 multi-recipe)",
+          ghm: "CRASHED upstream"
+        }
       },
       you_shall_not_pass: {
         oldDynamics: false,
-        grid: [
-          "XXXPPXXX",
-          "X      X",
-          "D2    1S",
-          "XX XX XX",
-          "XOOXXTTX",
-          "XXXXXXXX"
-        ],
+        grid: ["XXXPPXXX", "X      X", "D2    1S", "XX XX XX", "XOOXXTTX", "XXXXXXXX"],
         recipes: [
           { ing: ["onion", "onion", "tomato"], val: 58, time: 15 },
           { ing: ["onion", "onion", "onion"], val: 21, time: 15 }
         ],
-        ref: { ghm: "CRASHED", ppo: "N/A (v2)", hh: "164.6", hx: "1,114 (6.77× Human Mean)" }
+        ref: {
+          hx_hproxy: "v2 multi-recipe layout",
+          hx_sp: "1,114 (6.77× Human 164.5)",
+          ppo_sp: "N/A (v2 multi-recipe)",
+          ghm: "CRASHED upstream"
+        }
       }
     };
 
-    const DIRS = {
-      N: [0, -1],
-      S: [0, 1],
-      E: [1, 0],
-      W: [-1, 0]
-    };
+    const DIRS = { N: [0, -1], S: [0, 1], E: [1, 0], W: [-1, 0] };
     const DIR_KEYS = ["N", "S", "E", "W"];
 
     let game = null;
@@ -285,20 +671,13 @@
         terrain.push(row);
       }
       return {
-        name,
-        w,
-        h,
+        name, w, h,
         oldDynamics: spec.oldDynamics,
         recipes: spec.recipes,
         ref: spec.ref,
-        terrain,
-        features,
-        players,
+        terrain, features, players,
         objects: {},
-        tick: 0,
-        score: 0,
-        soups: 0,
-        collisions: 0,
+        tick: 0, score: 0, soups: 0, collisions: 0,
         fiber: 0b1111,
         tasks: ["idle", "idle"]
       };
@@ -336,9 +715,7 @@
         const kp = keyPos(ax, ay);
         if (kp in distMap) {
           const d = distMap[kp];
-          let c;
-          if (d === 0) c = (p.ori === k) ? 1 : 2;
-          else c = d + 1;
+          const c = (d === 0) ? ((p.ori === k) ? 1 : 2) : (d + 1);
           if (c < best) best = c;
         }
       }
@@ -348,14 +725,12 @@
     function stepTowardFeature(g, idx, fx, fy, blockOther) {
       const me = g.players[idx];
       const other = g.players[1 - idx];
-      // Already facing adjacent feature?
       const [odx, ody] = DIRS[me.ori];
       if (me.x + odx === fx && me.y + ody === fy) return "I";
       for (const k of DIR_KEYS) {
         const [dx, dy] = DIRS[k];
         if (me.x + dx === fx && me.y + dy === fy) return k;
       }
-      // BFS avoiding other if blockOther
       const q = [[me.x, me.y, null]];
       const seen = new Set([keyPos(me.x, me.y)]);
       let foundAct = null;
@@ -375,17 +750,13 @@
           q.push([nx, ny, firstK || k]);
         }
       }
-      if (foundAct) return foundAct;
-      // Yield onto open neighbor if blocked in corridor/alcove
-      if (!blockOther) return ".";
-      return stepTowardFeature(g, idx, fx, fy, false) === "." ? "." : ".";
+      return foundAct || ".";
     }
 
     function ghmPlan(g, idx) {
       if (!g.oldDynamics) return { act: ".", label: "CRASHED (v2 unsupported)" };
       const me = g.players[idx];
       const dist = bfsReach(g, me.x, me.y);
-      const targetRecipe = g.recipes[0].ing;
       if (me.held && me.held.type === "soup") {
         let bestS = null, bestC = 999;
         for (const [sx, sy] of g.features.S) {
@@ -416,7 +787,6 @@
         }
         return { act: ".", label: "deadlock (no pot)" };
       }
-      // Empty hands: check ready/cooking pot first
       for (const [px, py] of g.features.P) {
         const pot = g.objects[keyPos(px, py)];
         if (pot && (pot.ready || pot.cooking)) {
@@ -428,7 +798,6 @@
           if (bestD && bestC < 999) return { act: stepTowardFeature(g, idx, bestD[0], bestD[1], true), label: `fetch_dish(${bestD})` };
         }
       }
-      // Otherwise fetch onion (GHM never uses counter relays!)
       let bestO = null, bestC = 999;
       for (const [ox, oy] of g.features.O) {
         const c = interactCost(g, dist, me, ox, oy);
@@ -438,6 +807,13 @@
         return { act: stepTowardFeature(g, idx, bestO[0], bestO[1], true), label: `fetch_onion(${bestO})` };
       }
       return { act: ".", label: "deadlock (no counter bridge)" };
+    }
+
+    function countNeeded(recipeIng, potItems) {
+      const need = {};
+      for (const x of recipeIng) need[x] = (need[x] || 0) + 1;
+      for (const x of potItems) if (need[x] > 0) need[x]--;
+      return need;
     }
 
     function enumerateCandidates(g, idx) {
@@ -453,7 +829,6 @@
         interactCost(g, myDist, me, cx, cy) < 999 && interactCost(g, otherDist, other, cx, cy) < 999
       );
 
-      // Held soup -> serve or relay
       if (me.held && me.held.type === "soup") {
         for (const [sx, sy] of g.features.S) {
           const c = interactCost(g, myDist, me, sx, sy);
@@ -469,7 +844,6 @@
         return cands.length ? cands : [{ kind: "wait", fx: me.x, fy: me.y, cost: 40 }];
       }
 
-      // Held dish -> ready/cooking pot or relay
       if (me.held && me.held.type === "dish") {
         for (const [px, py] of reachPots) {
           const pot = g.objects[keyPos(px, py)];
@@ -490,7 +864,6 @@
         return cands.length ? cands : [{ kind: "wait", fx: me.x, fy: me.y, cost: 40 }];
       }
 
-      // Held ingredient -> load pot or bridge relay
       if (me.held && (me.held.type === "onion" || me.held.type === "tomato")) {
         for (const [px, py] of reachPots) {
           const pot = g.objects[keyPos(px, py)];
@@ -512,8 +885,6 @@
         return cands.length ? cands : [{ kind: "wait", fx: me.x, fy: me.y, cost: 45 }];
       }
 
-      // Empty hands!
-      // 1. Trigger explicit cook on full v2 pot
       if (!g.oldDynamics) {
         for (const [px, py] of reachPots) {
           const pot = g.objects[keyPos(px, py)];
@@ -523,7 +894,6 @@
         }
       }
 
-      // 2. Pick up relayed items from counters
       for (const [cx, cy] of g.features.X) {
         const obj = g.objects[keyPos(cx, cy)];
         if (!obj) continue;
@@ -544,7 +914,6 @@
         }
       }
 
-      // 3. Fetch dish for ready/cooking pot (Hand-Lock Freedom priority!)
       const activePots = reachPots.filter(([px, py]) => {
         const pot = g.objects[keyPos(px, py)];
         return pot && (pot.ready || pot.cooking || pot.items.length === 3);
@@ -563,7 +932,6 @@
         }
       }
 
-      // 4. Fetch needed ingredients from dispensers
       let totalNeeded = { onion: 0, tomato: 0 };
       const targetPots = reachPots.length ? reachPots : g.features.P;
       for (const [px, py] of targetPots) {
@@ -574,7 +942,6 @@
           totalNeeded.tomato += n.tomato || 0;
         }
       }
-      // Subtract held / counter items
       if (other.held && totalNeeded[other.held.type]) totalNeeded[other.held.type]--;
       for (const obj of Object.values(g.objects)) {
         if (obj && (obj.type === "onion" || obj.type === "tomato") && totalNeeded[obj.type] > 0) {
@@ -601,13 +968,6 @@
 
       cands.sort((a, b) => a.cost - b.cost);
       return cands.slice(0, 4).length ? cands.slice(0, 4) : [{ kind: "standby", fx: me.x, fy: me.y, cost: 50 }];
-    }
-
-    function countNeeded(recipeIng, potItems) {
-      const need = {};
-      for (const x of recipeIng) need[x] = (need[x] || 0) + 1;
-      for (const x of potItems) if (need[x] > 0) need[x]--;
-      return need;
     }
 
     function tasksConflict(t0, t1) {
@@ -644,7 +1004,6 @@
 
       if (!collides(n0x, n0y, n1x, n1y)) return [a0, a1];
 
-      //HX collision avoidance: yield or sidestep into free alcove!
       const alternatives = ["N", "S", "E", "W", "."];
       if (p1IsHX && !p0IsHX) {
         for (const alt of alternatives) {
@@ -653,7 +1012,6 @@
         }
       }
       if (p0IsHX && p1IsHX) {
-        // Priority to player holding soup/dish or lower task cost
         const prio0 = (p0.held && p0.held.type === "soup") || (t0 && t1 && t0.cost <= t1.cost);
         if (prio0) {
           for (const alt of [".", "N", "S", "E", "W"]) {
@@ -730,7 +1088,6 @@
       if (!game || game.tick >= 400) return;
       const mode = document.getElementById("selMode").value;
 
-      // Advance cooking pots at start of step
       for (const obj of Object.values(game.objects)) {
         if (obj && obj.type === "pot" && obj.cooking) {
           obj.rem -= 1;
@@ -759,13 +1116,6 @@
         a1 = t1.kind === "standby" || t1.kind === "wait" ? "." : stepTowardFeature(game, 1, t1.fx, t1.fy, true);
         [a0, a1] = resolveJointCollisionFree(game, a0, a1, null, t1, false, true);
       } else if (mode === "hx_ghm") {
-        const g1 = ghmPlan(game, 1);
-        a0 = t0.kind === "standby" || t0.kind === "wait" ? "." : stepTowardFeature(game, 0, t0.fx, t0.fy, true);
-        a1 = g1.act;
-        label1 = `GHM:${g1.label}`;
-        // Swap labels so UI shows Chef 0 = HX, Chef 1 = GHM
-        [a0, a1] = resolveJointCollisionFree(game, a1, a0, g1, t0, false, true);
-        // Keep Chef 0 as GHM and Chef 1 as HX for consistent fiber display:
         const g0 = ghmPlan(game, 0);
         a0 = g0.act;
         label0 = `GHM:${g0.label}`;
@@ -782,7 +1132,6 @@
 
       game.tasks = [label0, label1];
 
-      // Update orientations & compute proposed movement
       const p0 = game.players[0], p1 = game.players[1];
       const o0x = p0.x, o0y = p0.y, o1x = p1.x, o1y = p1.y;
       if (DIRS[a0]) p0.ori = a0;
@@ -809,7 +1158,6 @@
       if (a0 === "I") p0Counter = applyInteract(game, 0).usedCounter;
       if (a1 === "I") applyInteract(game, 1);
 
-      // Update 4-bit Observation Fiber (`oc-fiber-step` semantics)
       const matchedOpt = a0 === (t0 ? stepTowardFeature(game, 0, t0.fx, t0.fy, false) : ".");
       if (p0Counter) game.fiber = (game.fiber & ~0b0001) | 0b0010;
       else if (mode === "hx_ghm" || mode === "ghm_ghm") game.fiber = (game.fiber & ~0b0010) | 0b0001;
@@ -825,14 +1173,14 @@
       document.getElementById("statSoups").textContent = game.soups;
       const collEl = document.getElementById("statColl");
       collEl.textContent = game.collisions;
-      collEl.className = game.collisions === 0 ? "text-[var(--success)]" : "text-[var(--error)]";
+      collEl.className = game.collisions === 0 ? "ok" : "err";
       document.getElementById("statTick").textContent = game.tick;
 
       document.getElementById("taskP0").textContent = game.tasks[0];
       document.getElementById("taskP1").textContent = game.tasks[1];
       document.getElementById("lblDyn").textContent = game.oldDynamics ? "v1 auto-cook" : "v2 explicit-cook";
       const rec = game.recipes[0];
-      document.getElementById("lblRecipe").textContent = `${rec.ing.join(" + ")} → ${rec.val} pts (${rec.time}t cook)`;
+      document.getElementById("lblRecipe").textContent = `${rec.ing.join(" + ")} → ${rec.val} pts (${rec.time}t)`;
 
       const fibStr = "0b" + game.fiber.toString(2).padStart(4, "0");
       document.getElementById("fiberHex").textContent = fibStr;
@@ -840,28 +1188,27 @@
       const bitDefs = [
         { bit: 0, name: "Greedy Pot-Direct", desc: "Ignores counter relays" },
         { bit: 1, name: "Counter-Bridge", desc: "Uses shared X counters" },
-        { bit: 2, name: "Dish/Serve Ready", desc: "Respects hand-lock freedom" },
-        { bit: 3, name: "Exploratory / Human", desc: "Ad-hoc trajectory warrant" }
+        { bit: 2, name: "Dish/Serve Ready", desc: "Hand-lock freedom" },
+        { bit: 3, name: "Ad-Hoc Human", desc: "Unconstrained trajectory" }
       ];
-      const bitsHtml = bitDefs.map(b => {
+      document.getElementById("fiberBits").innerHTML = bitDefs.map(b => {
         const active = (game.fiber >> b.bit) & 1;
-        return `<div class="p-2 rounded-lg border ${active ? 'border-[var(--primary)] bg-[var(--background)]' : 'border-[var(--border)] opacity-50'}">
-          <div class="flex items-center justify-between font-mono">
-            <span>Bit ${b.bit}</span>
-            <span class="${active ? 'text-[var(--success)]' : 'text-[var(--muted-foreground)]'}">${active ? 'LIVE' : 'PRUNED'}</span>
+        return `<div class="fiber-card ${active ? 'active' : 'pruned'}">
+          <div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;">
+            <span>BIT ${b.bit}</span>
+            <span style="color:${active ? 'var(--pink)' : 'var(--dim)'};font-weight:700;">${active ? 'LIVE' : 'PRUNED'}</span>
           </div>
-          <div class="font-medium mt-0.5">${b.name}</div>
-          <div class="text-[var(--muted-foreground)]">${b.desc}</div>
+          <div style="font-weight:600;margin-top:2px;">${b.name}</div>
+          <div style="color:var(--muted);font-size:11px;">${b.desc}</div>
         </div>`;
       }).join("");
-      document.getElementById("fiberBits").innerHTML = bitsHtml;
 
       const rb = game.ref;
       document.getElementById("refBoard").innerHTML = `
-        <div class="flex justify-between"><span>HX + HX (0-postulate):</span><strong class="text-[var(--success)]">${rb.hx}</strong></div>
-        <div class="flex justify-between"><span>Carroll et al. PPO_SP:</span><span>${rb.ppo}</span></div>
-        <div class="flex justify-between"><span>Human + Human Mean:</span><span>${rb.hh}</span></div>
-        <div class="flex justify-between"><span>GreedyHuman + GreedyHuman:</span><span class="text-[var(--muted-foreground)]">${rb.ghm}</span></div>
+        <div class="ref-row"><span>HX + H_proxy (0-prior):</span><strong class="win">${rb.hx_hproxy}</strong></div>
+        <div class="ref-row"><span>HX + HX (Self-Play):</span><strong>${rb.hx_sp}</strong></div>
+        <div class="ref-row"><span>Official BAIR PPO_SP:</span><span>${rb.ppo_sp}</span></div>
+        <div class="ref-row"><span>GreedyHuman Pair:</span><span style="color:var(--muted);">${rb.ghm}</span></div>
       `;
     }
 
@@ -869,22 +1216,23 @@
       if (!game) return;
       const canvas = document.getElementById("arenaCanvas");
       const ctx = canvas.getContext("2d");
-      const styles = getComputedStyle(document.documentElement);
-      const isLight = document.documentElement.classList.contains("light");
+      const isDark = document.documentElement.classList.contains("dark");
 
-      const bgCol = styles.getPropertyValue("--background").trim() || (isLight ? "#f8fafc" : "#0f172a");
-      const cardCol = styles.getPropertyValue("--card").trim() || (isLight ? "#ffffff" : "#1e293b");
-      const borderCol = styles.getPropertyValue("--border").trim() || (isLight ? "#cbd5e1" : "#334155");
-      const fgCol = styles.getPropertyValue("--foreground").trim() || (isLight ? "#0f172a" : "#f8fafc");
-      const primaryCol = styles.getPropertyValue("--primary").trim() || "#3b82f6";
-      const warnCol = styles.getPropertyValue("--warning").trim() || "#f59e0b";
-      const succCol = styles.getPropertyValue("--success").trim() || "#10b981";
-      const errCol = styles.getPropertyValue("--error").trim() || "#ef4444";
+      const bgCol = isDark ? "#000000" : "#ffffff";
+      const floorCol = isDark ? "#0d0d10" : "#f7f7f8";
+      const wallCol = isDark ? "#1d1d22" : "#eaeaea";
+      const borderCol = isDark ? "#333338" : "#cccccc";
+      const fgCol = isDark ? "#ffffff" : "#000000";
+      const pinkCol = "#ff0a94";
+      const blueCol = isDark ? "#4d94ff" : "#0055ff";
+      const greenCol = isDark ? "#10b981" : "#007a3d";
+      const amberCol = "#d97706";
+      const redCol = "#dc2626";
 
       ctx.fillStyle = bgCol;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      const pad = 18;
+      const pad = 16;
       const cell = Math.min(
         Math.floor((canvas.width - pad * 2) / game.w),
         Math.floor((canvas.height - pad * 2) / game.h)
@@ -901,20 +1249,20 @@
           const py = oy + y * cell;
           const ch = game.terrain[y][x];
 
-          ctx.fillStyle = ch === " " ? cardCol : (isLight ? "#e2e8f0" : "#273549");
-          ctx.fillRect(px + 1, py + 1, cell - 2, cell - 2);
+          ctx.fillStyle = ch === " " ? floorCol : wallCol;
+          ctx.fillRect(px, py, cell, cell);
           ctx.strokeStyle = borderCol;
           ctx.lineWidth = 1;
-          ctx.strokeRect(px + 1, py + 1, cell - 2, cell - 2);
+          ctx.strokeRect(px + 0.5, py + 0.5, cell - 1, cell - 1);
 
           if (ch !== " " && ch !== "X") {
             let badgeCol = fgCol;
-            if (ch === "O") badgeCol = "#eab308";
-            if (ch === "T") badgeCol = errCol;
-            if (ch === "P") badgeCol = primaryCol;
-            if (ch === "S") badgeCol = succCol;
+            if (ch === "O") badgeCol = amberCol;
+            if (ch === "T") badgeCol = redCol;
+            if (ch === "P") badgeCol = pinkCol;
+            if (ch === "S") badgeCol = greenCol;
             ctx.fillStyle = badgeCol;
-            ctx.font = `bold ${Math.max(12, Math.floor(cell * 0.34))}px monospace`;
+            ctx.font = `700 ${Math.max(12, Math.floor(cell * 0.34))}px monospace`;
             ctx.fillText(ch, px + cell / 2, py + cell * 0.34);
           }
 
@@ -922,17 +1270,16 @@
           if (obj) {
             if (obj.type === "pot") {
               const itemsTxt = obj.items.map(i => i === "onion" ? "O" : "T").join("");
-              ctx.fillStyle = obj.ready ? succCol : (obj.cooking ? warnCol : fgCol);
-              ctx.font = `bold ${Math.max(12, Math.floor(cell * 0.25))}px monospace`;
+              ctx.fillStyle = obj.ready ? greenCol : (obj.cooking ? pinkCol : fgCol);
+              ctx.font = `700 ${Math.max(11, Math.floor(cell * 0.24))}px monospace`;
               ctx.fillText(obj.ready ? "READY" : (obj.cooking ? `${obj.rem}t` : itemsTxt), px + cell / 2, py + cell * 0.72);
             } else {
-              drawHeldItem(ctx, obj, px + cell / 2, py + cell / 2, cell * 0.26, succCol, errCol, fgCol);
+              drawHeldItem(ctx, obj, px + cell / 2, py + cell / 2, cell * 0.24, greenCol, redCol, amberCol);
             }
           }
         }
       }
 
-      // Draw Players
       game.players.forEach((p, idx) => {
         const cx = ox + p.x * cell + cell / 2;
         const cy = oy + p.y * cell + cell / 2;
@@ -940,10 +1287,9 @@
 
         ctx.beginPath();
         ctx.arc(cx, cy, r, 0, Math.PI * 2);
-        ctx.fillStyle = idx === 0 ? primaryCol : warnCol;
+        ctx.fillStyle = idx === 0 ? blueCol : pinkCol;
         ctx.fill();
 
-        // Orientation nose indicator
         const [dx, dy] = DIRS[p.ori];
         ctx.beginPath();
         ctx.arc(cx + dx * r * 0.78, cy + dy * r * 0.78, Math.max(3, cell * 0.08), 0, Math.PI * 2);
@@ -951,25 +1297,25 @@
         ctx.fill();
 
         ctx.fillStyle = "#ffffff";
-        ctx.font = `bold ${Math.max(12, Math.floor(cell * 0.26))}px monospace`;
+        ctx.font = `700 ${Math.max(12, Math.floor(cell * 0.26))}px monospace`;
         ctx.fillText(`C${idx}`, cx, cy);
 
         if (p.held) {
-          drawHeldItem(ctx, p.held, cx + r * 0.65, cy - r * 0.65, cell * 0.18, succCol, errCol, fgCol);
+          drawHeldItem(ctx, p.held, cx + r * 0.65, cy - r * 0.65, cell * 0.18, greenCol, redCol, amberCol);
         }
       });
     }
 
-    function drawHeldItem(ctx, item, x, y, r, succCol, errCol, fgCol) {
+    function drawHeldItem(ctx, item, x, y, r, greenCol, redCol, amberCol) {
       ctx.beginPath();
       ctx.arc(x, y, Math.max(8, r), 0, Math.PI * 2);
-      if (item.type === "onion") ctx.fillStyle = "#eab308";
-      else if (item.type === "tomato") ctx.fillStyle = errCol;
-      else if (item.type === "dish") ctx.fillStyle = "#94a3b8";
-      else ctx.fillStyle = succCol;
+      if (item.type === "onion") ctx.fillStyle = amberCol;
+      else if (item.type === "tomato") ctx.fillStyle = redCol;
+      else if (item.type === "dish") ctx.fillStyle = "#555555";
+      else ctx.fillStyle = greenCol;
       ctx.fill();
       ctx.fillStyle = "#ffffff";
-      ctx.font = "bold 12px monospace";
+      ctx.font = "700 11px monospace";
       const lbl = item.type === "onion" ? "O" : (item.type === "tomato" ? "T" : (item.type === "dish" ? "D" : "S"));
       ctx.fillText(lbl, x, y);
     }
@@ -977,33 +1323,46 @@
     function resetArena() {
       const ln = document.getElementById("selLayout").value;
       game = parseLayout(ln);
-      const mode = document.getElementById("selMode").value;
-      const pad = document.getElementById("humanPad");
-      pad.className = mode === "human_hx" ? "flex flex-wrap items-center gap-1" : "hidden sm:flex items-center gap-1 opacity-60";
       updateTelemetry();
       renderCanvas();
     }
 
+    // Instant zero-friction human takeover on WASD / Arrow / Space!
     window.addEventListener("keydown", (e) => {
-      if (document.getElementById("selMode").value !== "human_hx") return;
+      if (e.target && (e.target.tagName === "SELECT" || e.target.tagName === "INPUT")) return;
       const k = e.key.toLowerCase();
-      if (k === "w" || e.key === "ArrowUp") { pendingHumanAct = "N"; e.preventDefault(); }
-      else if (k === "s" || e.key === "ArrowDown") { pendingHumanAct = "S"; e.preventDefault(); }
-      else if (k === "d" || e.key === "ArrowRight") { pendingHumanAct = "E"; e.preventDefault(); }
-      else if (k === "a" || e.key === "ArrowLeft") { pendingHumanAct = "W"; e.preventDefault(); }
-      else if (k === " " || k === "e" || e.key === "Enter") { pendingHumanAct = "I"; e.preventDefault(); }
+      let act = null;
+      if (k === "w" || e.key === "ArrowUp") act = "N";
+      else if (k === "s" || e.key === "ArrowDown") act = "S";
+      else if (k === "d" || e.key === "ArrowRight") act = "E";
+      else if (k === "a" || e.key === "ArrowLeft") act = "W";
+      else if (k === " " || k === "e" || e.key === "Enter") act = "I";
+      if (!act) return;
+      e.preventDefault();
+      const selMode = document.getElementById("selMode");
+      if (selMode.value !== "human_hx") {
+        selMode.value = "human_hx";
+        document.getElementById("lblControlHint").textContent = "YOU CONTROL C0";
+      }
+      pendingHumanAct = act;
+      if (!running) stepSimulation();
     });
 
     document.querySelectorAll(".pad-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         document.getElementById("selMode").value = "human_hx";
+        document.getElementById("lblControlHint").textContent = "YOU CONTROL C0";
         pendingHumanAct = btn.dataset.act;
         if (!running) stepSimulation();
       });
     });
 
     document.getElementById("selLayout").addEventListener("change", resetArena);
-    document.getElementById("selMode").addEventListener("change", resetArena);
+    document.getElementById("selMode").addEventListener("change", () => {
+      const isH = document.getElementById("selMode").value === "human_hx";
+      document.getElementById("lblControlHint").textContent = isH ? "YOU CONTROL C0" : "WASD takes over C0";
+      resetArena();
+    });
     document.getElementById("btnReset").addEventListener("click", resetArena);
     document.getElementById("btnStep").addEventListener("click", () => {
       running = false;
@@ -1018,7 +1377,6 @@
       tickSpeed = parseInt(e.target.value, 10);
       document.getElementById("lblSpeed").textContent = `${tickSpeed} ticks/s`;
     });
-    window.addEventListener("themechange", renderCanvas);
 
     function loop(ts) {
       if (running && ts - lastTickAt >= 1000 / tickSpeed) {

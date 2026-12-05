@@ -1,12 +1,19 @@
 #!/usr/bin/env python3
 """
-benchmark_human_bc_zsc.py — Empirical Zero-Shot Human-Proxy (`BC_test`) Evaluation on Berkeley 2019 Human Trials
+benchmark_human_bc_zsc.py — Head-to-Head Zero-Shot Coordination Against Official UC Berkeley CHAI Checkpoints
 
-Trains real PyTorch Behavioral Cloning (`BC_train` and held-out `BC_test` human proxy) on the UC Berkeley CHAI 2019
-human-human gameplay dataset (`2019_hh_trials_train.pickle` & `2019_hh_trials_test.pickle`) across all 5 canonical
-NeurIPS 2019 layouts in parallel, plus PyTorch Self-Play PPO (`PPO_SP`) and Human-Aware PPO (`PPO_BC`), and evaluates
-zero-shot human-AI coordination (`AgentEvaluator`, both seats) with `HXOvercookedAgent` (0 priors, 0 scalar reward
-fitting, 0 human training labels).
+Evaluates `HXOvercookedAgent` (0 priors, 0 scalar reward fitting, 0 human training labels) directly
+against UC Berkeley CHAI's official pre-trained BAIR models (`Rllib*SP` self-play PPO at 13.2M-15.6M
+steps, `Rllib*BC` human-aware PPO at 13.2M-15.6M steps, and official TF2 `bc_params` `BC_train`)
+across all 5 canonical NeurIPS 2019 layouts (`N = 20` episodes per layout = 10 Seat 0 + 10 Seat 1 =
+100 episodes per method):
+
+  1. Held-Out Neural Human Proxy (`H_proxy = BC_test`, trained on 100% of held-out
+     `2019_hh_trials_test.pickle` following CHAI's `behavior_cloning_tf2.py` protocol).
+  2. Direct Cross-Play with CHAI's Official `BC_train` (`bc_params`, the exact partner
+     network against which `Rllib*BC` was trained for 13.2M-15.6M steps).
+  3. Self-Play sanity check confirming CHAI's official `Rllib*SP` checkpoints reproduce
+     published NeurIPS 2019 self-play performance (`~246` 5-layout mean).
 """
 
 from __future__ import annotations
@@ -16,25 +23,41 @@ import os
 import sys
 import time
 from concurrent.futures import ProcessPoolExecutor, as_completed
-from typing import Any, Dict, List, Tuple
+from typing import Any, Callable, Dict, List, Tuple
 
 import numpy as np
 import torch
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OVERCOOKED_AI_SRC = "/home/antigravity/overcooked_ai/src"
-if OVERCOOKED_AI_SRC not in sys.path:
-    sys.path.insert(0, OVERCOOKED_AI_SRC)
+
+
+def _discover_overcooked_src() -> str:
+    env_repo = os.environ.get("OVERCOOKED_REPO")
+    if env_repo and os.path.isdir(os.path.join(env_repo, "src", "human_aware_rl", "pytorch")):
+        return os.path.abspath(os.path.join(env_repo, "src"))
+    home = os.path.expanduser("~")
+    for cand in (
+        os.path.join(HERE, "..", "overcooked_ai", "src"),
+        os.path.join(home, "overcooked_ai", "src"),
+    ):
+        if os.path.isdir(os.path.join(cand, "human_aware_rl", "pytorch")):
+            return os.path.abspath(cand)
+    return ""
+
+
+_OC_SRC = _discover_overcooked_src()
+if _OC_SRC and _OC_SRC not in sys.path:
+    sys.path.insert(0, _OC_SRC)
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
 from human_aware_rl.pytorch import (
     PyTorchBCAgent,
-    PyTorchPPOAgent,
+    load_official_bc_agent,
+    load_official_rllib_agent,
     train_bc_model,
-    train_ppo_overcooked,
 )
-from overcooked_ai_py.agents.agent import AgentPair
+from overcooked_ai_py.agents.agent import Agent, AgentPair
 from overcooked_ai_py.agents.benchmarking import AgentEvaluator
 
 from hx_overcooked import HXKernel, HXOvercookedAgent
@@ -50,10 +73,9 @@ CANONICAL_LAYOUTS: List[str] = [
 
 def eval_pair_both_seats(
     ae: AgentEvaluator,
-    agent_fn,
-    bc_test_model,
-    bc_test_meta: Dict[str, Any],
-    games_per_seat: int = 3,
+    agent_fn: Callable[[], Agent],
+    partner_fn: Callable[[], Agent],
+    games_per_seat: int = 10,
     seed_base: int = 1000,
 ) -> Dict[str, Any]:
     scores: List[float] = []
@@ -62,27 +84,30 @@ def eval_pair_both_seats(
 
     for g in range(games_per_seat):
         np.random.seed(seed_base + g)
-        a0 = agent_fn()
-        h1 = PyTorchBCAgent(bc_test_model, bc_test_meta, stochastic=True)
-        res0 = ae.evaluate_agent_pair(AgentPair(a0, h1), num_games=1, display=False)
+        res0 = ae.evaluate_agent_pair(
+            AgentPair(agent_fn(), partner_fn()), num_games=1, display=False, info=False
+        )
         r0 = float(res0["ep_returns"][0])
         seat0_scores.append(r0)
         scores.append(r0)
 
         np.random.seed(seed_base + 500 + g)
-        h0 = PyTorchBCAgent(bc_test_model, bc_test_meta, stochastic=True)
-        a1 = agent_fn()
-        res1 = ae.evaluate_agent_pair(AgentPair(h0, a1), num_games=1, display=False)
+        res1 = ae.evaluate_agent_pair(
+            AgentPair(partner_fn(), agent_fn()), num_games=1, display=False, info=False
+        )
         r1 = float(res1["ep_returns"][0])
         seat1_scores.append(r1)
         scores.append(r1)
 
     arr = np.asarray(scores, dtype=np.float64)
+    se = float(arr.std(ddof=1) / np.sqrt(len(arr))) if len(arr) > 1 else 0.0
     return {
         "mean": round(float(arr.mean()), 2),
-        "std": round(float(arr.std()), 2),
+        "std": round(float(arr.std(ddof=1)), 2),
+        "se": round(se, 2),
         "seat0_mean": round(float(np.mean(seat0_scores)), 2),
         "seat1_mean": round(float(np.mean(seat1_scores)), 2),
+        "n_episodes": len(scores),
         "episodes": [float(x) for x in scores],
     }
 
@@ -93,109 +118,81 @@ def evaluate_single_layout(idx_and_layout: Tuple[int, str]) -> Tuple[str, Dict[s
     t0 = time.time()
     HXKernel.get()
 
-    bc_train_m, bc_train_meta = train_bc_model(
-        layout_name=layout,
-        dataset_type="train",
-        max_samples=15000,
-        epochs=45,
-        batch_size=512,
-        lr=3e-3,
-        hidden_sizes=(64, 64),
-        old_dynamics=True,
-        seed=42 + idx,
-    )
+    # 1. Train held-out H_proxy (BC_test) on 100% of 2019_hh_trials_test.pickle using CHAI's exact protocol
     bc_test_m, bc_test_meta = train_bc_model(
         layout_name=layout,
         dataset_type="test",
-        max_samples=15000,
-        epochs=45,
-        batch_size=512,
-        lr=3e-3,
-        hidden_sizes=(64, 64),
+        epochs=100,
+        batch_size=64,
+        lr=1e-3,
+        normalize_obs=False,
         old_dynamics=True,
-        seed=142 + idx,
+        seed=100 + idx,
     )
 
-    ppo_sp_m, _ = train_ppo_overcooked(
-        layout_name=layout,
-        old_dynamics=True,
-        horizon=400,
-        partner=None,
-        total_timesteps=24000,
-        rollout_steps=1600,
-        seed=242 + idx,
-    )
-    ppo_bc_m, _ = train_ppo_overcooked(
-        layout_name=layout,
-        old_dynamics=True,
-        horizon=400,
-        partner=PyTorchBCAgent(bc_train_m, bc_train_meta, stochastic=True),
-        total_timesteps=24000,
-        rollout_steps=1600,
-        seed=342 + idx,
-    )
+    # 2. Load CHAI's official pre-trained BAIR models (13.2M-15.6M timesteps)
+    off_sp = load_official_rllib_agent(layout, mode="sp", stochastic=True)
+    off_pbc = load_official_rllib_agent(layout, mode="bc", stochastic=True)
+    off_bc = load_official_bc_agent(layout, stochastic=True)
 
     ae = AgentEvaluator.from_layout_name(
         mdp_params={"layout_name": layout, "old_dynamics": True},
         env_params={"horizon": 400},
     )
 
+    # Sanity check: official BAIR PPO_SP self-play
     np.random.seed(900 + idx)
     sp_self = ae.evaluate_agent_pair(
         AgentPair(
-            PyTorchPPOAgent(ppo_sp_m, stochastic=True),
-            PyTorchPPOAgent(ppo_sp_m, stochastic=True),
+            load_official_rllib_agent(layout, mode="sp", stochastic=True),
+            load_official_rllib_agent(layout, mode="sp", stochastic=True),
         ),
-        num_games=3,
+        num_games=5,
         display=False,
+        info=False,
     )
-    ppo_sp_self_mean = round(float(np.mean(sp_self["ep_returns"])), 2)
+    off_sp_self_mean = round(float(np.mean(sp_self["ep_returns"])), 2)
 
-    bc_pair_res = eval_pair_both_seats(
-        ae,
-        lambda: PyTorchBCAgent(bc_train_m, bc_train_meta, stochastic=True),
-        bc_test_m,
-        bc_test_meta,
-        games_per_seat=3,
-        seed_base=1000 + 100 * idx,
-    )
-    ppo_sp_zsc_res = eval_pair_both_seats(
-        ae,
-        lambda: PyTorchPPOAgent(ppo_sp_m, stochastic=True),
-        bc_test_m,
-        bc_test_meta,
-        games_per_seat=3,
-        seed_base=1000 + 100 * idx,
-    )
-    ppo_bc_zsc_res = eval_pair_both_seats(
-        ae,
-        lambda: PyTorchPPOAgent(ppo_bc_m, stochastic=True),
-        bc_test_m,
-        bc_test_meta,
-        games_per_seat=3,
-        seed_base=1000 + 100 * idx,
-    )
-    hx_zsc_res = eval_pair_both_seats(
-        ae,
-        lambda: HXOvercookedAgent(),
-        bc_test_m,
-        bc_test_meta,
-        games_per_seat=3,
-        seed_base=1000 + 100 * idx,
-    )
+    h_proxy_fn = lambda: PyTorchBCAgent(bc_test_m, bc_test_meta, stochastic=True)
+    off_bc_fn = lambda: load_official_bc_agent(layout, stochastic=True)
+    off_sp_fn = lambda: load_official_rllib_agent(layout, mode="sp", stochastic=True)
+    off_pbc_fn = lambda: load_official_rllib_agent(layout, mode="bc", stochastic=True)
+    hx_fn = lambda: HXOvercookedAgent()
+
+    # Panel A: Held-Out Neural Human Proxy (H_proxy = BC_test) across both seats (N=20)
+    zsc_bc = eval_pair_both_seats(ae, off_bc_fn, h_proxy_fn, games_per_seat=10, seed_base=1000 + 100 * idx)
+    zsc_sp = eval_pair_both_seats(ae, off_sp_fn, h_proxy_fn, games_per_seat=10, seed_base=1000 + 100 * idx)
+    zsc_pbc = eval_pair_both_seats(ae, off_pbc_fn, h_proxy_fn, games_per_seat=10, seed_base=1000 + 100 * idx)
+    zsc_hx = eval_pair_both_seats(ae, hx_fn, h_proxy_fn, games_per_seat=10, seed_base=1000 + 100 * idx)
+
+    # Panel B: Direct Cross-Play with CHAI Official BC_train across both seats (N=10)
+    # Note: off_pbc was explicitly trained for 13.2M-15.6M steps against this exact off_bc network (in-distribution),
+    # whereas HX is 100% zero-shot (0 human data, 0 priors).
+    xplay_bc = eval_pair_both_seats(ae, off_bc_fn, off_bc_fn, games_per_seat=5, seed_base=3000 + 100 * idx)
+    xplay_sp = eval_pair_both_seats(ae, off_sp_fn, off_bc_fn, games_per_seat=5, seed_base=3000 + 100 * idx)
+    xplay_pbc = eval_pair_both_seats(ae, off_pbc_fn, off_bc_fn, games_per_seat=5, seed_base=3000 + 100 * idx)
+    xplay_hx = eval_pair_both_seats(ae, hx_fn, off_bc_fn, games_per_seat=5, seed_base=3000 + 100 * idx)
 
     dt = round(time.time() - t0, 1)
     payload = {
         "elapsed_sec": dt,
-        "bc_train_samples": bc_train_meta["num_samples"],
-        "bc_train_val_acc": bc_train_meta["val_accuracy"],
+        "official_ppo_sp_timesteps": off_sp.global_timestep,
+        "official_ppo_bc_timesteps": off_pbc.global_timestep,
+        "official_ppo_sp_self_play": off_sp_self_mean,
         "bc_test_samples": bc_test_meta["num_samples"],
         "bc_test_val_acc": bc_test_meta["val_accuracy"],
-        "ppo_sp_self_play": ppo_sp_self_mean,
-        "bc_train_plus_bc_test": bc_pair_res,
-        "ppo_sp_plus_bc_test": ppo_sp_zsc_res,
-        "ppo_bc_plus_bc_test": ppo_bc_zsc_res,
-        "hx_plus_bc_test": hx_zsc_res,
+        "held_out_h_proxy": {
+            "official_bc_train": zsc_bc,
+            "official_ppo_sp": zsc_sp,
+            "official_ppo_bc": zsc_pbc,
+            "hx_zero_prior": zsc_hx,
+        },
+        "official_bc_train_partner": {
+            "official_bc_train": xplay_bc,
+            "official_ppo_sp": xplay_sp,
+            "official_ppo_bc_in_dist": xplay_pbc,
+            "hx_zero_shot": xplay_hx,
+        },
         "hx_live_kernel_calls": HXKernel.get().live_calls,
     }
     return layout, payload
@@ -203,7 +200,6 @@ def evaluate_single_layout(idx_and_layout: Tuple[int, str]) -> Tuple[str, Dict[s
 
 def main() -> None:
     t_start = time.time()
-    # Pre-build MotionPlanners once in main process so worker processes never race on pickle creation
     for layout in CANONICAL_LAYOUTS:
         AgentEvaluator.from_layout_name(
             mdp_params={"layout_name": layout, "old_dynamics": True},
@@ -211,11 +207,13 @@ def main() -> None:
         )
 
     results: Dict[str, Any] = {
-        "benchmark": "NeurIPS 2019 Overcooked-AI Zero-Shot Coordination with Held-Out Neural Human Proxy (BC_test)",
-        "dataset": "UC Berkeley CHAI 2019_hh_trials_train.pickle + 2019_hh_trials_test.pickle",
+        "benchmark": "NeurIPS 2019 Overcooked-AI Zero-Shot Coordination Against Official UC Berkeley CHAI Pre-Trained Models",
+        "official_checkpoints": "HumanCompatibleAI/overcooked_ai Rllib*SP (13.2M-15.6M steps), Rllib*BC (13.2M-15.6M steps), and TF2 bc_params",
+        "held_out_dataset": "UC Berkeley CHAI 2019_hh_trials_test.pickle (100% of test trials per layout)",
         "horizon": 400,
         "old_dynamics": True,
-        "games_per_pairing": 6,
+        "episodes_per_layout_h_proxy": 20,
+        "episodes_per_layout_official_bc": 10,
         "layouts": {},
     }
 
@@ -227,39 +225,50 @@ def main() -> None:
         for fut in as_completed(futs):
             layout, payload = fut.result()
             results["layouts"][layout] = payload
+            hp = payload["held_out_h_proxy"]
+            xp = payload["official_bc_train_partner"]
             print(
-                f"[{payload['elapsed_sec']}s] {layout}: "
-                f"BC+BC_test={payload['bc_train_plus_bc_test']['mean']} | "
-                f"PPO_SP+BC_test={payload['ppo_sp_plus_bc_test']['mean']} | "
-                f"PPO_BC+BC_test={payload['ppo_bc_plus_bc_test']['mean']} | "
-                f"HX+BC_test={payload['hx_plus_bc_test']['mean']}!",
+                f"[{payload['elapsed_sec']}s] {layout} (SP_self={payload['official_ppo_sp_self_play']}):\n"
+                f"  H_proxy (N=20): OffBC={hp['official_bc_train']['mean']}±{hp['official_bc_train']['se']} | "
+                f"OffPPO_SP={hp['official_ppo_sp']['mean']}±{hp['official_ppo_sp']['se']} | "
+                f"OffPPO_BC={hp['official_ppo_bc']['mean']}±{hp['official_ppo_bc']['se']} | "
+                f"HX={hp['hx_zero_prior']['mean']}±{hp['hx_zero_prior']['se']}\n"
+                f"  OffBC   (N=10): OffBC={xp['official_bc_train']['mean']}±{xp['official_bc_train']['se']} | "
+                f"OffPPO_SP={xp['official_ppo_sp']['mean']}±{xp['official_ppo_sp']['se']} | "
+                f"OffPPO_BC(in-dist)={xp['official_ppo_bc_in_dist']['mean']}±{xp['official_ppo_bc_in_dist']['se']} | "
+                f"HX(0-shot)={xp['hx_zero_shot']['mean']}±{xp['hx_zero_shot']['se']}",
                 flush=True,
             )
 
     ordered = {lay: results["layouts"][lay] for lay in CANONICAL_LAYOUTS}
     results["layouts"] = ordered
-    results["summary_means"] = {
-        k: round(
-            float(np.mean([ordered[lay][k]["mean"] for lay in CANONICAL_LAYOUTS])),
-            2,
-        )
-        for k in (
-            "bc_train_plus_bc_test",
-            "ppo_sp_plus_bc_test",
-            "ppo_bc_plus_bc_test",
-            "hx_plus_bc_test",
-        )
+    results["summary_5_layout_means"] = {
+        "official_ppo_sp_self_play": round(
+            float(np.mean([ordered[lay]["official_ppo_sp_self_play"] for lay in CANONICAL_LAYOUTS])), 2
+        ),
+        "held_out_h_proxy": {
+            k: round(
+                float(np.mean([ordered[lay]["held_out_h_proxy"][k]["mean"] for lay in CANONICAL_LAYOUTS])),
+                2,
+            )
+            for k in ("official_bc_train", "official_ppo_sp", "official_ppo_bc", "hx_zero_prior")
+        },
+        "official_bc_train_partner": {
+            k: round(
+                float(np.mean([ordered[lay]["official_bc_train_partner"][k]["mean"] for lay in CANONICAL_LAYOUTS])),
+                2,
+            )
+            for k in ("official_bc_train", "official_ppo_sp", "official_ppo_bc_in_dist", "hx_zero_shot")
+        },
     }
-    results["total_hx_live_kernel_calls"] = int(
-        sum(ordered[lay]["hx_live_kernel_calls"] for lay in CANONICAL_LAYOUTS)
-    )
-    results["elapsed_sec"] = round(time.time() - t_start, 1)
+    results["total_wall_sec"] = round(time.time() - t_start, 1)
 
     out_path = os.path.join(HERE, "results_human_bc_zsc.json")
     with open(out_path, "w", encoding="utf-8") as f:
         json.dump(results, f, indent=2)
-    print(f"\nSaved 5-layout empirical human-BC ZSC results to {out_path}:", flush=True)
-    print(json.dumps(results["summary_means"], indent=2), flush=True)
+
+    print("\n=== 5-LAYOUT SUMMARY MEANS ===")
+    print(json.dumps(results["summary_5_layout_means"], indent=2))
 
 
 if __name__ == "__main__":

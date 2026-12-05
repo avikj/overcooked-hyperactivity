@@ -30,7 +30,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_ELF_PATHS: Tuple[str, ...] = (
     os.path.join(HERE, "overcooked-hx"),
     os.path.join(HERE, "..", "hyperactivity", "build", "overcooked-hx"),
-    "/home/antigravity/avikj/hyperactivity/build/overcooked-hx",
+    os.path.join(os.path.expanduser("~"), "hyperactivity", "build", "overcooked-hx"),
+    os.path.join(os.path.expanduser("~"), "avikj", "hyperactivity", "build", "overcooked-hx"),
 )
 
 

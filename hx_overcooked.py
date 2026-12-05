@@ -35,9 +35,11 @@ def _discover_hyperactivity_root() -> str:
     if env_root and os.path.isdir(env_root):
         return os.path.abspath(env_root)
     here = os.path.dirname(os.path.abspath(__file__))
+    home = os.path.expanduser("~")
     for cand in (
         os.path.join(here, "..", "hyperactivity"),
-        "/home/antigravity/avikj/hyperactivity",
+        os.path.join(home, "hyperactivity"),
+        os.path.join(home, "avikj", "hyperactivity"),
     ):
         if os.path.isdir(cand):
             return os.path.abspath(cand)
@@ -465,6 +467,7 @@ class HXOvercookedAgent(Agent):
     def __init__(self, horizon: int = 400) -> None:
         self.horizon = horizon
         self.topo: Optional[HXTopology] = None
+        self.standoff_ticks: int = 0
         super().__init__()
 
     def reset(self) -> None:
@@ -477,6 +480,7 @@ class HXOvercookedAgent(Agent):
         self.expected_partner_action = None
         self.partner_mismatch_streak: int = 0
         self.partner_saw_counter_item: int = 0
+        self.standoff_ticks: int = 0
 
     def set_mdp(self, mdp: OvercookedGridworld) -> None:
         super().set_mdp(mdp)
@@ -1395,11 +1399,32 @@ class HXOvercookedAgent(Agent):
         if po in gset and not task.interact and not collides_step1(Action.STAY):
             return Action.STAY
 
-        # If partner is currently parked on EVERY goal tile of our task (e.g. GHM parked on D's access tile),
-        # holding Action.STAY keeps `players_pos_and_or` unchanged for 1 tick so GHM's `auto_unstuck` vacates it!
+        # If partner is currently parked on EVERY goal tile of our task:
+        # - Tick 0: hold Action.STAY for 1 tick so GreedyHumanModel's `auto_unstuck` vacates it.
+        # - Tick >= 1: partner did not auto_unstuck (human / neural BC partner); step 1 tile back to uncrowd them.
         if gset and all(g[0] == other_po[0] for g in gset) and p_next_pos == other_po[0]:
+            if self.standoff_ticks == 0 and not collides_step1(Action.STAY):
+                self.standoff_ticks = 1
+                return Action.STAY
+            self.standoff_ticks += 1
+            best_retreat = None
+            best_dist = abs(po[0][0] - other_po[0][0]) + abs(po[0][1] - other_po[0][1])
+            for act in (Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST):
+                if collides_step1(act):
+                    continue
+                npos = topo.step_po(po, act)[0]
+                if npos == po[0]:
+                    continue
+                d_part = abs(npos[0] - other_po[0][0]) + abs(npos[1] - other_po[0][1])
+                if d_part > best_dist:
+                    best_dist = d_part
+                    best_retreat = act
+            if best_retreat is not None:
+                return best_retreat
             if not collides_step1(Action.STAY):
                 return Action.STAY
+        else:
+            self.standoff_ticks = 0
 
         # Dijkstra over `(pos, ori)` where step 1 is strictly collision-free with `(other_po[0] -> p_next_pos)`
         # AND intermediate cells occupied by stationary partner are treated as blocked!

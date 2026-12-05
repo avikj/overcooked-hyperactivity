@@ -1,342 +1,1092 @@
 {
-  "benchmark": "NeurIPS 2019 Overcooked-AI Zero-Shot Coordination with Held-Out Neural Human Proxy (BC_test)",
-  "dataset": "UC Berkeley CHAI 2019_hh_trials_train.pickle + 2019_hh_trials_test.pickle",
+  "benchmark": "NeurIPS 2019 Overcooked-AI Zero-Shot Coordination Against Official UC Berkeley CHAI Pre-Trained Models",
+  "official_checkpoints": "HumanCompatibleAI/overcooked_ai Rllib*SP (13.2M-15.6M steps), Rllib*BC (13.2M-15.6M steps), and TF2 bc_params",
+  "held_out_dataset": "UC Berkeley CHAI 2019_hh_trials_test.pickle (100% of test trials per layout)",
   "horizon": 400,
   "old_dynamics": true,
-  "games_per_pairing": 6,
+  "episodes_per_layout_h_proxy": 20,
+  "episodes_per_layout_official_bc": 10,
   "layouts": {
     "cramped_room": {
-      "elapsed_sec": 471.2,
-      "bc_train_samples": 15000,
-      "bc_train_val_acc": 0.7311,
+      "elapsed_sec": 316.4,
+      "official_ppo_sp_timesteps": 13200800,
+      "official_ppo_bc_timesteps": 13200400,
+      "official_ppo_sp_self_play": 224.0,
       "bc_test_samples": 12026,
-      "bc_test_val_acc": 0.7471,
-      "ppo_sp_self_play": 6.67,
-      "bc_train_plus_bc_test": {
-        "mean": 23.33,
-        "std": 13.74,
-        "seat0_mean": 13.33,
-        "seat1_mean": 33.33,
-        "episodes": [
-          20.0,
-          40.0,
-          20.0,
-          40.0,
-          0.0,
-          20.0
-        ]
+      "bc_test_val_acc": 0.665,
+      "held_out_h_proxy": {
+        "official_bc_train": {
+          "mean": 57.0,
+          "std": 25.36,
+          "se": 5.67,
+          "seat0_mean": 54.0,
+          "seat1_mean": 60.0,
+          "n_episodes": 20,
+          "episodes": [
+            20.0,
+            100.0,
+            80.0,
+            40.0,
+            60.0,
+            60.0,
+            60.0,
+            60.0,
+            0.0,
+            80.0,
+            20.0,
+            60.0,
+            80.0,
+            40.0,
+            100.0,
+            60.0,
+            60.0,
+            60.0,
+            60.0,
+            40.0
+          ]
+        },
+        "official_ppo_sp": {
+          "mean": 91.0,
+          "std": 34.01,
+          "se": 7.61,
+          "seat0_mean": 96.0,
+          "seat1_mean": 86.0,
+          "n_episodes": 20,
+          "episodes": [
+            100.0,
+            60.0,
+            120.0,
+            120.0,
+            120.0,
+            40.0,
+            120.0,
+            100.0,
+            80.0,
+            140.0,
+            120.0,
+            20.0,
+            60.0,
+            120.0,
+            80.0,
+            100.0,
+            100.0,
+            40.0,
+            60.0,
+            120.0
+          ]
+        },
+        "official_ppo_bc": {
+          "mean": 134.0,
+          "std": 22.57,
+          "se": 5.05,
+          "seat0_mean": 140.0,
+          "seat1_mean": 128.0,
+          "n_episodes": 20,
+          "episodes": [
+            140.0,
+            140.0,
+            140.0,
+            120.0,
+            140.0,
+            160.0,
+            160.0,
+            120.0,
+            120.0,
+            120.0,
+            100.0,
+            140.0,
+            160.0,
+            120.0,
+            140.0,
+            140.0,
+            120.0,
+            140.0,
+            180.0,
+            80.0
+          ]
+        },
+        "hx_zero_prior": {
+          "mean": 146.0,
+          "std": 23.49,
+          "se": 5.25,
+          "seat0_mean": 150.0,
+          "seat1_mean": 142.0,
+          "n_episodes": 20,
+          "episodes": [
+            160.0,
+            140.0,
+            140.0,
+            160.0,
+            160.0,
+            160.0,
+            140.0,
+            140.0,
+            80.0,
+            160.0,
+            160.0,
+            120.0,
+            180.0,
+            120.0,
+            160.0,
+            140.0,
+            180.0,
+            120.0,
+            140.0,
+            160.0
+          ]
+        }
       },
-      "ppo_sp_plus_bc_test": {
-        "mean": 10.0,
-        "std": 10.0,
-        "seat0_mean": 13.33,
-        "seat1_mean": 6.67,
-        "episodes": [
-          20.0,
-          20.0,
-          20.0,
-          0.0,
-          0.0,
-          0.0
-        ]
+      "official_bc_train_partner": {
+        "official_bc_train": {
+          "mean": 78.0,
+          "std": 33.27,
+          "se": 10.52,
+          "seat0_mean": 96.0,
+          "seat1_mean": 60.0,
+          "n_episodes": 10,
+          "episodes": [
+            100.0,
+            40.0,
+            100.0,
+            0.0,
+            100.0,
+            80.0,
+            80.0,
+            100.0,
+            100.0,
+            80.0
+          ]
+        },
+        "official_ppo_sp": {
+          "mean": 122.0,
+          "std": 14.76,
+          "se": 4.67,
+          "seat0_mean": 116.0,
+          "seat1_mean": 128.0,
+          "n_episodes": 10,
+          "episodes": [
+            120.0,
+            140.0,
+            120.0,
+            120.0,
+            120.0,
+            140.0,
+            120.0,
+            140.0,
+            100.0,
+            100.0
+          ]
+        },
+        "official_ppo_bc_in_dist": {
+          "mean": 158.0,
+          "std": 17.51,
+          "se": 5.54,
+          "seat0_mean": 152.0,
+          "seat1_mean": 164.0,
+          "n_episodes": 10,
+          "episodes": [
+            140.0,
+            140.0,
+            160.0,
+            180.0,
+            140.0,
+            160.0,
+            180.0,
+            160.0,
+            140.0,
+            180.0
+          ]
+        },
+        "hx_zero_shot": {
+          "mean": 136.0,
+          "std": 29.51,
+          "se": 9.33,
+          "seat0_mean": 124.0,
+          "seat1_mean": 148.0,
+          "n_episodes": 10,
+          "episodes": [
+            180.0,
+            140.0,
+            80.0,
+            160.0,
+            140.0,
+            160.0,
+            100.0,
+            140.0,
+            120.0,
+            140.0
+          ]
+        }
       },
-      "ppo_bc_plus_bc_test": {
-        "mean": 13.33,
-        "std": 14.91,
-        "seat0_mean": 20.0,
-        "seat1_mean": 6.67,
-        "episodes": [
-          40.0,
-          20.0,
-          0.0,
-          0.0,
-          20.0,
-          0.0
-        ]
-      },
-      "hx_plus_bc_test": {
-        "mean": 126.67,
-        "std": 49.89,
-        "seat0_mean": 160.0,
-        "seat1_mean": 93.33,
-        "episodes": [
-          160.0,
-          80.0,
-          140.0,
-          160.0,
-          180.0,
-          40.0
-        ]
-      },
-      "hx_live_kernel_calls": 334
+      "hx_live_kernel_calls": 417
     },
     "asymmetric_advantages": {
-      "elapsed_sec": 501.3,
-      "bc_train_samples": 15000,
-      "bc_train_val_acc": 0.5831,
+      "elapsed_sec": 339.1,
+      "official_ppo_sp_timesteps": 15600800,
+      "official_ppo_bc_timesteps": 14400400,
+      "official_ppo_sp_self_play": 444.0,
       "bc_test_samples": 11884,
-      "bc_test_val_acc": 0.6178,
-      "ppo_sp_self_play": 0.0,
-      "bc_train_plus_bc_test": {
-        "mean": 26.67,
-        "std": 33.99,
-        "seat0_mean": 40.0,
-        "seat1_mean": 13.33,
-        "episodes": [
-          100.0,
-          0.0,
-          20.0,
-          20.0,
-          0.0,
-          20.0
-        ]
+      "bc_test_val_acc": 0.5774,
+      "held_out_h_proxy": {
+        "official_bc_train": {
+          "mean": 52.0,
+          "std": 49.16,
+          "se": 10.99,
+          "seat0_mean": 18.0,
+          "seat1_mean": 86.0,
+          "n_episodes": 20,
+          "episodes": [
+            20.0,
+            140.0,
+            0.0,
+            0.0,
+            0.0,
+            60.0,
+            0.0,
+            120.0,
+            0.0,
+            120.0,
+            0.0,
+            80.0,
+            60.0,
+            100.0,
+            0.0,
+            80.0,
+            40.0,
+            120.0,
+            60.0,
+            40.0
+          ]
+        },
+        "official_ppo_sp": {
+          "mean": 112.0,
+          "std": 76.89,
+          "se": 17.19,
+          "seat0_mean": 138.0,
+          "seat1_mean": 86.0,
+          "n_episodes": 20,
+          "episodes": [
+            200.0,
+            40.0,
+            0.0,
+            60.0,
+            220.0,
+            160.0,
+            140.0,
+            140.0,
+            0.0,
+            20.0,
+            160.0,
+            160.0,
+            240.0,
+            40.0,
+            160.0,
+            20.0,
+            180.0,
+            160.0,
+            80.0,
+            60.0
+          ]
+        },
+        "official_ppo_bc": {
+          "mean": 134.0,
+          "std": 47.73,
+          "se": 10.67,
+          "seat0_mean": 104.0,
+          "seat1_mean": 164.0,
+          "n_episodes": 20,
+          "episodes": [
+            80.0,
+            220.0,
+            60.0,
+            180.0,
+            140.0,
+            100.0,
+            80.0,
+            140.0,
+            100.0,
+            220.0,
+            120.0,
+            180.0,
+            160.0,
+            160.0,
+            120.0,
+            120.0,
+            80.0,
+            120.0,
+            100.0,
+            200.0
+          ]
+        },
+        "hx_zero_prior": {
+          "mean": 274.0,
+          "std": 31.19,
+          "se": 6.97,
+          "seat0_mean": 302.0,
+          "seat1_mean": 246.0,
+          "n_episodes": 20,
+          "episodes": [
+            300.0,
+            260.0,
+            300.0,
+            240.0,
+            320.0,
+            280.0,
+            280.0,
+            240.0,
+            320.0,
+            240.0,
+            300.0,
+            240.0,
+            300.0,
+            240.0,
+            300.0,
+            240.0,
+            300.0,
+            240.0,
+            300.0,
+            240.0
+          ]
+        }
       },
-      "ppo_sp_plus_bc_test": {
-        "mean": 20.0,
-        "std": 16.33,
-        "seat0_mean": 6.67,
-        "seat1_mean": 33.33,
-        "episodes": [
-          20.0,
-          40.0,
-          0.0,
-          40.0,
-          0.0,
-          20.0
-        ]
+      "official_bc_train_partner": {
+        "official_bc_train": {
+          "mean": 100.0,
+          "std": 41.1,
+          "se": 13.0,
+          "seat0_mean": 100.0,
+          "seat1_mean": 100.0,
+          "n_episodes": 10,
+          "episodes": [
+            80.0,
+            140.0,
+            100.0,
+            120.0,
+            100.0,
+            120.0,
+            140.0,
+            120.0,
+            80.0,
+            0.0
+          ]
+        },
+        "official_ppo_sp": {
+          "mean": 86.0,
+          "std": 63.28,
+          "se": 20.01,
+          "seat0_mean": 84.0,
+          "seat1_mean": 88.0,
+          "n_episodes": 10,
+          "episodes": [
+            80.0,
+            120.0,
+            0.0,
+            120.0,
+            0.0,
+            60.0,
+            200.0,
+            100.0,
+            140.0,
+            40.0
+          ]
+        },
+        "official_ppo_bc_in_dist": {
+          "mean": 210.0,
+          "std": 49.22,
+          "se": 15.56,
+          "seat0_mean": 220.0,
+          "seat1_mean": 200.0,
+          "n_episodes": 10,
+          "episodes": [
+            160.0,
+            280.0,
+            220.0,
+            200.0,
+            260.0,
+            240.0,
+            220.0,
+            140.0,
+            240.0,
+            140.0
+          ]
+        },
+        "hx_zero_shot": {
+          "mean": 304.0,
+          "std": 37.48,
+          "se": 11.85,
+          "seat0_mean": 332.0,
+          "seat1_mean": 276.0,
+          "n_episodes": 10,
+          "episodes": [
+            320.0,
+            260.0,
+            340.0,
+            280.0,
+            320.0,
+            280.0,
+            300.0,
+            300.0,
+            380.0,
+            260.0
+          ]
+        }
       },
-      "ppo_bc_plus_bc_test": {
-        "mean": 40.0,
-        "std": 20.0,
-        "seat0_mean": 26.67,
-        "seat1_mean": 53.33,
-        "episodes": [
-          0.0,
-          60.0,
-          40.0,
-          60.0,
-          40.0,
-          40.0
-        ]
-      },
-      "hx_plus_bc_test": {
-        "mean": 273.33,
-        "std": 24.94,
-        "seat0_mean": 293.33,
-        "seat1_mean": 253.33,
-        "episodes": [
-          320.0,
-          240.0,
-          280.0,
-          260.0,
-          280.0,
-          260.0
-        ]
-      },
-      "hx_live_kernel_calls": 749
+      "hx_live_kernel_calls": 814
     },
     "coordination_ring": {
-      "elapsed_sec": 492.4,
-      "bc_train_samples": 15000,
-      "bc_train_val_acc": 0.5511,
+      "elapsed_sec": 324.4,
+      "official_ppo_sp_timesteps": 15600800,
+      "official_ppo_bc_timesteps": 13200400,
+      "official_ppo_sp_self_play": 236.0,
       "bc_test_samples": 11900,
-      "bc_test_val_acc": 0.5692,
-      "ppo_sp_self_play": 0.0,
-      "bc_train_plus_bc_test": {
-        "mean": 46.67,
-        "std": 9.43,
-        "seat0_mean": 46.67,
-        "seat1_mean": 46.67,
-        "episodes": [
-          60.0,
-          40.0,
-          40.0,
-          40.0,
-          40.0,
-          60.0
-        ]
+      "bc_test_val_acc": 0.6779,
+      "held_out_h_proxy": {
+        "official_bc_train": {
+          "mean": 18.0,
+          "std": 15.76,
+          "se": 3.52,
+          "seat0_mean": 18.0,
+          "seat1_mean": 18.0,
+          "n_episodes": 20,
+          "episodes": [
+            0.0,
+            20.0,
+            20.0,
+            40.0,
+            40.0,
+            20.0,
+            40.0,
+            0.0,
+            0.0,
+            40.0,
+            20.0,
+            20.0,
+            20.0,
+            0.0,
+            0.0,
+            0.0,
+            40.0,
+            20.0,
+            0.0,
+            20.0
+          ]
+        },
+        "official_ppo_sp": {
+          "mean": 50.0,
+          "std": 10.26,
+          "se": 2.29,
+          "seat0_mean": 52.0,
+          "seat1_mean": 48.0,
+          "n_episodes": 20,
+          "episodes": [
+            40.0,
+            40.0,
+            60.0,
+            40.0,
+            40.0,
+            60.0,
+            60.0,
+            40.0,
+            60.0,
+            60.0,
+            40.0,
+            40.0,
+            60.0,
+            60.0,
+            40.0,
+            40.0,
+            60.0,
+            60.0,
+            60.0,
+            40.0
+          ]
+        },
+        "official_ppo_bc": {
+          "mean": 59.0,
+          "std": 16.51,
+          "se": 3.69,
+          "seat0_mean": 56.0,
+          "seat1_mean": 62.0,
+          "n_episodes": 20,
+          "episodes": [
+            40.0,
+            40.0,
+            80.0,
+            80.0,
+            20.0,
+            60.0,
+            80.0,
+            80.0,
+            60.0,
+            60.0,
+            40.0,
+            60.0,
+            60.0,
+            60.0,
+            60.0,
+            60.0,
+            60.0,
+            80.0,
+            60.0,
+            40.0
+          ]
+        },
+        "hx_zero_prior": {
+          "mean": 71.0,
+          "std": 27.13,
+          "se": 6.07,
+          "seat0_mean": 66.0,
+          "seat1_mean": 76.0,
+          "n_episodes": 20,
+          "episodes": [
+            80.0,
+            100.0,
+            20.0,
+            100.0,
+            60.0,
+            80.0,
+            40.0,
+            20.0,
+            60.0,
+            60.0,
+            80.0,
+            80.0,
+            40.0,
+            60.0,
+            100.0,
+            80.0,
+            100.0,
+            60.0,
+            80.0,
+            120.0
+          ]
+        }
       },
-      "ppo_sp_plus_bc_test": {
-        "mean": 16.67,
-        "std": 13.74,
-        "seat0_mean": 20.0,
-        "seat1_mean": 13.33,
-        "episodes": [
-          20.0,
-          0.0,
-          20.0,
-          40.0,
-          20.0,
-          0.0
-        ]
+      "official_bc_train_partner": {
+        "official_bc_train": {
+          "mean": 64.0,
+          "std": 18.38,
+          "se": 5.81,
+          "seat0_mean": 64.0,
+          "seat1_mean": 64.0,
+          "n_episodes": 10,
+          "episodes": [
+            80.0,
+            80.0,
+            40.0,
+            80.0,
+            60.0,
+            40.0,
+            80.0,
+            80.0,
+            60.0,
+            40.0
+          ]
+        },
+        "official_ppo_sp": {
+          "mean": 102.0,
+          "std": 23.94,
+          "se": 7.57,
+          "seat0_mean": 112.0,
+          "seat1_mean": 92.0,
+          "n_episodes": 10,
+          "episodes": [
+            140.0,
+            80.0,
+            100.0,
+            120.0,
+            80.0,
+            100.0,
+            120.0,
+            100.0,
+            120.0,
+            60.0
+          ]
+        },
+        "official_ppo_bc_in_dist": {
+          "mean": 134.0,
+          "std": 16.47,
+          "se": 5.21,
+          "seat0_mean": 128.0,
+          "seat1_mean": 140.0,
+          "n_episodes": 10,
+          "episodes": [
+            140.0,
+            120.0,
+            120.0,
+            160.0,
+            120.0,
+            140.0,
+            140.0,
+            160.0,
+            120.0,
+            120.0
+          ]
+        },
+        "hx_zero_shot": {
+          "mean": 124.0,
+          "std": 24.59,
+          "se": 7.77,
+          "seat0_mean": 128.0,
+          "seat1_mean": 120.0,
+          "n_episodes": 10,
+          "episodes": [
+            120.0,
+            140.0,
+            100.0,
+            140.0,
+            160.0,
+            120.0,
+            100.0,
+            100.0,
+            160.0,
+            100.0
+          ]
+        }
       },
-      "ppo_bc_plus_bc_test": {
-        "mean": 10.0,
-        "std": 10.0,
-        "seat0_mean": 6.67,
-        "seat1_mean": 13.33,
-        "episodes": [
-          0.0,
-          20.0,
-          0.0,
-          0.0,
-          20.0,
-          20.0
-        ]
-      },
-      "hx_plus_bc_test": {
-        "mean": 106.67,
-        "std": 14.91,
-        "seat0_mean": 106.67,
-        "seat1_mean": 106.67,
-        "episodes": [
-          120.0,
-          100.0,
-          120.0,
-          120.0,
-          80.0,
-          100.0
-        ]
-      },
-      "hx_live_kernel_calls": 519
+      "hx_live_kernel_calls": 683
     },
     "forced_coordination": {
-      "elapsed_sec": 460.8,
-      "bc_train_samples": 15000,
-      "bc_train_val_acc": 0.5853,
+      "elapsed_sec": 118.4,
+      "official_ppo_sp_timesteps": 15600800,
+      "official_ppo_bc_timesteps": 13200400,
+      "official_ppo_sp_self_play": 176.0,
       "bc_test_samples": 7088,
-      "bc_test_val_acc": 0.5851,
-      "ppo_sp_self_play": 0.0,
-      "bc_train_plus_bc_test": {
-        "mean": 13.33,
-        "std": 14.91,
-        "seat0_mean": 13.33,
-        "seat1_mean": 13.33,
-        "episodes": [
-          40.0,
-          20.0,
-          0.0,
-          20.0,
-          0.0,
-          0.0
-        ]
+      "bc_test_val_acc": 0.6077,
+      "held_out_h_proxy": {
+        "official_bc_train": {
+          "mean": 8.0,
+          "std": 11.96,
+          "se": 2.68,
+          "seat0_mean": 10.0,
+          "seat1_mean": 6.0,
+          "n_episodes": 20,
+          "episodes": [
+            0.0,
+            0.0,
+            20.0,
+            0.0,
+            0.0,
+            0.0,
+            40.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            20.0,
+            20.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            20.0,
+            20.0,
+            20.0
+          ]
+        },
+        "official_ppo_sp": {
+          "mean": 17.0,
+          "std": 26.18,
+          "se": 5.85,
+          "seat0_mean": 34.0,
+          "seat1_mean": 0.0,
+          "n_episodes": 20,
+          "episodes": [
+            80.0,
+            0.0,
+            40.0,
+            0.0,
+            0.0,
+            0.0,
+            40.0,
+            0.0,
+            0.0,
+            0.0,
+            60.0,
+            0.0,
+            60.0,
+            0.0,
+            0.0,
+            0.0,
+            20.0,
+            0.0,
+            40.0,
+            0.0
+          ]
+        },
+        "official_ppo_bc": {
+          "mean": 30.0,
+          "std": 25.55,
+          "se": 5.71,
+          "seat0_mean": 44.0,
+          "seat1_mean": 16.0,
+          "n_episodes": 20,
+          "episodes": [
+            80.0,
+            0.0,
+            60.0,
+            0.0,
+            40.0,
+            20.0,
+            40.0,
+            40.0,
+            20.0,
+            0.0,
+            60.0,
+            40.0,
+            20.0,
+            0.0,
+            80.0,
+            40.0,
+            20.0,
+            20.0,
+            20.0,
+            0.0
+          ]
+        },
+        "hx_zero_prior": {
+          "mean": 28.0,
+          "std": 32.05,
+          "se": 7.17,
+          "seat0_mean": 24.0,
+          "seat1_mean": 32.0,
+          "n_episodes": 20,
+          "episodes": [
+            0.0,
+            60.0,
+            0.0,
+            0.0,
+            0.0,
+            20.0,
+            80.0,
+            60.0,
+            0.0,
+            0.0,
+            0.0,
+            40.0,
+            100.0,
+            60.0,
+            0.0,
+            0.0,
+            20.0,
+            60.0,
+            40.0,
+            20.0
+          ]
+        }
       },
-      "ppo_sp_plus_bc_test": {
-        "mean": 0.0,
-        "std": 0.0,
-        "seat0_mean": 0.0,
-        "seat1_mean": 0.0,
-        "episodes": [
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0
-        ]
+      "official_bc_train_partner": {
+        "official_bc_train": {
+          "mean": 4.0,
+          "std": 8.43,
+          "se": 2.67,
+          "seat0_mean": 4.0,
+          "seat1_mean": 4.0,
+          "n_episodes": 10,
+          "episodes": [
+            20.0,
+            0.0,
+            0.0,
+            20.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "official_ppo_sp": {
+          "mean": 10.0,
+          "std": 14.14,
+          "se": 4.47,
+          "seat0_mean": 0.0,
+          "seat1_mean": 20.0,
+          "n_episodes": 10,
+          "episodes": [
+            0.0,
+            20.0,
+            0.0,
+            0.0,
+            0.0,
+            20.0,
+            0.0,
+            40.0,
+            0.0,
+            20.0
+          ]
+        },
+        "official_ppo_bc_in_dist": {
+          "mean": 78.0,
+          "std": 30.48,
+          "se": 9.64,
+          "seat0_mean": 76.0,
+          "seat1_mean": 80.0,
+          "n_episodes": 10,
+          "episodes": [
+            0.0,
+            80.0,
+            80.0,
+            80.0,
+            100.0,
+            80.0,
+            100.0,
+            100.0,
+            100.0,
+            60.0
+          ]
+        },
+        "hx_zero_shot": {
+          "mean": 52.0,
+          "std": 35.53,
+          "se": 11.23,
+          "seat0_mean": 36.0,
+          "seat1_mean": 68.0,
+          "n_episodes": 10,
+          "episodes": [
+            20.0,
+            100.0,
+            40.0,
+            20.0,
+            40.0,
+            40.0,
+            80.0,
+            100.0,
+            0.0,
+            80.0
+          ]
+        }
       },
-      "ppo_bc_plus_bc_test": {
-        "mean": 3.33,
-        "std": 7.45,
-        "seat0_mean": 0.0,
-        "seat1_mean": 6.67,
-        "episodes": [
-          0.0,
-          0.0,
-          0.0,
-          20.0,
-          0.0,
-          0.0
-        ]
-      },
-      "hx_plus_bc_test": {
-        "mean": 23.33,
-        "std": 29.25,
-        "seat0_mean": 6.67,
-        "seat1_mean": 40.0,
-        "episodes": [
-          0.0,
-          40.0,
-          20.0,
-          80.0,
-          0.0,
-          0.0
-        ]
-      },
-      "hx_live_kernel_calls": 222
+      "hx_live_kernel_calls": 576
     },
     "counter_circuit_o_1order": {
-      "elapsed_sec": 510.6,
-      "bc_train_samples": 15000,
-      "bc_train_val_acc": 0.5573,
+      "elapsed_sec": 340.8,
+      "official_ppo_sp_timesteps": 15600800,
+      "official_ppo_bc_timesteps": 13200400,
+      "official_ppo_sp_self_play": 160.0,
       "bc_test_samples": 11896,
-      "bc_test_val_acc": 0.6345,
-      "ppo_sp_self_play": 0.0,
-      "bc_train_plus_bc_test": {
-        "mean": 20.0,
-        "std": 11.55,
-        "seat0_mean": 20.0,
-        "seat1_mean": 20.0,
-        "episodes": [
-          20.0,
-          20.0,
-          0.0,
-          20.0,
-          40.0,
-          20.0
-        ]
+      "bc_test_val_acc": 0.4793,
+      "held_out_h_proxy": {
+        "official_bc_train": {
+          "mean": 22.0,
+          "std": 17.04,
+          "se": 3.81,
+          "seat0_mean": 26.0,
+          "seat1_mean": 18.0,
+          "n_episodes": 20,
+          "episodes": [
+            20.0,
+            60.0,
+            20.0,
+            0.0,
+            20.0,
+            0.0,
+            40.0,
+            40.0,
+            40.0,
+            20.0,
+            0.0,
+            0.0,
+            20.0,
+            20.0,
+            40.0,
+            20.0,
+            20.0,
+            20.0,
+            40.0,
+            0.0
+          ]
+        },
+        "official_ppo_sp": {
+          "mean": 8.0,
+          "std": 10.05,
+          "se": 2.25,
+          "seat0_mean": 8.0,
+          "seat1_mean": 8.0,
+          "n_episodes": 20,
+          "episodes": [
+            0.0,
+            0.0,
+            20.0,
+            20.0,
+            0.0,
+            20.0,
+            0.0,
+            0.0,
+            0.0,
+            20.0,
+            20.0,
+            20.0,
+            0.0,
+            0.0,
+            20.0,
+            0.0,
+            20.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "official_ppo_bc": {
+          "mean": 64.0,
+          "std": 24.79,
+          "se": 5.54,
+          "seat0_mean": 66.0,
+          "seat1_mean": 62.0,
+          "n_episodes": 20,
+          "episodes": [
+            100.0,
+            80.0,
+            60.0,
+            40.0,
+            60.0,
+            60.0,
+            60.0,
+            0.0,
+            40.0,
+            80.0,
+            60.0,
+            80.0,
+            80.0,
+            80.0,
+            20.0,
+            60.0,
+            80.0,
+            60.0,
+            100.0,
+            80.0
+          ]
+        },
+        "hx_zero_prior": {
+          "mean": 80.0,
+          "std": 21.52,
+          "se": 4.81,
+          "seat0_mean": 76.0,
+          "seat1_mean": 84.0,
+          "n_episodes": 20,
+          "episodes": [
+            40.0,
+            100.0,
+            80.0,
+            100.0,
+            80.0,
+            80.0,
+            60.0,
+            100.0,
+            80.0,
+            100.0,
+            80.0,
+            80.0,
+            100.0,
+            80.0,
+            60.0,
+            100.0,
+            100.0,
+            20.0,
+            80.0,
+            80.0
+          ]
+        }
       },
-      "ppo_sp_plus_bc_test": {
-        "mean": 0.0,
-        "std": 0.0,
-        "seat0_mean": 0.0,
-        "seat1_mean": 0.0,
-        "episodes": [
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0
-        ]
+      "official_bc_train_partner": {
+        "official_bc_train": {
+          "mean": 34.0,
+          "std": 16.47,
+          "se": 5.21,
+          "seat0_mean": 40.0,
+          "seat1_mean": 28.0,
+          "n_episodes": 10,
+          "episodes": [
+            60.0,
+            40.0,
+            60.0,
+            20.0,
+            20.0,
+            20.0,
+            20.0,
+            20.0,
+            40.0,
+            40.0
+          ]
+        },
+        "official_ppo_sp": {
+          "mean": 26.0,
+          "std": 16.47,
+          "se": 5.21,
+          "seat0_mean": 24.0,
+          "seat1_mean": 28.0,
+          "n_episodes": 10,
+          "episodes": [
+            0.0,
+            40.0,
+            20.0,
+            40.0,
+            20.0,
+            40.0,
+            40.0,
+            0.0,
+            40.0,
+            20.0
+          ]
+        },
+        "official_ppo_bc_in_dist": {
+          "mean": 82.0,
+          "std": 28.98,
+          "se": 9.17,
+          "seat0_mean": 84.0,
+          "seat1_mean": 80.0,
+          "n_episodes": 10,
+          "episodes": [
+            40.0,
+            80.0,
+            100.0,
+            100.0,
+            80.0,
+            20.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0
+          ]
+        },
+        "hx_zero_shot": {
+          "mean": 100.0,
+          "std": 23.09,
+          "se": 7.3,
+          "seat0_mean": 104.0,
+          "seat1_mean": 96.0,
+          "n_episodes": 10,
+          "episodes": [
+            80.0,
+            60.0,
+            120.0,
+            100.0,
+            140.0,
+            100.0,
+            100.0,
+            100.0,
+            80.0,
+            120.0
+          ]
+        }
       },
-      "ppo_bc_plus_bc_test": {
-        "mean": 0.0,
-        "std": 0.0,
-        "seat0_mean": 0.0,
-        "seat1_mean": 0.0,
-        "episodes": [
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0
-        ]
-      },
-      "hx_plus_bc_test": {
-        "mean": 80.0,
-        "std": 11.55,
-        "seat0_mean": 86.67,
-        "seat1_mean": 73.33,
-        "episodes": [
-          80.0,
-          80.0,
-          80.0,
-          80.0,
-          100.0,
-          60.0
-        ]
-      },
-      "hx_live_kernel_calls": 1427
+      "hx_live_kernel_calls": 1701
     }
   },
-  "summary_means": {
-    "bc_train_plus_bc_test": 26.0,
-    "ppo_sp_plus_bc_test": 9.33,
-    "ppo_bc_plus_bc_test": 13.33,
-    "hx_plus_bc_test": 122.0
+  "summary_5_layout_means": {
+    "official_ppo_sp_self_play": 248.0,
+    "held_out_h_proxy": {
+      "official_bc_train": 31.4,
+      "official_ppo_sp": 55.6,
+      "official_ppo_bc": 84.2,
+      "hx_zero_prior": 119.8
+    },
+    "official_bc_train_partner": {
+      "official_bc_train": 56.0,
+      "official_ppo_sp": 69.2,
+      "official_ppo_bc_in_dist": 132.4,
+      "hx_zero_shot": 143.2
+    }
   },
-  "total_hx_live_kernel_calls": 3251,
-  "elapsed_sec": 510.8
+  "total_wall_sec": 341.0
 }
