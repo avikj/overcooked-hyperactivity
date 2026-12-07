@@ -327,6 +327,103 @@
     .ok { color: var(--green); font-weight: 700; }
     .err { color: var(--red); font-weight: 700; }
 
+    .wall-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border: 1px solid var(--rule);
+      background: var(--bg-alt);
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+    .wall-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    @media (max-width: 1080px) {
+      .wall-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 680px) {
+      .wall-grid { grid-template-columns: 1fr; }
+    }
+    .wall-tile {
+      border: 1px solid var(--rule);
+      background: var(--bg);
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .wall-tile-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      border-bottom: 1px solid var(--rule);
+      padding-bottom: 4px;
+    }
+    .wall-tile canvas {
+      width: 100%;
+      height: auto;
+      background: var(--bg-alt);
+      border: 1px solid var(--rule);
+      display: block;
+    }
+    .wall-tile-foot {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .anatomy-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    @media (max-width: 980px) {
+      .anatomy-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 580px) {
+      .anatomy-grid { grid-template-columns: 1fr; }
+    }
+    .anatomy-card {
+      border: 1px solid var(--rule);
+      background: var(--bg);
+      padding: 12px;
+    }
+    .anatomy-card.highlight {
+      border-color: var(--pink);
+      background: var(--bg-alt);
+    }
+    .anatomy-num {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--pink);
+      letter-spacing: 0.04em;
+      margin-bottom: 4px;
+    }
+    .anatomy-title {
+      font-weight: 700;
+      font-size: 13.5px;
+      margin-bottom: 6px;
+    }
+    .anatomy-body {
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
     footer {
       border-top: 1px solid var(--rule);
       margin-top: 32px;
@@ -350,6 +447,7 @@
       <span class="tag-pink">#safe: nothing assumed</span>
     </div>
     <nav class="topbar-nav">
+      <a href="https://avikj.github.io/designworld-hyperactivity/">DesignWorld-Bench &times; HX</a>
       <a href="https://hyperactivity.ai/ai">AI &amp; Fiber Safety Lab</a>
       <a href="https://hyperactivity.ai/alignment-is-standpoint">Alignment Is Standpoint</a>
       <a href="https://github.com/avikj/overcooked-hyperactivity">GitHub Source &amp; ELF64</a>
@@ -362,7 +460,7 @@
       <div>
         <h1>Zero-Prior Observation-Fiber Coordination on Overcooked-AI</h1>
         <p>
-          Press <code>WASD</code> or Arrow keys + <code>Space</code> at any moment to take control of <strong>Chef 0</strong> alongside the zero-postulate <code>hx</code> kernel (<strong>Chef 1</strong>), or watch <code>HX + HX</code> and <code>HX + GreedyHumanModel</code> across v1 and v2 kitchens.
+          Press <code>WASD</code> or Arrow keys + <code>Space</code> at any moment to take control of <strong>Chef 0</strong> alongside the zero-postulate <code>hx</code> kernel (<strong>Chef 1</strong>), or scrub the synchronized 5-layout timeline wall below across all canonical NeurIPS 2019 kitchens.
         </p>
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -462,7 +560,32 @@
     </section>
 
     <section class="section-block">
-      <h2>1. Zero-Shot Coordination Against Official UC Berkeley CHAI Pre-Trained Models</h2>
+      <h2>1. Synchronized 5-Layout Observation-Fiber Replay Wall (400-Tick Shared Clock)</h2>
+      <p>
+        Scrub one shared timeline clock across all 5 canonical NeurIPS 2019 coordination topologies simultaneously. Toggle between <code>HX + GreedyHuman</code> (zero-shot partner adaptation), <code>HX + HX</code> (zero-collision cubical pipeline), and <code>GreedyHuman + GreedyHuman</code> (myopic collision/starvation baseline) to watch where standard policies deadlock while <code>oc-fiber-step</code> maintains zero collisions across all 2,000 joint ticks.
+      </p>
+      <div class="wall-controls">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <button id="btnWallPlay" class="btn btn-primary" type="button">Play Wall</button>
+          <select id="selWallMode" style="width:auto; min-width:230px;">
+            <option value="hx_ghm">Pairing: GreedyHuman (C0) + HX (C1)</option>
+            <option value="hx_hx">Pairing: HX (C0) + HX (C1)</option>
+            <option value="ghm_ghm">Baseline: GreedyHuman + GreedyHuman</option>
+          </select>
+        </div>
+        <div style="flex:1; min-width:200px; display:flex; align-items:center; gap:10px;">
+          <span>t = <strong id="lblWallTick">0</strong> / 400</span>
+          <input id="rngWallTick" type="range" min="0" max="400" value="0" style="margin-top:0;" />
+        </div>
+        <div>
+          5-LAYOUT TOTAL: <strong id="lblWallTotalScore" class="win">0</strong> pts &middot; COLLISIONS: <strong id="lblWallTotalColl" class="ok">0</strong>
+        </div>
+      </div>
+      <div id="wallGrid" class="wall-grid"></div>
+    </section>
+
+    <section class="section-block">
+      <h2>2. Zero-Shot Coordination Against Official UC Berkeley CHAI Pre-Trained Models</h2>
       <p>
         Evaluated across all 5 canonical NeurIPS 2019 layouts (both seats, <code>horizon = 400</code>, <code>N = 20</code> episodes/layout on held-out <code>H_proxy = BC_test</code> trained on 100% of CHAI's held-out <code>2019_hh_trials_test.pickle</code>, and <code>N = 10</code> episodes/layout directly paired with CHAI's official <code>BC_train</code>). All RL/BC baselines are UC Berkeley CHAI's own official pre-trained BAIR checkpoints (<code>Rllib*SP</code> and <code>Rllib*BC</code> trained for <code>13.2M–15.6M</code> environment steps, self-play mean <code>248.0</code>, plus official TF2 <code>bc_params</code>) loaded natively in PyTorch. <code>HX</code> uses <strong>0 human labels, 0 priors, and 0 reward fitting</strong>.
       </p>
@@ -537,10 +660,41 @@
           </tbody>
         </table>
       </div>
+
+      <div class="anatomy-grid">
+        <div class="anatomy-card">
+          <div class="anatomy-num">FAILURE MODE 01 · PPO_SP (55.60)</div>
+          <div class="anatomy-title">Chiral Ring &amp; Hallway Deadlock</div>
+          <div class="anatomy-body">
+            15.6M-step self-play policies converge to an arbitrary private handedness convention (e.g., clockwise loop on <code>counter_circuit_o_1order</code>). Paired with an unseen human proxy taking the opposite lane, <code>PPO_SP</code> collapses from <code>248.0</code> self-play to <code>8.0</code> via head-on hallway oscillation.
+          </div>
+        </div>
+        <div class="anatomy-card">
+          <div class="anatomy-num">FAILURE MODE 02 · PPO_BC (84.20)</div>
+          <div class="anatomy-title">In-Distribution BC Prior Overfitting</div>
+          <div class="anatomy-body">
+            Training RL against a fixed behavior-cloned partner (<code>BC_train</code>) achieves <code>132.40</code> in-distribution but drops <strong>&minus;36.4%</strong> to <code>84.20</code> on held-out <code>H_proxy</code> when the partner's comparative-advantage timing shifts on <code>asymmetric_advantages</code> (<code>134.0</code> vs. <code>HX 274.0</code>).
+          </div>
+        </div>
+        <div class="anatomy-card">
+          <div class="anatomy-num">FAILURE MODE 03 · BC_TRAIN (31.40)</div>
+          <div class="anatomy-title">Counter-Bridge &amp; Hand-Lock Starvation</div>
+          <div class="anatomy-body">
+            Imitation policies lack epistemic state tracking: on <code>forced_coordination</code> and <code>coordination_ring</code>, both chefs pick up onions when 3 are already staged, starving dish pickup and idling at full pots (<code>8.0</code> and <code>18.0</code>).
+          </div>
+        </div>
+        <div class="anatomy-card highlight">
+          <div class="anatomy-num">HX OBSERVATION-FIBER · 119.80 (+42.3%)</div>
+          <div class="anatomy-title">Zero-Prior Standpoint Refinement</div>
+          <div class="anatomy-body">
+            <code>oc-fiber-step</code> maintains the live fiber of partner standpoints compatible with observed counter/pot actions (<code>oc-thm-warrants-refine</code>), dynamically re-solving joint collision-free assignment in <code>157.0 &mu;s/tick</code> inside a <code>995,872</code>-byte zero-libc ELF64 binary.
+          </div>
+        </div>
+      </div>
     </section>
 
     <section class="section-block">
-      <h2>2. Full 15-Layout AgentEvaluator Suite &amp; Zero-Libc ELF64 Hardware Synthesis (<code>#build-loop</code>)</h2>
+      <h2>3. Full 15-Layout AgentEvaluator Suite &amp; Zero-Libc ELF64 Hardware Synthesis (<code>#build-loop</code>)</h2>
       <p>
         Across all 15 v1 and v2 benchmark layouts under <code>AgentEvaluator.check_trajectories</code> (<code>0</code> collisions, <code>0</code> invalid actions), unspecialized <code>HX</code> averages <strong>308.0</strong> on the 5 NeurIPS 2019 layouts (vs. <strong>238.4</strong> published <code>PPO_SP</code> and <strong>248.0</strong> BAIR checkpoint self-play) and <strong>913.0</strong> (<strong>4.50×</strong> empirical 2020 human-human mean <code>202.9</code>) across all 8 multi-recipe Overcooked v2 layouts. Via <code>build-loop-plan</code> (<code>lib/elf.hypercubical</code>), <code>overcooked-loop.hypercubical</code> compiles directly from De Morgan cubical type theory (<code>1,336,236,506</code> checker conversion steps, <code>3,335 passed, 0 failed</code>, zero <code>gcc</code>, zero <code>libc</code>) into a standalone <code>995,872</code>-byte Linux x86-64 ELF64 executable running at <code>6,368.6 ticks/s</code> (<code>157.0 µs/tick</code>).
       </p>
@@ -548,7 +702,7 @@
 
     <footer>
       <span>Copyright &copy; 2026 Hyperactive Labs, Inc. and Avik Jain. Hyperactive Anti-Capitalist Commons &amp; Commercial License v1.0.</span>
-      <span><a href="https://github.com/avikj/overcooked-hyperactivity">avikj/overcooked-hyperactivity</a> &middot; <a href="https://github.com/avikj/hyperactivity">avikj/hyperactivity</a></span>
+      <span><a href="https://github.com/avikj/overcooked-hyperactivity">avikj/overcooked-hyperactivity</a> &middot; <a href="https://avikj.github.io/designworld-hyperactivity/">DesignWorld-Bench &times; HX</a> &middot; <a href="https://github.com/avikj/hyperactivity">avikj/hyperactivity</a></span>
     </footer>
   </main>
 
@@ -1084,11 +1238,10 @@
       return { val: 0, time: 20 };
     }
 
-    function stepSimulation() {
-      if (!game || game.tick >= 400) return;
-      const mode = document.getElementById("selMode").value;
+    function stepGameState(g, mode, humanAct = ".") {
+      if (!g || g.tick >= 400) return;
 
-      for (const obj of Object.values(game.objects)) {
+      for (const obj of Object.values(g.objects)) {
         if (obj && obj.type === "pot" && obj.cooking) {
           obj.rem -= 1;
           if (obj.rem <= 0) {
@@ -1098,72 +1251,79 @@
         }
       }
 
-      const c0 = enumerateCandidates(game, 0);
-      const c1 = enumerateCandidates(game, 1);
+      const c0 = enumerateCandidates(g, 0);
+      const c1 = enumerateCandidates(g, 1);
       const [t0, t1] = ocAssignBest(c0, c1);
 
       let a0 = ".", a1 = ".";
       let label0 = t0.kind, label1 = t1.kind;
 
       if (mode === "hx_hx") {
-        a0 = t0.kind === "standby" || t0.kind === "wait" ? "." : stepTowardFeature(game, 0, t0.fx, t0.fy, false);
-        a1 = t1.kind === "standby" || t1.kind === "wait" ? "." : stepTowardFeature(game, 1, t1.fx, t1.fy, false);
-        [a0, a1] = resolveJointCollisionFree(game, a0, a1, t0, t1, true, true);
+        a0 = t0.kind === "standby" || t0.kind === "wait" ? "." : stepTowardFeature(g, 0, t0.fx, t0.fy, false);
+        a1 = t1.kind === "standby" || t1.kind === "wait" ? "." : stepTowardFeature(g, 1, t1.fx, t1.fy, false);
+        [a0, a1] = resolveJointCollisionFree(g, a0, a1, t0, t1, true, true);
       } else if (mode === "human_hx") {
-        a0 = pendingHumanAct;
-        pendingHumanAct = ".";
+        a0 = humanAct;
         label0 = `human(${a0})`;
-        a1 = t1.kind === "standby" || t1.kind === "wait" ? "." : stepTowardFeature(game, 1, t1.fx, t1.fy, true);
-        [a0, a1] = resolveJointCollisionFree(game, a0, a1, null, t1, false, true);
+        a1 = t1.kind === "standby" || t1.kind === "wait" ? "." : stepTowardFeature(g, 1, t1.fx, t1.fy, true);
+        [a0, a1] = resolveJointCollisionFree(g, a0, a1, null, t1, false, true);
       } else if (mode === "hx_ghm") {
-        const g0 = ghmPlan(game, 0);
+        const g0 = ghmPlan(g, 0);
         a0 = g0.act;
         label0 = `GHM:${g0.label}`;
-        a1 = t1.kind === "standby" || t1.kind === "wait" ? "." : stepTowardFeature(game, 1, t1.fx, t1.fy, true);
+        a1 = t1.kind === "standby" || t1.kind === "wait" ? "." : stepTowardFeature(g, 1, t1.fx, t1.fy, true);
         label1 = t1.kind;
-        [a0, a1] = resolveJointCollisionFree(game, a0, a1, null, t1, false, true);
+        [a0, a1] = resolveJointCollisionFree(g, a0, a1, null, t1, false, true);
       } else {
-        const g0 = ghmPlan(game, 0);
-        const g1 = ghmPlan(game, 1);
+        const g0 = ghmPlan(g, 0);
+        const g1 = ghmPlan(g, 1);
         a0 = g0.act; a1 = g1.act;
         label0 = `GHM:${g0.label}`;
         label1 = `GHM:${g1.label}`;
       }
 
-      game.tasks = [label0, label1];
+      g.tasks = [label0, label1];
 
-      const p0 = game.players[0], p1 = game.players[1];
+      const p0 = g.players[0], p1 = g.players[1];
       const o0x = p0.x, o0y = p0.y, o1x = p1.x, o1y = p1.y;
       if (DIRS[a0]) p0.ori = a0;
       if (DIRS[a1]) p1.ori = a1;
 
       let n0x = o0x, n0y = o0y, n1x = o1x, n1y = o1y;
-      if (DIRS[a0] && isWalkable(game, o0x + DIRS[a0][0], o0y + DIRS[a0][1])) {
+      if (DIRS[a0] && isWalkable(g, o0x + DIRS[a0][0], o0y + DIRS[a0][1])) {
         n0x = o0x + DIRS[a0][0]; n0y = o0y + DIRS[a0][1];
       }
-      if (DIRS[a1] && isWalkable(game, o1x + DIRS[a1][0], o1y + DIRS[a1][1])) {
+      if (DIRS[a1] && isWalkable(g, o1x + DIRS[a1][0], o1y + DIRS[a1][1])) {
         n1x = o1x + DIRS[a1][0]; n1y = o1y + DIRS[a1][1];
       }
 
       const collided = ((n0x === n1x && n0y === n1y) || (n0x === o1x && n0y === o1y && n1x === o0x && n1y === o0y))
         && (DIRS[a0] || DIRS[a1]);
       if (collided) {
-        game.collisions += 1;
+        g.collisions += 1;
       } else {
         p0.x = n0x; p0.y = n0y;
         p1.x = n1x; p1.y = n1y;
       }
 
       let p0Counter = false;
-      if (a0 === "I") p0Counter = applyInteract(game, 0).usedCounter;
-      if (a1 === "I") applyInteract(game, 1);
+      if (a0 === "I") p0Counter = applyInteract(g, 0).usedCounter;
+      if (a1 === "I") applyInteract(g, 1);
 
-      const matchedOpt = a0 === (t0 ? stepTowardFeature(game, 0, t0.fx, t0.fy, false) : ".");
-      if (p0Counter) game.fiber = (game.fiber & ~0b0001) | 0b0010;
-      else if (mode === "hx_ghm" || mode === "ghm_ghm") game.fiber = (game.fiber & ~0b0010) | 0b0001;
-      else if (matchedOpt) game.fiber = (game.fiber & ~0b1000) | 0b0110;
+      const matchedOpt = a0 === (t0 ? stepTowardFeature(g, 0, t0.fx, t0.fy, false) : ".");
+      if (p0Counter) g.fiber = (g.fiber & ~0b0001) | 0b0010;
+      else if (mode === "hx_ghm" || mode === "ghm_ghm") g.fiber = (g.fiber & ~0b0010) | 0b0001;
+      else if (matchedOpt) g.fiber = (g.fiber & ~0b1000) | 0b0110;
 
-      game.tick += 1;
+      g.tick += 1;
+    }
+
+    function stepSimulation() {
+      if (!game || game.tick >= 400) return;
+      const mode = document.getElementById("selMode").value;
+      const ha = pendingHumanAct;
+      pendingHumanAct = ".";
+      stepGameState(game, mode, ha);
       updateTelemetry();
       renderCanvas();
     }
@@ -1212,9 +1372,8 @@
       `;
     }
 
-    function renderCanvas() {
-      if (!game) return;
-      const canvas = document.getElementById("arenaCanvas");
+    function drawGameOnCanvas(g, canvas, pad = 16) {
+      if (!g || !canvas) return;
       const ctx = canvas.getContext("2d");
       const isDark = document.documentElement.classList.contains("dark");
 
@@ -1232,22 +1391,21 @@
       ctx.fillStyle = bgCol;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      const pad = 16;
-      const cell = Math.min(
-        Math.floor((canvas.width - pad * 2) / game.w),
-        Math.floor((canvas.height - pad * 2) / game.h)
-      );
-      const ox = Math.floor((canvas.width - cell * game.w) / 2);
-      const oy = Math.floor((canvas.height - cell * game.h) / 2);
+      const cell = Math.max(14, Math.min(
+        Math.floor((canvas.width - pad * 2) / g.w),
+        Math.floor((canvas.height - pad * 2) / g.h)
+      ));
+      const ox = Math.floor((canvas.width - cell * g.w) / 2);
+      const oy = Math.floor((canvas.height - cell * g.h) / 2);
 
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
 
-      for (let y = 0; y < game.h; y++) {
-        for (let x = 0; x < game.w; x++) {
+      for (let y = 0; y < g.h; y++) {
+        for (let x = 0; x < g.w; x++) {
           const px = ox + x * cell;
           const py = oy + y * cell;
-          const ch = game.terrain[y][x];
+          const ch = g.terrain[y][x];
 
           ctx.fillStyle = ch === " " ? floorCol : wallCol;
           ctx.fillRect(px, py, cell, cell);
@@ -1262,17 +1420,17 @@
             if (ch === "P") badgeCol = pinkCol;
             if (ch === "S") badgeCol = greenCol;
             ctx.fillStyle = badgeCol;
-            ctx.font = `700 ${Math.max(12, Math.floor(cell * 0.34))}px monospace`;
+            ctx.font = `700 ${Math.max(10, Math.floor(cell * 0.34))}px monospace`;
             ctx.fillText(ch, px + cell / 2, py + cell * 0.34);
           }
 
-          const obj = game.objects[keyPos(x, y)];
+          const obj = g.objects[keyPos(x, y)];
           if (obj) {
             if (obj.type === "pot") {
               const itemsTxt = obj.items.map(i => i === "onion" ? "O" : "T").join("");
               ctx.fillStyle = obj.ready ? greenCol : (obj.cooking ? pinkCol : fgCol);
-              ctx.font = `700 ${Math.max(11, Math.floor(cell * 0.24))}px monospace`;
-              ctx.fillText(obj.ready ? "READY" : (obj.cooking ? `${obj.rem}t` : itemsTxt), px + cell / 2, py + cell * 0.72);
+              ctx.font = `700 ${Math.max(9, Math.floor(cell * 0.24))}px monospace`;
+              ctx.fillText(obj.ready ? "RDY" : (obj.cooking ? `${obj.rem}t` : itemsTxt), px + cell / 2, py + cell * 0.72);
             } else {
               drawHeldItem(ctx, obj, px + cell / 2, py + cell / 2, cell * 0.24, greenCol, redCol, amberCol);
             }
@@ -1280,7 +1438,7 @@
         }
       }
 
-      game.players.forEach((p, idx) => {
+      g.players.forEach((p, idx) => {
         const cx = ox + p.x * cell + cell / 2;
         const cy = oy + p.y * cell + cell / 2;
         const r = cell * 0.34;
@@ -1292,12 +1450,12 @@
 
         const [dx, dy] = DIRS[p.ori];
         ctx.beginPath();
-        ctx.arc(cx + dx * r * 0.78, cy + dy * r * 0.78, Math.max(3, cell * 0.08), 0, Math.PI * 2);
+        ctx.arc(cx + dx * r * 0.78, cy + dy * r * 0.78, Math.max(2.5, cell * 0.08), 0, Math.PI * 2);
         ctx.fillStyle = "#ffffff";
         ctx.fill();
 
         ctx.fillStyle = "#ffffff";
-        ctx.font = `700 ${Math.max(12, Math.floor(cell * 0.26))}px monospace`;
+        ctx.font = `700 ${Math.max(9, Math.floor(cell * 0.26))}px monospace`;
         ctx.fillText(`C${idx}`, cx, cy);
 
         if (p.held) {
@@ -1306,16 +1464,20 @@
       });
     }
 
+    function renderCanvas() {
+      drawGameOnCanvas(game, document.getElementById("arenaCanvas"), 16);
+    }
+
     function drawHeldItem(ctx, item, x, y, r, greenCol, redCol, amberCol) {
       ctx.beginPath();
-      ctx.arc(x, y, Math.max(8, r), 0, Math.PI * 2);
+      ctx.arc(x, y, Math.max(6, r), 0, Math.PI * 2);
       if (item.type === "onion") ctx.fillStyle = amberCol;
       else if (item.type === "tomato") ctx.fillStyle = redCol;
       else if (item.type === "dish") ctx.fillStyle = "#555555";
       else ctx.fillStyle = greenCol;
       ctx.fill();
       ctx.fillStyle = "#ffffff";
-      ctx.font = "700 11px monospace";
+      ctx.font = "700 9px monospace";
       const lbl = item.type === "onion" ? "O" : (item.type === "tomato" ? "T" : (item.type === "dish" ? "D" : "S"));
       ctx.fillText(lbl, x, y);
     }
@@ -1325,6 +1487,82 @@
       game = parseLayout(ln);
       updateTelemetry();
       renderCanvas();
+    }
+
+    // ------------------------------------------------------------------ Synchronized 5-Layout Observation-Fiber Replay Wall
+    const WALL_LAYOUTS = [
+      { id: "cramped_room", short: "cramped_room" },
+      { id: "asymmetric_advantages", short: "asymmetric_adv" },
+      { id: "coordination_ring", short: "coord_ring" },
+      { id: "forced_coordination", short: "forced_coord" },
+      { id: "counter_circuit", short: "counter_circuit" },
+    ];
+    let wallTrajectories = {};
+    let wallPlaying = true;
+    let wallLastAt = 0;
+
+    function cloneFrame(g) {
+      return {
+        w: g.w, h: g.h, terrain: g.terrain,
+        score: g.score, soups: g.soups, collisions: g.collisions, fiber: g.fiber, tick: g.tick,
+        players: g.players.map(p => ({ x: p.x, y: p.y, ori: p.ori, held: p.held ? { ...p.held } : null })),
+        objects: Object.fromEntries(Object.entries(g.objects).map(([k, v]) => [k, v ? { ...v, items: v.items ? [...v.items] : [] } : null]))
+      };
+    }
+
+    function buildWallDom() {
+      const grid = document.getElementById("wallGrid");
+      grid.innerHTML = WALL_LAYOUTS.map(l => `
+        <div class="wall-tile">
+          <div class="wall-tile-head">
+            <span>${l.short}</span>
+            <span id="wfib_${l.id}" class="tag-pink" style="padding:1px 4px;font-size:10px;">0b1111</span>
+          </div>
+          <canvas id="wcan_${l.id}" width="220" height="150"></canvas>
+          <div class="wall-tile-foot">
+            <span>PTS: <strong id="wpts_${l.id}" class="ok">0</strong></span>
+            <span>COLL: <strong id="wcol_${l.id}">0</strong></span>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function recordWallTrajectories() {
+      const wmode = document.getElementById("selWallMode").value;
+      wallTrajectories = {};
+      for (const l of WALL_LAYOUTS) {
+        const g = parseLayout(l.id);
+        const frames = [cloneFrame(g)];
+        for (let t = 0; t < 400; t++) {
+          stepGameState(g, wmode, ".");
+          frames.push(cloneFrame(g));
+        }
+        wallTrajectories[l.id] = frames;
+      }
+      renderWallAt(parseInt(document.getElementById("rngWallTick").value, 10) || 0);
+    }
+
+    function renderWallAt(tickIdx) {
+      const t = Math.max(0, Math.min(400, tickIdx));
+      document.getElementById("lblWallTick").textContent = t;
+      document.getElementById("rngWallTick").value = t;
+      let totScore = 0, totColl = 0;
+      for (const l of WALL_LAYOUTS) {
+        const fr = (wallTrajectories[l.id] || [])[t];
+        if (!fr) continue;
+        drawGameOnCanvas(fr, document.getElementById(`wcan_${l.id}`), 6);
+        document.getElementById(`wpts_${l.id}`).textContent = fr.score;
+        const cEl = document.getElementById(`wcol_${l.id}`);
+        cEl.textContent = fr.collisions;
+        cEl.className = fr.collisions === 0 ? "ok" : "err";
+        document.getElementById(`wfib_${l.id}`).textContent = "0b" + fr.fiber.toString(2).padStart(4, "0");
+        totScore += fr.score;
+        totColl += fr.collisions;
+      }
+      document.getElementById("lblWallTotalScore").textContent = totScore;
+      const totColEl = document.getElementById("lblWallTotalColl");
+      totColEl.textContent = totColl;
+      totColEl.className = totColl === 0 ? "ok" : "err";
     }
 
     // Instant zero-friction human takeover on WASD / Arrow / Space!
@@ -1378,14 +1616,42 @@
       document.getElementById("lblSpeed").textContent = `${tickSpeed} ticks/s`;
     });
 
+    document.getElementById("selWallMode").addEventListener("change", () => {
+      document.getElementById("rngWallTick").value = 0;
+      recordWallTrajectories();
+    });
+    document.getElementById("rngWallTick").addEventListener("input", (e) => {
+      wallPlaying = false;
+      document.getElementById("btnWallPlay").textContent = "Play Wall";
+      renderWallAt(parseInt(e.target.value, 10) || 0);
+    });
+    document.getElementById("btnWallPlay").addEventListener("click", () => {
+      wallPlaying = !wallPlaying;
+      document.getElementById("btnWallPlay").textContent = wallPlaying ? "Pause Wall" : "Play Wall";
+    });
+    document.getElementById("btnTheme").addEventListener("click", () => {
+      setTimeout(() => {
+        renderCanvas();
+        renderWallAt(parseInt(document.getElementById("rngWallTick").value, 10) || 0);
+      }, 0);
+    });
+
     function loop(ts) {
       if (running && ts - lastTickAt >= 1000 / tickSpeed) {
         lastTickAt = ts;
         stepSimulation();
       }
+      if (wallPlaying && ts - wallLastAt >= 110) {
+        wallLastAt = ts;
+        const curW = parseInt(document.getElementById("rngWallTick").value, 10) || 0;
+        renderWallAt(curW >= 400 ? 0 : curW + 1);
+      }
       requestAnimationFrame(loop);
     }
 
+    buildWallDom();
+    recordWallTrajectories();
+    document.getElementById("btnWallPlay").textContent = "Pause Wall";
     resetArena();
     requestAnimationFrame(loop);
   </script>
