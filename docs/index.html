@@ -3,34 +3,38 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Overcooked-AI × hyperactivity — Observation-Fiber Coordination Arena</title>
-  <meta name="description" content="Zero-postulate cooperative planning, observation-fiber partner refinement, and zero-libc x86-64 ELF64 synthesis evaluated against UC Berkeley CHAI's official Overcooked-AI models." />
+  <title>Overcooked-AI × hyperactivity — Gentle Primer, Live ZSC Arena &amp; Checked .hypercubical → C11 Engine</title>
+  <meta name="description" content="A complete, self-contained introduction to hyperactivity through Overcooked-AI: zero-prior observation-fiber human-AI coordination (+49.6% vs UC Berkeley CHAI's 15.6M-step BAIR PPO_BC), proved with 0 postulates in De Morgan cubical type theory and lowered to ISO C11 (0 hy_bad() call sites)." />
   <style>
     :root {
       --bg: #ffffff;
       --bg-alt: #f7f7f8;
+      --bg-code: #f2f2f5;
       --fg: #000000;
-      --muted: #4a4a4a;
-      --dim: #737373;
-      --rule: #dcdcdc;
+      --muted: #424247;
+      --dim: #707078;
+      --rule: #dcdce0;
       --rule-strong: #000000;
       --pink: #ff0a94;
+      --pink-soft: rgba(255, 10, 148, 0.06);
       --blue: #0055ff;
       --amber: #c96a00;
       --green: #007a3d;
       --red: #cc1111;
       --mono: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
-      --sans: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      --sans: -apple-system, BlinkMacSystemFont, 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;
     }
     html.dark {
       --bg: #000000;
-      --bg-alt: #0b0b0d;
+      --bg-alt: #0b0b0e;
+      --bg-code: #111116;
       --fg: #ffffff;
-      --muted: #b8b8b8;
-      --dim: #808080;
-      --rule: #262626;
+      --muted: #c2c2c8;
+      --dim: #85858f;
+      --rule: #26262c;
       --rule-strong: #ffffff;
       --pink: #ff0a94;
+      --pink-soft: rgba(255, 10, 148, 0.11);
       --blue: #4d94ff;
       --amber: #f59e0b;
       --green: #10b981;
@@ -42,19 +46,34 @@
       box-shadow: none !important;
       text-shadow: none !important;
     }
+    html {
+      scroll-behavior: smooth;
+    }
     html, body {
       margin: 0;
       padding: 0;
       background: var(--bg);
       color: var(--fg);
       font-family: var(--sans);
-      font-size: 14px;
-      line-height: 1.5;
+      font-size: 14.5px;
+      line-height: 1.58;
       -webkit-font-smoothing: antialiased;
     }
     a { color: var(--fg); text-decoration: underline; text-underline-offset: 3px; }
     a:hover { color: var(--pink); }
-    code { font-family: var(--mono); font-size: 0.92em; }
+    code {
+      font-family: var(--mono);
+      font-size: 0.9em;
+      background: var(--bg-code);
+      padding: 1px 5px;
+      border: 1px solid var(--rule);
+    }
+    pre code {
+      background: transparent;
+      padding: 0;
+      border: none;
+      font-size: 12px;
+    }
 
     .topbar {
       border-bottom: 1px solid var(--rule-strong);
@@ -66,12 +85,14 @@
       gap: 12px;
       font-family: var(--mono);
       font-size: 12px;
+      background: var(--bg);
     }
     .topbar-brand {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       font-weight: 700;
+      flex-wrap: wrap;
     }
     .topbar-nav {
       display: flex;
@@ -81,6 +102,34 @@
     }
     .topbar-nav a { text-decoration: none; color: var(--muted); }
     .topbar-nav a:hover { color: var(--pink); }
+
+    .subnav {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--bg);
+      border-bottom: 1px solid var(--rule);
+      padding: 7px 20px;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+    .subnav-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+    }
+    .subnav a {
+      text-decoration: none;
+      color: var(--muted);
+      padding: 2px 0;
+    }
+    .subnav a:hover { color: var(--pink); }
+    .subnav .subnav-k { color: var(--pink); font-weight: 700; margin-right: 4px; }
+
     .tag-pink {
       border: 1px solid var(--pink);
       color: var(--pink);
@@ -99,6 +148,7 @@
       background: var(--bg);
       color: var(--fg);
       cursor: pointer;
+      transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
     }
     .btn:hover { border-color: var(--pink); color: var(--pink); }
     .btn-primary {
@@ -114,31 +164,194 @@
     .container {
       max-width: 1200px;
       margin: 0 auto;
-      padding: 20px;
-    }
-    .hero {
-      border-bottom: 1px solid var(--rule);
-      padding-bottom: 16px;
-      margin-bottom: 18px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: flex-end;
-      gap: 16px;
-    }
-    .hero h1 {
-      margin: 0 0 6px 0;
-      font-size: 22px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-    }
-    .hero p {
-      margin: 0;
-      color: var(--muted);
-      max-width: 780px;
-      font-size: 13.5px;
+      padding: 24px 20px 44px;
     }
 
+    .hero {
+      border-bottom: 1px solid var(--rule-strong);
+      padding-bottom: 20px;
+      margin-bottom: 20px;
+    }
+    .hero-eyebrow {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--pink);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .hero h1 {
+      margin: 0 0 10px 0;
+      font-size: 27px;
+      line-height: 1.2;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      max-width: 960px;
+    }
+    .hero-lead {
+      margin: 0;
+      color: var(--muted);
+      max-width: 980px;
+      font-size: 14.5px;
+      line-height: 1.6;
+    }
+
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    @media (max-width: 920px) { .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 520px) { .kpi-strip { grid-template-columns: 1fr; } }
+    .kpi-card {
+      border: 1px solid var(--rule);
+      background: var(--bg);
+      padding: 13px 14px;
+    }
+    .kpi-card.pink {
+      border-color: var(--pink);
+      background: var(--pink-soft);
+    }
+    .kpi-label {
+      font-family: var(--mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+    .kpi-val {
+      font-family: var(--mono);
+      font-size: 25px;
+      font-weight: 700;
+      margin: 4px 0;
+      letter-spacing: -0.02em;
+    }
+    .kpi-sub {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .section-block {
+      border-top: 1px solid var(--rule-strong);
+      padding-top: 22px;
+      margin-top: 34px;
+      scroll-margin-top: 52px;
+    }
+    .sec-kicker {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--pink);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .section-block h2 {
+      margin: 0 0 8px 0;
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+    .section-block h3 {
+      margin: 18px 0 8px 0;
+      font-size: 14px;
+      font-family: var(--mono);
+      font-weight: 700;
+    }
+    .section-block p {
+      margin: 0 0 12px 0;
+      color: var(--muted);
+      font-size: 14px;
+      max-width: 980px;
+    }
+
+    /* Gentle Primer & Paradigm Switcher */
+    .primer-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin: 14px 0 18px;
+    }
+    @media (max-width: 880px) { .primer-split { grid-template-columns: 1fr; } }
+    .primer-box {
+      border: 1px solid var(--rule);
+      background: var(--bg);
+      padding: 15px;
+    }
+    .primer-box.hx {
+      border-color: var(--rule-strong);
+      background: var(--bg-alt);
+    }
+    .primer-box-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      border-bottom: 1px solid var(--rule);
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+    }
+    .pipeline-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .pipe-step {
+      border: 1px solid var(--rule);
+      background: var(--bg);
+      padding: 8px 10px;
+      font-size: 12.5px;
+    }
+    .pipe-step strong {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .glossary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    @media (max-width: 960px) { .glossary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 600px) { .glossary-grid { grid-template-columns: 1fr; } }
+    .gloss-card {
+      border: 1px solid var(--rule);
+      background: var(--bg);
+      padding: 12px 13px;
+    }
+    .gloss-term {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--fg);
+      margin-bottom: 3px;
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .gloss-tag {
+      color: var(--pink);
+      font-size: 10.5px;
+      font-weight: 600;
+    }
+    .gloss-body {
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.48;
+    }
+
+    /* Arena controls & grid */
     .controls-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -146,11 +359,9 @@
       border: 1px solid var(--rule);
       background: var(--bg-alt);
       padding: 12px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
-    @media (max-width: 820px) {
-      .controls-grid { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 820px) { .controls-grid { grid-template-columns: 1fr; } }
     .field-label {
       display: flex;
       justify-content: space-between;
@@ -177,17 +388,15 @@
       grid-template-columns: 7fr 5fr;
       gap: 18px;
       align-items: start;
-      margin-bottom: 28px;
+      margin-bottom: 22px;
     }
-    @media (max-width: 960px) {
-      .arena-grid { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 960px) { .arena-grid { grid-template-columns: 1fr; } }
     .panel {
       border: 1px solid var(--rule);
       background: var(--bg);
       padding: 14px;
     }
-    .panel + .panel { margin-top: 14px; }
+    .panel + .panel { margin-top: 12px; }
     .panel-head {
       display: flex;
       justify-content: space-between;
@@ -282,24 +491,8 @@
     }
     .ref-row:last-child { border-bottom: none; }
 
-    .section-block {
-      border-top: 1px solid var(--rule-strong);
-      padding-top: 18px;
-      margin-top: 26px;
-    }
-    .section-block h2 {
-      margin: 0 0 6px 0;
-      font-size: 16px;
-      font-family: var(--mono);
-      letter-spacing: -0.01em;
-    }
-    .section-block p {
-      margin: 0 0 12px 0;
-      color: var(--muted);
-      font-size: 13px;
-      max-width: 920px;
-    }
-    .table-wrap { overflow-x: auto; border: 1px solid var(--rule); }
+    /* Tables */
+    .table-wrap { overflow-x: auto; border: 1px solid var(--rule); margin-bottom: 14px; }
     table {
       width: 100%;
       border-collapse: collapse;
@@ -327,6 +520,7 @@
     .ok { color: var(--green); font-weight: 700; }
     .err { color: var(--red); font-weight: 700; }
 
+    /* Wall */
     .wall-controls {
       display: flex;
       flex-wrap: wrap;
@@ -346,12 +540,8 @@
       gap: 10px;
       margin-bottom: 8px;
     }
-    @media (max-width: 1080px) {
-      .wall-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    }
-    @media (max-width: 680px) {
-      .wall-grid { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 1080px) { .wall-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 680px) { .wall-grid { grid-template-columns: 1fr; } }
     .wall-tile {
       border: 1px solid var(--rule);
       background: var(--bg);
@@ -384,26 +574,24 @@
       font-size: 11px;
       color: var(--muted);
     }
+
+    /* Anatomy & InterACT cards */
     .anatomy-grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 12px;
       margin-top: 12px;
     }
-    @media (max-width: 980px) {
-      .anatomy-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-    @media (max-width: 580px) {
-      .anatomy-grid { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 980px) { .anatomy-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 580px) { .anatomy-grid { grid-template-columns: 1fr; } }
     .anatomy-card {
       border: 1px solid var(--rule);
       background: var(--bg);
-      padding: 12px;
+      padding: 13px;
     }
     .anatomy-card.highlight {
       border-color: var(--pink);
-      background: var(--bg-alt);
+      background: var(--pink-soft);
     }
     .anatomy-num {
       font-family: var(--mono);
@@ -421,13 +609,135 @@
     .anatomy-body {
       font-size: 12.5px;
       color: var(--muted);
-      line-height: 1.45;
+      line-height: 1.48;
+    }
+
+    /* Code Explorer */
+    .tab-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .code-split {
+      display: grid;
+      grid-template-columns: 7fr 5fr;
+      gap: 14px;
+      align-items: stretch;
+    }
+    @media (max-width: 920px) { .code-split { grid-template-columns: 1fr; } }
+    .code-pane {
+      border: 1px solid var(--rule-strong);
+      background: var(--bg-code);
+      padding: 14px;
+      overflow-x: auto;
+    }
+    .code-pane pre {
+      margin: 0;
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.52;
+      color: var(--fg);
+    }
+    .explain-pane {
+      border: 1px solid var(--rule);
+      background: var(--bg-alt);
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .explain-list {
+      margin: 8px 0 0 0;
+      padding-left: 18px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .explain-list li { margin-bottom: 7px; }
+
+    /* InterACT 3-col */
+    .three-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+    @media (max-width: 900px) { .three-grid { grid-template-columns: 1fr; } }
+
+    /* FAQ & Repro */
+    .faq-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    details.faq-item {
+      border: 1px solid var(--rule);
+      background: var(--bg);
+      padding: 11px 14px;
+    }
+    details.faq-item[open] {
+      border-color: var(--rule-strong);
+      background: var(--bg-alt);
+    }
+    details.faq-item summary {
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 13.5px;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    details.faq-item summary::-webkit-details-marker { display: none; }
+    details.faq-item summary::after {
+      content: "+";
+      font-family: var(--mono);
+      font-size: 15px;
+      color: var(--pink);
+      flex-shrink: 0;
+    }
+    details.faq-item[open] summary::after { content: "−"; }
+    .faq-ans {
+      margin-top: 9px;
+      padding-top: 9px;
+      border-top: 1px solid var(--rule);
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .repro-box {
+      border: 1px solid var(--rule-strong);
+      background: var(--bg-code);
+      padding: 14px;
+    }
+    .repro-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid var(--rule);
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .repro-box pre {
+      margin: 0;
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.55;
     }
 
     footer {
-      border-top: 1px solid var(--rule);
-      margin-top: 32px;
-      padding-top: 14px;
+      border-top: 1px solid var(--rule-strong);
+      margin-top: 38px;
+      padding-top: 16px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
@@ -444,129 +754,282 @@
       <a href="https://hyperactivity.ai" style="text-decoration:none;">hyperactivity</a>
       <span>/</span>
       <span>overcooked-ai</span>
-      <span class="tag-pink">#safe: nothing assumed</span>
+      <span class="tag-pink">#safe: 0 postulates · .hypercubical → C11 (0 hy_bad)</span>
     </div>
     <nav class="topbar-nav">
-      <a href="https://avikj.github.io/designworld-hyperactivity/">DesignWorld-Bench &times; HX</a>
-      <a href="https://hyperactivity.ai/ai">AI &amp; Fiber Safety Lab</a>
-      <a href="https://hyperactivity.ai/alignment-is-standpoint">Alignment Is Standpoint</a>
-      <a href="https://github.com/avikj/overcooked-hyperactivity">GitHub Source &amp; C11 Engine</a>
+      <a href="https://avikj.github.io/designworld-hyperactivity/">Companion: DesignWorld-Bench &times; HX</a>
+      <a href="https://github.com/avikj/overcooked-hyperactivity">GitHub Repo &amp; C11 Source</a>
+      <a href="https://github.com/avikj/hyperactivity">Core Kernel (avikj/hyperactivity)</a>
       <button id="btnTheme" class="btn" type="button">Dark / Light</button>
     </nav>
   </header>
 
+  <nav class="subnav" aria-label="Section navigation">
+    <div class="subnav-inner">
+      <a href="#sec-intro"><span class="subnav-k">00</span>What Is hyperactivity?</a>
+      <a href="#sec-arena"><span class="subnav-k">01</span>Play Live Arena &amp; 5-Layout Wall</a>
+      <a href="#sec-chai"><span class="subnav-k">02</span>vs. Official CHAI BAIR Models &amp; All 15 Layouts</a>
+      <a href="#sec-engine"><span class="subnav-k">03</span>Inside .hypercubical → C11 (Annotated Code)</a>
+      <a href="#sec-interact"><span class="subnav-k">04</span>Why It Matters for InterACT &amp; RL</a>
+      <a href="#sec-faq"><span class="subnav-k">05</span>Collaborator FAQ &amp; 3-Command Repro</a>
+    </div>
+  </nav>
+
   <main class="container">
     <section class="hero">
-      <div>
-        <h1>Zero-Prior Observation-Fiber Coordination on Overcooked-AI</h1>
-        <p>
-          Press <code>WASD</code> or Arrow keys + <code>Space</code> at any moment to take control of <strong>Chef 0</strong> alongside the zero-postulate <code>hx</code> kernel (<strong>Chef 1</strong>), or scrub the synchronized 5-layout timeline wall below across all canonical NeurIPS 2019 kitchens.
-        </p>
+      <div class="hero-eyebrow">Self-Contained Collaborator Briefing · InterACT / CHAI Zero-Shot Human-AI Coordination</div>
+      <h1>Zero-Prior Observation-Fiber Coordination on Overcooked-AI — From First Principles to Native C11</h1>
+      <p class="hero-lead">
+        This page is a complete, self-contained introduction to <strong><code>hyperactivity</code></strong> (<a href="https://github.com/avikj/hyperactivity"><code>avikj/hyperactivity</code></a>) demonstrated on UC Berkeley CHAI's canonical <a href="https://github.com/HumanCompatibleAI/overcooked_ai"><code>Overcooked-AI</code></a> benchmark (Carroll et al., NeurIPS 2019). With <strong>zero human training demonstrations, zero behavioral-cloning priors, zero scalar reward fitting, and zero Python search heuristics</strong>, a single <code>1,574</code>-line checked <code>.hypercubical</code> program (<a href="https://github.com/avikj/overcooked-hyperactivity/blob/main/overcooked-engine.hypercubical"><code>overcooked-engine.hypercubical</code></a>, lowered directly to ISO C11 via <code>lib/emit-c.hypercubical</code>) outperforms CHAI's official 15.6M-step BAIR human-aware RL checkpoints (<code>PPO_BC</code>) by <strong>+49.6%</strong> on held-out neural human proxies (<code>126.0</code> vs. <code>84.2</code>) <em>and</em> beats <code>PPO_BC</code> even when paired with <code>PPO_BC</code>'s own in-distribution training partner <code>BC_train</code> (<code>140.4</code> vs. <code>132.4</code>).
+      </p>
+    </section>
+
+    <section class="kpi-strip">
+      <div class="kpi-card pink">
+        <div class="kpi-label">Held-Out Human Proxy (H_proxy)</div>
+        <div class="kpi-val win">126.00</div>
+        <div class="kpi-sub"><strong>+49.6%</strong> vs Official BAIR <code>PPO_BC</code> (84.20) · 2.27&times; <code>PPO_SP</code> (55.60) · 4.01&times; <code>BC_train</code> (31.40)</div>
       </div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button id="btnPlayPause" class="btn btn-primary" type="button">Pause</button>
-        <button id="btnStep" class="btn" type="button">Step +1</button>
-        <button id="btnReset" class="btn" type="button">Reset</button>
+      <div class="kpi-card">
+        <div class="kpi-label">vs. PPO_BC on Its Own BC_train</div>
+        <div class="kpi-val">140.40</div>
+        <div class="kpi-sub"><strong>+6.0%</strong> over 15.6M-step <code>PPO_BC</code> (132.40) playing its exact training partner, 100% zero-shot</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Classic-5 &amp; Overcooked v2</div>
+        <div class="kpi-val">304.0 / 921.5</div>
+        <div class="kpi-sub">Classic-5: 304.0 (vs 248.0 BAIR <code>PPO_SP</code>) · v2 8-Layout Mean: 921.5 (<strong>4.54&times; Human</strong> 202.9)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Checked .hypercubical → C11</div>
+        <div class="kpi-val ok">0 hy_bad()</div>
+        <div class="kpi-sub">0 postulates (<code>#safe</code>) · 0 collisions across all 15 layouts · <code>0.47–1.67 ms/tick</code> in C11</div>
       </div>
     </section>
 
-    <section class="controls-grid">
-      <label>
-        <div class="field-label"><span>Benchmark Layout</span></div>
-        <select id="selLayout">
-          <option value="forced_coordination">forced_coordination (v1 · Partitioned Counter Bridge)</option>
-          <option value="cramped_room">cramped_room (v1 · Tight 3×2 Collinear Pot)</option>
-          <option value="asymmetric_advantages">asymmetric_advantages (v1 · Comparative Advantage)</option>
-          <option value="coordination_ring">coordination_ring (v1 · 1-Tile Chiral Ring)</option>
-          <option value="counter_circuit">counter_circuit (v2 · Explicit Cook + Onion/Tomato)</option>
-          <option value="you_shall_not_pass">you_shall_not_pass (v2 · Multi-Recipe Corridor)</option>
-        </select>
-      </label>
-
-      <label>
-        <div class="field-label"><span>Team Pairing Mode</span><span id="lblControlHint" style="color:var(--pink);">WASD takes over C0</span></div>
-        <select id="selMode">
-          <option value="hx_hx">Watch: HX + HX (Self-Play)</option>
-          <option value="human_hx">Play Live: You (Chef 0) + HX (Chef 1)</option>
-          <option value="hx_ghm">Watch: GreedyHuman (Chef 0) + HX (Chef 1)</option>
-          <option value="ghm_ghm">Watch: GreedyHuman + GreedyHuman (Baseline)</option>
-        </select>
-      </label>
-
-      <label>
-        <div class="field-label"><span>Simulation Rate</span><span id="lblSpeed">6 ticks/s</span></div>
-        <input id="rngSpeed" type="range" min="2" max="24" value="6" />
-      </label>
-    </section>
-
-    <section class="arena-grid">
-      <div class="panel">
-        <div class="stats-bar">
-          <div class="stats-group">
-            <span>SCORE: <strong id="statScore" class="ok">0</strong></span>
-            <span>SOUPS: <strong id="statSoups">0</strong></span>
-            <span>COLLISIONS: <strong id="statColl" class="ok">0</strong></span>
-          </div>
-          <div>TICK <strong id="statTick">0</strong> / 400</div>
-        </div>
-
-        <div class="canvas-wrap">
-          <canvas id="arenaCanvas" width="560" height="360"></canvas>
-        </div>
-
-        <div class="arena-foot">
-          <div>
-            <strong>C0</strong> Chef 0 &middot; <strong>C1</strong> Chef 1 (HX) &middot; <strong>O</strong> Onion &middot; <strong>T</strong> Tomato &middot; <strong>P</strong> Pot &middot; <strong>D</strong> Dish &middot; <strong>S</strong> Serve
-          </div>
-          <div id="humanPad" class="pad-group">
-            <button data-act="W" class="pad-btn" type="button">←</button>
-            <button data-act="N" class="pad-btn" type="button">↑</button>
-            <button data-act="S" class="pad-btn" type="button">↓</button>
-            <button data-act="E" class="pad-btn" type="button">→</button>
-            <button data-act="I" class="pad-btn" type="button" style="border-color:var(--pink);color:var(--pink);">Interact</button>
-          </div>
-        </div>
-      </div>
-
-      <div>
-        <div class="panel">
-          <div class="panel-head">
-            <span>Observation-Fiber Standpoint (<code>oce-update-fiber</code>)</span>
-            <span id="fiberHex" class="tag-pink">0b1111</span>
-          </div>
-          <div style="font-size:12.5px; color:var(--muted);">
-            Refines epistemic warrant <code>Warrants</code> over Chef 0's standpoint from observed counter and pot actions without priors or scalar reward fitting (monotone refinement checked via <code>oc-thm-warrants-refine</code>).
-          </div>
-          <div id="fiberBits" class="fiber-grid"></div>
-        </div>
-
-        <div class="panel">
-          <div class="panel-head">
-            <span>Pipeline Assignment (<code>oc-assign-best</code>)</span>
-            <span id="lblDyn" style="color:var(--muted);font-weight:400;">v1 auto-cook</span>
-          </div>
-          <div class="kv-row"><span>Chef 0 Task</span><span id="taskP0">—</span></div>
-          <div class="kv-row"><span>Chef 1 (HX) Task</span><span id="taskP1">—</span></div>
-          <div class="kv-row" style="margin-bottom:0;"><span>Priority Recipe</span><span id="lblRecipe">3 × onion → 20 pts</span></div>
-        </div>
-
-        <div class="panel">
-          <div class="panel-head">
-            <span>Layout Benchmark Reference (400 ticks)</span>
-          </div>
-          <div id="refBoard"></div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section-block">
-      <h2>1. Synchronized 5-Layout Observation-Fiber Replay Wall (400-Tick Shared Clock)</h2>
+    <!-- ===================================================================== -->
+    <!-- SECTION 00: GENTLE SELF-CONTAINED PRIMER TO HYPERACTIVITY             -->
+    <!-- ===================================================================== -->
+    <section id="sec-intro" class="section-block" style="margin-top:0;">
+      <div class="sec-kicker">Section 00 · Gentle 3-Minute Primer (Zero Type-Theory Prerequisites)</div>
+      <h2>What Is <code>hyperactivity</code>, and How Does It Coordinate Without Priors or Weights?</h2>
       <p>
-        Scrub one shared timeline clock across all 5 canonical NeurIPS 2019 coordination topologies simultaneously. Toggle between <code>HX + GreedyHuman</code> (zero-shot partner adaptation), <code>HX + HX</code> (zero-collision cubical pipeline), and <code>GreedyHuman + GreedyHuman</code> (myopic collision/starvation baseline) to watch where standard policies deadlock while <code>overcooked-engine.hypercubical</code> maintains zero collisions across all 2,000 joint ticks.
+        If you come from deep RL, assistance games, or foundation models, here is the entire idea of <strong><code>hyperactivity</code></strong> in plain language. Modern AI and formal computer science have historically suffered from opposite halves of a split:
+      </p>
+      <p>
+        <strong>(1) Deep RL &amp; Behavioral Priors</strong> compress messy human behavior into a single point-estimate or fixed prior network (such as <code>BC_train</code>), then run millions of gradient steps (<code>PPO_BC</code>) against that frozen partner. When paired with a human who follows a slightly different timing or hallway convention (<code>H_proxy</code>), the fixed prior misfires and coordination collapses (<code>132.4 → 84.2</code>, <code>&minus;36.4%</code>).<br/>
+        <strong>(2) Traditional Proof Assistants</strong> (Coq, Agda, Lean) can prove exact invariants, but execute on slow, heap-allocating runtimes disconnected from sub-millisecond control loops, GPUs, or hardware.
+      </p>
+      <p>
+        <strong><code>hyperactivity</code> unifies proof, epistemic inference, and native systems code into one substrate (<code>.hypercubical</code>):</strong> every definition is typechecked with <strong>zero unproven axioms</strong> (<code>0 postulates</code>) in De Morgan cubical type theory, evaluated on local principal-port interaction nets, and lowered directly via <code>lib/emit-c.hypercubical</code> into self-contained ISO C11 (or Metal/CUDA/Verilog) with <code>O(1)</code> per-tick arena memory reclamation.
+      </p>
+
+      <div class="primer-split">
+        <div class="primer-box">
+          <div class="primer-box-head">
+            <span>Standard Human-AI RL Pipeline (CHAI PPO_BC / PPO_SP)</span>
+            <span style="color:var(--dim);">Offline Point-Prior</span>
+          </div>
+          <div style="font-size:13px; color:var(--muted);">
+            Compresses human diversity into one average neural policy offline, then optimizes scalar reward against that single partner checkpoint:
+          </div>
+          <div class="pipeline-steps">
+            <div class="pipe-step">
+              <strong>Step 1 · Collect Human Trials &amp; Fit Fixed Prior P(&theta;)</strong>
+              Train behavior-cloned <code>BC_train</code> on human trajectories (or use self-play copy in <code>PPO_SP</code>).
+            </div>
+            <div class="pipe-step">
+              <strong>Step 2 · Run 13.2M–15.6M PPO Environment Steps</strong>
+              Best-respond specifically to <code>BC_train</code>'s exact movement timing and counter habits.
+            </div>
+            <div class="pipe-step" style="border-color:var(--red);">
+              <strong style="color:var(--red);">Step 3 · Out-of-Distribution Convention Collapse</strong>
+              Paired with held-out <code>H_proxy</code>, <code>PPO_SP</code> drops from <code>248.0 → 55.6</code> (chiral hallway deadlock) and <code>PPO_BC</code> drops from <code>132.4 → 84.2</code> (comparative-advantage mismatch).
+            </div>
+          </div>
+        </div>
+
+        <div class="primer-box hx">
+          <div class="primer-box-head">
+            <span><code>hyperactivity</code> Observation-Fiber Pipeline (HX)</span>
+            <span class="tag-pink">Online Epistemic Fiber · 0 Priors</span>
+          </div>
+          <div style="font-size:13px; color:var(--muted);">
+            Starts with <em>every</em> causally consistent partner standpoint alive in an <strong>Observation Fiber</strong> and contracts online only when actual partner actions falsify a branch:
+          </div>
+          <div class="pipeline-steps">
+            <div class="pipe-step">
+              <strong>Step 1 · Observation Fiber Fib(o, y) Over Partner Standpoints</strong>
+              Given public state observation <code>y = o(s)</code>, retain all partner modes <code>s</code> satisfying <code>o(s) ≡ y</code> (pot-direct, counter-relay, dish/serve-ready, unconstrained). Zero offline labels needed.
+            </div>
+            <div class="pipe-step">
+              <strong>Step 2 · Epistemic Warrant (Warrants o y P) + Ricardian Pipeline</strong>
+              Act only on subgoals warranted across the live fiber (<code>oce-update-fiber</code>), assigning non-conflicting roles by exact orientation-aware comparative advantage (<code>oc-assign-best</code>).
+            </div>
+            <div class="pipe-step" style="border-color:var(--pink);">
+              <strong style="color:var(--pink);">Step 3 · Checked .hypercubical → C11 Execution (126.0 H_proxy / 140.4 BC_train)</strong>
+              200-expansion coupled 2-agent collision-free A* (<code>oce-joint-astar-go</code>) runs in emitted ISO C11 (<code>libhx_overcooked.so</code>, <code>0.47–1.67 ms/step</code>, <code>0</code> collisions across all 15 layouts).
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <h3>Quick Translation Glossary: Six <code>hyperactivity</code> Terms in Plain ML / CS Language</h3>
+      <div class="glossary-grid">
+        <div class="gloss-card">
+          <div class="gloss-term"><span>1. Observation Fiber <code>Fib(o, y)</code></span><span class="gloss-tag">Epistemics</span></div>
+          <div class="gloss-body">
+            For any observation map <code>o : S → Y</code>, <code>Fib(o, y)</code> is the exact set of latent world/partner standpoints <code>s</code> paired with a witness <code>o(s) ≡ y</code>. Unlike a Bayesian prior that assigns guessed probabilities before play begins, the fiber keeps all unfalsified partner conventions open.
+          </div>
+        </div>
+        <div class="gloss-card">
+          <div class="gloss-term"><span>2. <code>Warrants o y P</code></span><span class="gloss-tag">Alignment</span></div>
+          <div class="gloss-body">
+            An observation <code>y</code> <em>warrants</em> action precondition <code>P</code> iff <code>∀ s. (o(s) ≡ y) → P(s)</code>—meaning <code>P</code> holds for every partner standpoint still compatible with what you have seen. Theorem <code>warrants-refine</code> proves finer observations monotonically preserve prior warrants.
+          </div>
+        </div>
+        <div class="gloss-card">
+          <div class="gloss-term"><span>3. Differential <code>MaintLaw</code></span><span class="gloss-tag">Planning</span></div>
+          <div class="gloss-body">
+            Instead of 15M blind policy-gradient rollouts, <code>hyperactivity</code> computes exact incremental cost deltas across state transitions (128-bit bitboard wavefront distances + orientation turn costs + pot-timer horizons in Overcooked; pixel residual gains in DesignWorld).
+          </div>
+        </div>
+        <div class="gloss-card">
+          <div class="gloss-term"><span>4. Cubical Equality <code>a ≡ b</code></span><span class="gloss-tag">Type Theory</span></div>
+          <div class="gloss-body">
+            In De Morgan cubical type theory (Cohen–Coquand–Huber–Mörtberg / Voevodsky Univalence), an equality proof <code>Path A a b</code> is just a computable function <code>λ i → ...</code> from interval <code>i ∈ [0, 1]</code>, so proofs and executable code share one normal-form evaluator.
+          </div>
+        </div>
+        <div class="gloss-card">
+          <div class="gloss-term"><span>5. <code>#safe</code> (0 Postulates)</span><span class="gloss-tag">Verification</span></div>
+          <div class="gloss-body">
+            Every definition in <code>avikj/hyperactivity</code> (<code>2,355</code> checked modules) is stored by the SHA-256 hash of its nameless normal form. <code>#safe</code> crawls the entire dependency DAG to verify <strong>zero unproven axioms</strong> (no <code>postulate</code> or <code>sorry</code>) exist anywhere underneath.
+          </div>
+        </div>
+        <div class="gloss-card">
+          <div class="gloss-term"><span>6. <code>emit-c-lib</code> &amp; <code>0 hy_bad()</code></span><span class="gloss-tag">Compiler</span></div>
+          <div class="gloss-body">
+            <code>lib/emit-c.hypercubical</code> compiles checked <code>.hypercubical</code> code directly to standalone ISO C11 (<code>oce_engine_emitted.c</code>). <code>hy_bad()</code> is the unreachable-branch trap emitted only for partial patterns—<strong><code>0 hy_bad()</code> call sites</strong> guarantees total, trap-free native C11.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 01: LIVE INTERACTIVE ARENA & SYNCHRONIZED 5-LAYOUT WALL       -->
+    <!-- ===================================================================== -->
+    <section id="sec-arena" class="section-block">
+      <div class="sec-kicker">Section 01 · Interactive Playground &amp; 5-Layout Timeline Scrubber</div>
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:12px; margin-bottom:12px;">
+        <div>
+          <h2 style="margin-bottom:4px;">Play Live With <code>HX</code> (<code>WASD</code> / Arrows + <code>Space</code>) &amp; Watch the Standpoint Fiber Contract</h2>
+          <p style="margin-bottom:0;">
+            Press <code>WASD</code> or Arrow keys + <code>Space</code>/<code>Enter</code> at any moment to take live control of <strong>Chef 0</strong> alongside <strong>Chef 1 (HX)</strong>. Watch the <strong>Observation-Fiber Standpoint</strong> panel on the right prune bits in real time as you drop items on shared counters or load pots—or switch to <code>forced_coordination</code> under <code>GreedyHuman + GreedyHuman</code> to see why myopic baselines deadlock at <code>0</code> points.
+          </p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button id="btnPlayPause" class="btn btn-primary" type="button">Pause</button>
+          <button id="btnStep" class="btn" type="button">Step +1</button>
+          <button id="btnReset" class="btn" type="button">Reset</button>
+        </div>
+      </div>
+
+      <section class="controls-grid">
+        <label>
+          <div class="field-label"><span>Benchmark Layout</span></div>
+          <select id="selLayout">
+            <option value="forced_coordination">forced_coordination (v1 · Partitioned Counter Bridge)</option>
+            <option value="cramped_room">cramped_room (v1 · Tight 3×2 Collinear Pot)</option>
+            <option value="asymmetric_advantages">asymmetric_advantages (v1 · Comparative Advantage)</option>
+            <option value="coordination_ring">coordination_ring (v1 · 1-Tile Chiral Ring)</option>
+            <option value="counter_circuit">counter_circuit (v2 · Explicit Cook + Onion/Tomato)</option>
+            <option value="you_shall_not_pass">you_shall_not_pass (v2 · Multi-Recipe Corridor)</option>
+          </select>
+        </label>
+
+        <label>
+          <div class="field-label"><span>Team Pairing Mode</span><span id="lblControlHint" style="color:var(--pink);">WASD takes over C0</span></div>
+          <select id="selMode">
+            <option value="hx_hx">Watch: HX + HX (Self-Play)</option>
+            <option value="human_hx">Play Live: You (Chef 0) + HX (Chef 1)</option>
+            <option value="hx_ghm">Watch: GreedyHuman (Chef 0) + HX (Chef 1)</option>
+            <option value="ghm_ghm">Watch: GreedyHuman + GreedyHuman (Baseline)</option>
+          </select>
+        </label>
+
+        <label>
+          <div class="field-label"><span>Simulation Rate</span><span id="lblSpeed">6 ticks/s</span></div>
+          <input id="rngSpeed" type="range" min="2" max="24" value="6" />
+        </label>
+      </section>
+
+      <div class="arena-grid">
+        <div class="panel">
+          <div class="stats-bar">
+            <div class="stats-group">
+              <span>SCORE: <strong id="statScore" class="ok">0</strong></span>
+              <span>SOUPS: <strong id="statSoups">0</strong></span>
+              <span>COLLISIONS: <strong id="statColl" class="ok">0</strong></span>
+            </div>
+            <div>TICK <strong id="statTick">0</strong> / 400</div>
+          </div>
+
+          <div class="canvas-wrap">
+            <canvas id="arenaCanvas" width="560" height="360"></canvas>
+          </div>
+
+          <div class="arena-foot">
+            <div>
+              <strong>C0</strong> Chef 0 &middot; <strong>C1</strong> Chef 1 (HX) &middot; <strong>O</strong> Onion &middot; <strong>T</strong> Tomato &middot; <strong>P</strong> Pot &middot; <strong>D</strong> Dish &middot; <strong>S</strong> Serve
+            </div>
+            <div id="humanPad" class="pad-group">
+              <button data-act="W" class="pad-btn" type="button">←</button>
+              <button data-act="N" class="pad-btn" type="button">↑</button>
+              <button data-act="S" class="pad-btn" type="button">↓</button>
+              <button data-act="E" class="pad-btn" type="button">→</button>
+              <button data-act="I" class="pad-btn" type="button" style="border-color:var(--pink);color:var(--pink);">Interact</button>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="panel">
+            <div class="panel-head">
+              <span>Observation-Fiber Standpoint (<code>oce-update-fiber</code>)</span>
+              <span id="fiberHex" class="tag-pink">0b1111</span>
+            </div>
+            <div style="font-size:12.5px; color:var(--muted);">
+              Tracks which partner behavioral modes remain consistent with Chef 0's observed counter and pot actions (<code>oc-thm-warrants-refine</code> — zero prior probabilities):
+            </div>
+            <div id="fiberBits" class="fiber-grid"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <span>Pipeline Assignment (<code>oc-assign-best</code>)</span>
+              <span id="lblDyn" style="color:var(--muted);font-weight:400;">v1 auto-cook</span>
+            </div>
+            <div class="kv-row"><span>Chef 0 Task</span><span id="taskP0">—</span></div>
+            <div class="kv-row"><span>Chef 1 (HX) Task</span><span id="taskP1">—</span></div>
+            <div class="kv-row" style="margin-bottom:0;"><span>Priority Recipe</span><span id="lblRecipe">3 × onion → 20 pts</span></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <span>Official C11 Benchmark Reference (400 ticks)</span>
+            </div>
+            <div id="refBoard"></div>
+          </div>
+        </div>
+      </div>
+
+      <h3>Synchronized 5-Layout Observation-Fiber Replay Wall (Shared 400-Tick Clock)</h3>
+      <p>
+        Scrub one shared timeline across all 5 canonical NeurIPS 2019 topologies simultaneously. Toggle between <code>GreedyHuman + HX</code> (zero-shot adaptation), <code>HX + HX</code> (zero-collision pipeline), and <code>GreedyHuman + GreedyHuman</code> to observe where uncoordinated heuristics deadlock while <code>HX</code> sustains <code>0</code> collisions across all 2,000 joint steps. <em>(Note: the interactive browser canvases above and below run an instant zero-install JS port at 60fps; every benchmark score in Section 02 is produced by compiled <code>libhx_overcooked.so</code> inside unmodified Python <code>overcooked_ai</code>.)</em>
       </p>
       <div class="wall-controls">
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-          <button id="btnWallPlay" class="btn btn-primary" type="button">Play Wall</button>
+          <button id="btnWallPlay" class="btn btn-primary" type="button">Pause Wall</button>
           <select id="selWallMode" style="width:auto; min-width:230px;">
             <option value="hx_ghm">Pairing: GreedyHuman (C0) + HX (C1)</option>
             <option value="hx_hx">Pairing: HX (C0) + HX (C1)</option>
@@ -584,16 +1047,23 @@
       <div id="wallGrid" class="wall-grid"></div>
     </section>
 
-    <section class="section-block">
-      <h2>2. Zero-Shot Coordination Against Official UC Berkeley CHAI Pre-Trained Models</h2>
+    <!-- ===================================================================== -->
+    <!-- SECTION 02: CHAI BAIR BENCHMARKS & FULL 15-LAYOUT SUITE               -->
+    <!-- ===================================================================== -->
+    <section id="sec-chai" class="section-block">
+      <div class="sec-kicker">Section 02 · Official Empirical Evaluation (Unmodified HumanCompatibleAI/overcooked_ai)</div>
+      <h2>Zero-Shot Coordination Against Official UC Berkeley CHAI Pre-Trained Models &amp; All 15 Layouts</h2>
       <p>
-        Evaluated across all 5 canonical NeurIPS 2019 layouts (both seats, <code>horizon = 400</code>, <code>N = 20</code> episodes/layout on held-out <code>H_proxy = BC_test</code> trained on 100% of CHAI's held-out <code>2019_hh_trials_test.pickle</code>, and <code>N = 10</code> episodes/layout directly paired with CHAI's official <code>BC_train</code>). All RL/BC baselines are UC Berkeley CHAI's own official pre-trained BAIR checkpoints (<code>Rllib*SP</code> and <code>Rllib*BC</code> trained for <code>13.2M–15.6M</code> environment steps, self-play mean <code>248.0</code>, plus official TF2 <code>bc_params</code>) loaded natively in PyTorch. <code>HX</code> executes 100% inside checked <code>overcooked-engine.hypercubical</code> lowered via <code>lib/emit-c.hypercubical</code> to C11 (<code>0</code> postulates, <code>0</code> <code>hy_bad()</code> call sites, <strong>0 human labels, 0 priors, and 0 reward fitting</strong>).
+        We evaluate <code>HX</code> head-to-head against <strong>UC Berkeley CHAI's own official pre-trained BAIR checkpoints</strong> shipped in <code>overcooked_ai</code> (<code>Rllib*SP</code> self-play PPO trained for <code>13.2M–15.6M</code> steps, <code>Rllib*BC</code> human-aware PPO trained for <code>13.2M–15.6M</code> steps against <code>BC_train</code>, and official TF2 <code>bc_params</code> <code>BC_train</code>, loaded with exact weight parity in PyTorch). Across all 5 canonical NeurIPS 2019 layouts (both seats, <code>horizon = 400</code>), <code>H_proxy = BC_test</code> is trained on 100% of CHAI's held-out human-human gameplay split (<code>2019_hh_trials_test.pickle</code>).
       </p>
+
+      <h3>Table 2A · Zero-Shot Coordination With Held-Out Neural Human Proxy (<code>H_proxy</code>, 100 eps/method) &amp; In-Distribution <code>BC_train</code> (50 eps/method)</h3>
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>Canonical Layout</th>
+              <th>Canonical NeurIPS 2019 Layout</th>
+              <th>Official <code>PPO_SP</code> Self-Play</th>
               <th>Official <code>BC_train</code> + <code>H_proxy</code></th>
               <th>Official <code>PPO_SP</code> + <code>H_proxy</code></th>
               <th>Official <code>PPO_BC</code> + <code>H_proxy</code></th>
@@ -605,57 +1075,63 @@
           <tbody>
             <tr>
               <td><code>cramped_room</code></td>
+              <td>224.0</td>
               <td>57.0 ± 5.7</td>
               <td>91.0 ± 7.6</td>
               <td>134.0 ± 5.1</td>
-              <td class="win">148.0 ± 4.2</td>
-              <td>158.0 ± 5.5</td>
+              <td class="win">148.0 ± 4.2 (+10.4%)</td>
+              <td><strong>158.0 ± 5.5</strong></td>
               <td>126.0 ± 10.8</td>
             </tr>
             <tr>
               <td><code>asymmetric_advantages</code></td>
+              <td>444.0</td>
               <td>52.0 ± 11.0</td>
               <td>112.0 ± 17.2</td>
               <td>134.0 ± 10.7</td>
-              <td class="win">274.0 ± 7.0</td>
+              <td class="win">274.0 ± 7.0 (+104.5%)</td>
               <td>210.0 ± 15.6</td>
-              <td class="win">304.0 ± 11.9</td>
+              <td class="win">304.0 ± 11.9 (+44.8%)</td>
             </tr>
             <tr>
               <td><code>coordination_ring</code></td>
+              <td>236.0</td>
               <td>18.0 ± 3.5</td>
               <td>50.0 ± 2.3</td>
               <td>59.0 ± 3.7</td>
-              <td class="win">95.0 ± 4.3</td>
-              <td>134.0 ± 5.2</td>
+              <td class="win">95.0 ± 4.3 (+61.0%)</td>
+              <td><strong>134.0 ± 5.2</strong></td>
               <td>116.0 ± 7.8</td>
             </tr>
             <tr>
               <td><code>forced_coordination</code></td>
+              <td>176.0</td>
               <td>8.0 ± 2.7</td>
               <td>17.0 ± 5.9</td>
-              <td>30.0 ± 5.7</td>
-              <td>28.0 ± 7.2</td>
-              <td>78.0 ± 9.6</td>
+              <td><strong>30.0 ± 5.7</strong></td>
+              <td>28.0 ± 7.2 (within 0.3 SE)</td>
+              <td><strong>78.0 ± 9.6</strong></td>
               <td>44.0 ± 10.7</td>
             </tr>
             <tr>
               <td><code>counter_circuit_o_1order</code></td>
+              <td>160.0</td>
               <td>22.0 ± 3.8</td>
               <td>8.0 ± 2.3</td>
               <td>64.0 ± 5.5</td>
-              <td class="win">85.0 ± 5.6</td>
+              <td class="win">85.0 ± 5.6 (+32.8%)</td>
               <td>82.0 ± 9.2</td>
-              <td class="win">112.0 ± 4.4</td>
+              <td class="win">112.0 ± 4.4 (+36.6%)</td>
             </tr>
             <tr class="summary-row">
               <td>5-Layout Mean</td>
+              <td>248.00</td>
               <td>31.40</td>
               <td>55.60</td>
               <td>84.20</td>
               <td class="win">126.00 (+49.6% vs PPO_BC)</td>
               <td>132.40</td>
-              <td class="win">140.40 (beats in-dist PPO_BC)</td>
+              <td class="win">140.40 (+6.0% vs In-Dist PPO_BC)</td>
             </tr>
           </tbody>
         </table>
@@ -666,43 +1142,331 @@
           <div class="anatomy-num">FAILURE MODE 01 · PPO_SP (55.60)</div>
           <div class="anatomy-title">Chiral Ring &amp; Hallway Deadlock</div>
           <div class="anatomy-body">
-            15.6M-step self-play policies converge to an arbitrary private handedness convention (e.g., clockwise loop on <code>counter_circuit_o_1order</code>). Paired with an unseen human proxy taking the opposite lane, <code>PPO_SP</code> collapses from <code>248.0</code> self-play to <code>8.0</code> via head-on hallway oscillation.
+            15.6M-step self-play policies converge to an arbitrary private handedness convention (e.g., clockwise rotation on <code>counter_circuit_o_1order</code>). Paired with a human proxy taking the opposite lane, <code>PPO_SP</code> collapses from <code>248.0</code> self-play to <code>8.0</code> via head-on hallway oscillation.
           </div>
         </div>
         <div class="anatomy-card">
           <div class="anatomy-num">FAILURE MODE 02 · PPO_BC (84.20)</div>
           <div class="anatomy-title">In-Distribution BC Prior Overfitting</div>
           <div class="anatomy-body">
-            Training RL against a fixed behavior-cloned partner (<code>BC_train</code>) achieves <code>132.40</code> in-distribution but drops <strong>&minus;36.4%</strong> to <code>84.20</code> on held-out <code>H_proxy</code> when the partner's comparative-advantage timing shifts on <code>asymmetric_advantages</code> (<code>134.0</code> vs. <code>HX 274.0</code>).
+            Training RL against frozen <code>BC_train</code> scores <code>132.40</code> in-distribution but drops <strong>&minus;36.4%</strong> to <code>84.20</code> on held-out <code>H_proxy</code> when comparative-advantage timing shifts on <code>asymmetric_advantages</code> (<code>134.0</code> vs. <code>HX 274.0</code>).
           </div>
         </div>
         <div class="anatomy-card">
           <div class="anatomy-num">FAILURE MODE 03 · BC_TRAIN (31.40)</div>
           <div class="anatomy-title">Counter-Bridge &amp; Hand-Lock Starvation</div>
           <div class="anatomy-body">
-            Imitation policies lack epistemic state tracking: on <code>forced_coordination</code> and <code>coordination_ring</code>, both chefs pick up onions when 3 are already staged, starving dish pickup and idling at full pots (<code>8.0</code> and <code>18.0</code>).
+            Imitation policies lack epistemic pot-demand tracking: when 3 onions are already staged, both chefs pick up a 4th onion anyway, hand-locking themselves from picking up dishes and idling beside full pots (<code>8.0</code> and <code>18.0</code>).
           </div>
         </div>
         <div class="anatomy-card highlight">
           <div class="anatomy-num">HX OBSERVATION-FIBER · 126.00 (+49.6%)</div>
-          <div class="anatomy-title">Checked .hypercubical &rarr; C11 Execution</div>
+          <div class="anatomy-title">Online Fiber Contraction + Joint A*</div>
           <div class="anatomy-body">
-            <code>oce-update-fiber</code> and <code>oce-joint-astar-go</code> inside <code>overcooked-engine.hypercubical</code> contract the live partner standpoint fiber and solve coupled 200-expansion collision-free A* natively in emitted C11 (<code>0</code> postulates, <code>0</code> <code>hy_bad()</code> call sites, <code>0.47–1.67 ms/step</code>).
+            <code>oce-update-fiber</code> infers partner role commitment online in 2–5 ticks while <code>oce-conflict-mask</code> prevents hand-lock and <code>oce-joint-astar-go</code> reroutes dynamically around non-yielding partners in <code>0.47–1.67 ms/step</code>.
+          </div>
+        </div>
+      </div>
+
+      <h3>Table 2B · Complete 15-Layout <code>AgentEvaluator.check_trajectories</code> Suite (NeurIPS 2019 v1 + Overcooked v2 Multi-Recipe)</h3>
+      <p>
+        Every trajectory passes upstream <code>AgentEvaluator.check_trajectories(...)</code> with <strong>0 illegal actions</strong> and <strong>0 vertex or edge-swap collisions</strong> (<a href="https://github.com/avikj/overcooked-hyperactivity/blob/main/results.json"><code>results.json</code></a>, <a href="https://github.com/avikj/overcooked-hyperactivity/blob/main/verified_trajectories.json"><code>verified_trajectories.json</code></a>). On all 8 Overcooked v2 multi-recipe layouts (<code>old_dynamics=False</code>, explicit pot-start interaction + onion/tomato recipes), upstream <code>GreedyHumanModel</code> crashes with <code>AssertionError</code> while unspecialized <code>HX</code> reaches <strong>921.5</strong> (<strong>4.54&times;</strong> empirical 2020 human-human mean <code>202.9</code>):
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Benchmark Suite &amp; Layout</th>
+              <th>Dynamics</th>
+              <th>Upstream <code>GreedyHuman</code></th>
+              <th>Human-Human Mean (Max)</th>
+              <th>Published / BAIR <code>PPO_SP</code></th>
+              <th><code>HX + GreedyHuman</code> (ZSC)</th>
+              <th><code>HX + HX</code> (Self-Play)</th>
+              <th>Collisions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>cramped_room</code> (v1 Classic)</td>
+              <td>v1 auto-cook</td>
+              <td>200.0</td>
+              <td>77.6 (120)</td>
+              <td>236.0 / 224.0</td>
+              <td>226.7</td>
+              <td class="win">240</td>
+              <td class="ok">0</td>
+            </tr>
+            <tr>
+              <td><code>asymmetric_advantages</code> (v1 Classic)</td>
+              <td>v1 auto-cook</td>
+              <td>280.0</td>
+              <td>120.0 (205)</td>
+              <td>376.0 / 444.0</td>
+              <td>336.7</td>
+              <td class="win">480</td>
+              <td class="ok">0</td>
+            </tr>
+            <tr>
+              <td><code>coordination_ring</code> (v1 Classic)</td>
+              <td>v1 auto-cook</td>
+              <td>0.0</td>
+              <td>69.4 (105)</td>
+              <td>216.0 / 236.0</td>
+              <td>220.0</td>
+              <td class="win">280</td>
+              <td class="ok">0</td>
+            </tr>
+            <tr>
+              <td><code>forced_coordination</code> (v1 Classic)</td>
+              <td>v1 auto-cook</td>
+              <td>0.0</td>
+              <td>—</td>
+              <td>172.0 / 176.0</td>
+              <td>90.0 (180 supplier)</td>
+              <td class="win">280</td>
+              <td class="ok">0</td>
+            </tr>
+            <tr>
+              <td><code>counter_circuit_o_1order</code> (v1 Classic)</td>
+              <td>v1 auto-cook</td>
+              <td>20.0</td>
+              <td>—</td>
+              <td>192.0 / 160.0</td>
+              <td>176.7</td>
+              <td class="win">240</td>
+              <td class="ok">0</td>
+            </tr>
+            <tr class="summary-row">
+              <td>NeurIPS 2019 Classic-5 Mean</td>
+              <td>v1 auto-cook</td>
+              <td>100.0</td>
+              <td>—</td>
+              <td>238.4 / 248.0</td>
+              <td>210.0</td>
+              <td class="win">304.0 (+22.6% vs BAIR SP)</td>
+              <td class="ok">0</td>
+            </tr>
+            <tr>
+              <td><code>counter_circuit</code> (v2 Multi-Recipe)</td>
+              <td>v2 explicit</td>
+              <td class="err">CRASHED (18.3 patched)</td>
+              <td>169.8 (327)</td>
+              <td>—</td>
+              <td>—</td>
+              <td class="win">952 (5.61&times; Human)</td>
+              <td class="ok">0</td>
+            </tr>
+            <tr>
+              <td><code>asymmetric_advantages_tomato</code> (v2)</td>
+              <td>v2 explicit</td>
+              <td class="err">CRASHED (754.0 patched)</td>
+              <td>246.8 (486)</td>
+              <td>—</td>
+              <td>—</td>
+              <td class="win">858 (3.48&times; Human)</td>
+              <td class="ok">0</td>
+            </tr>
+            <tr>
+              <td><code>cramped_corridor</code> (v2)</td>
+              <td>v2 explicit</td>
+              <td class="err">CRASHED (0.0 patched)</td>
+              <td>186.3 (475)</td>
+              <td>—</td>
+              <td>—</td>
+              <td class="win">944 (5.07&times; Human)</td>
+              <td class="ok">0</td>
+            </tr>
+            <tr>
+              <td><code>soup_coordination</code> (v2)</td>
+              <td>v2 explicit</td>
+              <td class="err">CRASHED (686.0 patched)</td>
+              <td>241.4 (460)</td>
+              <td>—</td>
+              <td>—</td>
+              <td class="win">858 (3.55&times; Human)</td>
+              <td class="ok">0</td>
+            </tr>
+            <tr>
+              <td><code>marshmallow_experiment</code> (v2)</td>
+              <td>v2 explicit</td>
+              <td class="err">CRASHED (882.0 patched)</td>
+              <td>291.2 (630)</td>
+              <td>—</td>
+              <td>—</td>
+              <td class="win">1,008 (3.46&times; Human)</td>
+              <td class="ok">0</td>
+            </tr>
+            <tr>
+              <td><code>marshmallow_experiment_coordination</code> (v2)</td>
+              <td>v2 explicit</td>
+              <td class="err">CRASHED (81.0 patched)</td>
+              <td>158.1 (408)</td>
+              <td>—</td>
+              <td>—</td>
+              <td class="win">882 (5.58&times; Human)</td>
+              <td class="ok">0</td>
+            </tr>
+            <tr>
+              <td><code>inverse_marshmallow_experiment</code> (v2)</td>
+              <td>v2 explicit</td>
+              <td class="err">CRASHED (546.0 patched)</td>
+              <td>164.7 (378)</td>
+              <td>—</td>
+              <td>—</td>
+              <td class="win">756 (4.59&times; Human)</td>
+              <td class="ok">0</td>
+            </tr>
+            <tr>
+              <td><code>you_shall_not_pass</code> (v2)</td>
+              <td>v2 explicit</td>
+              <td class="err">CRASHED (39.0 patched)</td>
+              <td>164.5 (379)</td>
+              <td>—</td>
+              <td>—</td>
+              <td class="win">1,114 (6.77&times; Human)</td>
+              <td class="ok">0</td>
+            </tr>
+            <tr class="summary-row">
+              <td>Overcooked v2 Multi-Recipe 8-Layout Mean</td>
+              <td>v2 explicit</td>
+              <td>0 / 8 upstream run</td>
+              <td>202.9 (442.9)</td>
+              <td>—</td>
+              <td>—</td>
+              <td class="win">921.5 (4.54&times; Human Mean)</td>
+              <td class="ok">0</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 03: ANNOTATED .HYPERCUBICAL -> C11 CODE EXPLORER              -->
+    <!-- ===================================================================== -->
+    <section id="sec-engine" class="section-block">
+      <div class="sec-kicker">Section 03 · Inside the Checked Engine (Zero Hidden Heuristics)</div>
+      <h2>Walk Through the Actual <code>.hypercubical</code> Proofs &amp; Emitted C11 Engine</h2>
+      <p>
+        Nothing in <code>HX</code> is hidden in opaque weights or ad-hoc Python wrappers: <a href="https://github.com/avikj/overcooked-hyperactivity/blob/main/hx_overcooked.py"><code>hx_overcooked.py</code></a> is a thin <code>ctypes</code> marshaler that packs the public Overcooked grid state into 64-bit words and calls <code>hy_call_proc</code> inside <a href="https://github.com/avikj/overcooked-hyperactivity/blob/main/oce_engine_emitted.c"><code>oce_engine_emitted.c</code></a> (<code>179,958</code> bytes, emitted directly from <a href="https://github.com/avikj/overcooked-hyperactivity/blob/main/overcooked-engine.hypercubical"><code>overcooked-engine.hypercubical</code></a>). Click each layer below to inspect the verbatim checked code alongside its plain-English translation:
+      </p>
+
+      <div class="tab-strip">
+        <button class="btn btn-primary code-tab" data-tab="0" type="button">1. Joint Collision Algebra</button>
+        <button class="btn code-tab" data-tab="1" type="button">2. Topological Bridge Discovery</button>
+        <button class="btn code-tab" data-tab="2" type="button">3. Zero-Prior Partner Fiber</button>
+        <button class="btn code-tab" data-tab="3" type="button">4. Ricardian Pipeline &amp; C11 Lowering</button>
+      </div>
+
+      <div class="code-split">
+        <div class="code-pane">
+          <pre><code id="codeDisplay"></code></pre>
+        </div>
+        <div class="explain-pane">
+          <div>
+            <div id="codeMeta" class="sec-kicker" style="margin-bottom:4px;"></div>
+            <div id="codeTitle" style="font-weight:700; font-size:15px; margin-bottom:8px;"></div>
+            <div id="codeDesc" style="font-size:13px; color:var(--muted);"></div>
+            <ul id="codeBullets" class="explain-list"></ul>
+          </div>
+          <div id="codeFoot" style="border-top:1px solid var(--rule); padding-top:8px; font-family:var(--mono); font-size:11.5px; color:var(--dim);"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 04: WHY THIS MATTERS FOR INTERACT ALIGNMENT & HALO RL         -->
+    <!-- ===================================================================== -->
+    <section id="sec-interact" class="section-block">
+      <div class="sec-kicker">Section 04 · Research Implications for InterACT, CHAI &amp; Foundation-Model RL</div>
+      <h2>How Observation Fibers Connect to Assistance Games, Distribution Shift &amp; Neural RL</h2>
+      <div class="three-grid">
+        <div class="anatomy-card">
+          <div class="anatomy-num">01 · ALIGNMENT IS STANDPOINT</div>
+          <div class="anatomy-title">Replacing Fragile Human Priors With Epistemic Fibers</div>
+          <div class="anatomy-body">
+            In assistance games and human-AI ZSC, fitting one prior <code>P(&theta;)</code> over human demonstrations forces the agent to commit to an average convention before observing its actual partner. Modeling the human as an <strong>Observation Fiber</strong> <code>Fib(o, y)</code> refined by <code>Warrants</code> preserves uncertainty across all compatible conventions until real actions disambiguate them—eliminating the <code>&minus;36.4%</code> OOD drop of <code>PPO_BC</code> without a single human training trajectory.
+          </div>
+        </div>
+        <div class="anatomy-card">
+          <div class="anatomy-num">02 · NEURO-CUBICAL RL &amp; VERIFIERS</div>
+          <div class="anatomy-title">Composing Checked Kernels With VLM / LLM GRPO</div>
+          <div class="anatomy-body">
+            <code>hyperactivity</code> is not an alternative to neural foundation models—it is their exact formal backbone. Running <code>./hyperactive --serve</code> or linking emitted C11 <code>.so</code> kernels provides deterministic, non-gameable process rewards and safety shields for multi-turn RL post-training (demonstrated in our Apache-2.0 White Circle Halo integration <a href="https://github.com/avikj/halo/tree/feat/ft-observation-fiber-cubical"><code>avikj/halo:feat/ft-observation-fiber-cubical</code></a> for <code>Qwen3.6-35B-A3B</code> and <code>Gemma-4-26B-A4B</code>).
+          </div>
+        </div>
+        <div class="anatomy-card highlight">
+          <div class="anatomy-num">03 · ONE UNIFIED SUBSTRATE</div>
+          <div class="anatomy-title">Same <code>lib/observation.hypercubical</code> Across Domains</div>
+          <div class="anatomy-body">
+            To verify generality beyond gridworlds, inspect our companion benchmark <a href="https://avikj.github.io/designworld-hyperactivity/"><strong>DesignWorld-Bench &times; hyperactivity</strong></a>: importing the exact same <code>Warrants</code> and <code>lib/emit-c.hypercubical</code> compiler, a 919-line <code>.hypercubical → C11</code> engine solves multi-layer visual inverse rendering (<code>19.74</code> Core-30 HTML, <code>71.51</code> peak, <code>4.81&times;</code> <code>Qwen3.6-35B Base</code>) and drives 8 live GUI design apps (including X11 Inkscape &amp; Penpot 2.18) with 0 weights, 0 <code>pytesseract</code>, and 0 <code>SIFT</code>.
           </div>
         </div>
       </div>
     </section>
 
-    <section class="section-block">
-      <h2>3. Full 15-Layout AgentEvaluator Suite &amp; Native <code>.hypercubical &rarr; C11</code> Lowering (<code>lib/emit-c.hypercubical</code>)</h2>
+    <!-- ===================================================================== -->
+    <!-- SECTION 05: COLLABORATOR FAQ & 3-COMMAND REPRODUCTION                 -->
+    <!-- ===================================================================== -->
+    <section id="sec-faq" class="section-block">
+      <div class="sec-kicker">Section 05 · Self-Contained Collaborator FAQ &amp; Audit Protocol</div>
+      <h2>Anticipated Questions from ML / Alignment Researchers &amp; 3-Command Reproduction</h2>
       <p>
-        Across all 15 v1 and v2 benchmark layouts under <code>AgentEvaluator.check_trajectories</code> (<code>0</code> collisions, <code>0</code> invalid actions), unspecialized <code>HX</code> averages <strong>304.0</strong> on the 5 NeurIPS 2019 layouts (vs. <strong>238.4</strong> published <code>PPO_SP</code> and <strong>248.0</strong> BAIR checkpoint self-play, and <strong>210.0</strong> ZSC with <code>GreedyHumanModel</code>) and <strong>921.5</strong> (<strong>4.54×</strong> empirical 2020 human-human mean <code>202.9</code>) across all 8 multi-recipe Overcooked v2 layouts. Via <code>emit-c-lib</code> (<code>lib/emit-c.hypercubical</code>), <code>overcooked-engine.hypercubical</code> (<code>1,574</code> lines, <code>0</code> postulates) lowers directly from De Morgan cubical type theory to self-contained ISO C11 (<code>oce_engine_emitted.c</code>, <code>179,958</code> bytes, <code>0</code> <code>hy_bad()</code> call sites) with <code>O(1)</code> per-tick arena reclamation and zero Python search logic.
+        Every question a skeptical reviewer or collaborator typically asks—answered directly with exact file pointers so you can audit or extend the results immediately:
       </p>
+
+      <div class="faq-stack">
+        <details class="faq-item" open>
+          <summary>1. Did HX use any human demonstrations, BC_train rollouts, layout-name if-statements, or private simulator state?</summary>
+          <div class="faq-ans">
+            <strong>Zero.</strong> <code>HX</code> never reads layout names, never loads human gameplay pickles, and never accesses private simulator internals. At episode reset and on each step, <a href="https://github.com/avikj/overcooked-hyperactivity/blob/main/hx_overcooked.py"><code>hx_overcooked.py</code></a> passes only the public terrain bitboards, active recipe list, player positions/orientations/held items, counter objects, and pot states into <code>libhx_overcooked.so</code>. Topological roles (such as whether a kitchen is partitioned like <code>forced_coordination</code> or cyclic like <code>coordination_ring</code>) are computed from scratch on tick 0 via 128-bit bitboard reachability (<code>oce-reach</code> and <code>oce-shared-bridges</code>) inside <a href="https://github.com/avikj/overcooked-hyperactivity/blob/main/overcooked-engine.hypercubical"><code>overcooked-engine.hypercubical</code></a>.
+          </div>
+        </details>
+
+        <details class="faq-item" open>
+          <summary>2. How does zero-shot HX beat 15.6M-step PPO_BC (140.4 vs. 132.4) even on PPO_BC's own training partner BC_train — and where does PPO_BC still win?</summary>
+          <div class="faq-ans">
+            Look at Table 2A layout-by-layout: when <code>PPO_BC</code> plays its exact training partner <code>BC_train</code>, <code>PPO_BC</code> does outperform 0-prior <code>HX</code> on tight convention-heavy layouts where memorizing <code>BC_train</code>'s specific timing helps (<code>forced_coordination</code> <code>78.0</code> vs. <code>44.0</code>, <code>cramped_room</code> <code>158.0</code> vs. <code>126.0</code>, <code>coordination_ring</code> <code>134.0</code> vs. <code>116.0</code>). However, <code>HX</code> wins decisively on <code>asymmetric_advantages</code> (<code>304.0</code> vs. <code>210.0</code>, <code>+44.8%</code>) and <code>counter_circuit_o_1order</code> (<code>112.0</code> vs. <code>82.0</code>, <code>+36.6%</code>) because <code>oc-assign-best</code> immediately exploits comparative advantage and counter staging while dynamically yielding hallway priority. Then, as soon as the partner shifts to held-out <code>H_proxy</code>, <code>PPO_BC</code> loses its memorized convention advantage (dropping to <code>30.0</code> on <code>forced_coordination</code> and <code>84.20</code> overall), whereas <code>HX</code> holds steady at <strong><code>126.00</code> (+49.6%)</strong>, winning 4 of 5 layouts and tying the 5th within <code>0.3</code> SE.
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>3. How were UC Berkeley CHAI's legacy TF1 / Ray RLlib BAIR checkpoints evaluated cleanly in modern Python 3.12?</summary>
+          <div class="faq-ans">
+            Upstream <code>overcooked_ai</code> issues <code>#162</code> and <code>#165</code> document that the legacy TensorFlow 1.x / Ray RLlib checkpoint loader is broken on modern Python/PyTorch stacks. In <a href="https://github.com/avikj/overcooked-hyperactivity/blob/main/benchmark_human_bc_zsc.py"><code>benchmark_human_bc_zsc.py</code></a> (and our upstream PR branch <code>feat/pytorch-bc-ppo-162</code>), we load CHAI's exact pre-trained <code>Rllib*SP</code>, <code>Rllib*BC</code>, and <code>bc_params</code> weights directly into PyTorch with verified logit parity—achieving <code>248.0</code> self-play mean across the 5 official BAIR <code>PPO_SP</code> checkpoints (slightly exceeding the paper's <code>238.4</code> table figure).
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>4. What is the exact boundary between the in-browser live canvas on this page and the compiled C11 shared library?</summary>
+          <div class="faq-ans">
+            So you can press <code>WASD</code> in your browser tab with zero server latency, Section 01 embeds a faithful client-side JavaScript port of <code>oce-update-fiber</code>, <code>oc-assign-best</code>, and 1-step collision resolution. Every number in Tables 2A and 2B comes strictly from running the conversion-checked <code>overcooked-engine.hypercubical → oce_engine_emitted.c → libhx_overcooked.so</code> shared library (which runs full 128-bit bitboard wavefronts and 200-expansion coupled 2-agent A*) inside unmodified Python <code>overcooked_ai</code>.
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>5. Why compile .hypercubical to ISO C11 via lib/emit-c.hypercubical? What does "0 hy_bad() call sites" verify?</summary>
+          <div class="faq-ans">
+            <code>lib/emit-c.hypercubical</code> (<code>emit-c-lib</code>) compiles closed De Morgan cubical definitions directly into portable ISO C11 functions operating over an explicit bump arena that resets in <code>O(1)</code> at the end of every tick (<code>hy_reset()</code>). Whenever a definition has an unhandled constructor or partial branch, the emitter generates a <code>hy_bad()</code> trap call. Running <code>grep -c "hy_bad(" oce_engine_emitted.c</code> (excluding the 1-line runtime header declaration) returns <strong><code>0</code></strong>—confirming total pattern coverage across all <code>1,574</code> lines of <code>overcooked-engine.hypercubical</code>.
+          </div>
+        </details>
+      </div>
+
+      <div class="repro-box">
+        <div class="repro-head">
+          <span>Reproduce Every Result Locally in 3 Commands (~90 Seconds on Laptop CPU, Zero GPU Required)</span>
+          <button id="btnCopyRepro" class="btn" type="button">Copy Commands</button>
+        </div>
+        <pre><code id="reproCmds">git clone https://github.com/avikj/overcooked-hyperactivity.git &amp;&amp; cd overcooked-hyperactivity
+gcc -O3 -fPIC -shared -std=gnu11 oce_engine_emitted.c -o libhx_overcooked.so
+python3 benchmark_overcooked.py &amp;&amp; python3 benchmark_human_bc_zsc.py</code></pre>
+      </div>
     </section>
 
     <footer>
-      <span>Copyright &copy; 2026 Hyperactive Labs, Inc. and Avik Jain. Hyperactive Anti-Capitalist Commons &amp; Commercial License v1.0.</span>
-      <span><a href="https://github.com/avikj/overcooked-hyperactivity">avikj/overcooked-hyperactivity</a> &middot; <a href="https://avikj.github.io/designworld-hyperactivity/">DesignWorld-Bench &times; HX</a> &middot; <a href="https://github.com/avikj/hyperactivity">avikj/hyperactivity</a></span>
+      <span>Copyright &copy; 2026 Hyperactive Labs, Inc. and Avik Jain (<a href="mailto:root@hyperactivity.ai">root@hyperactivity.ai</a>). Hyperactive Anti-Capitalist Commons &amp; Commercial License v1.0.</span>
+      <span><a href="https://github.com/avikj/overcooked-hyperactivity">avikj/overcooked-hyperactivity</a> &middot; <a href="https://avikj.github.io/designworld-hyperactivity/">DesignWorld-Bench &times; HX</a> &middot; <a href="https://github.com/avikj/hyperactivity">avikj/hyperactivity (0fdb3fe218)</a></span>
     </footer>
   </main>
 
@@ -714,9 +1478,161 @@
         document.documentElement.classList.toggle("dark");
         localStorage.setItem("hx_theme", document.documentElement.classList.contains("dark") ? "dark" : "light");
         renderCanvas();
+        renderWallAt(parseInt(document.getElementById("rngWallTick").value, 10) || 0);
       });
     })();
 
+    // Annotated .hypercubical -> C11 Code Explorer Tabs
+    const CODE_TABS = [
+      {
+        meta: "overcooked.hypercubical · Lines 26–60 (#safe: 0 postulates)",
+        title: "1. Joint 2-Agent Vertex & Edge-Swap Collision Algebra",
+        desc: "Formalizes OvercookedGridworld.is_transition_collision and proves constructive collision-freedom for train-following handoffs and co-directional chiral ring rotation:",
+        code: `-- Exact Overcooked 2-agent vertex & head-on edge-swap collision law:
+oc-collide : Word → Word → Word → Word → Bool
+oc-collide o0 o1 n0 n1 =
+  orB (%weq n0 n1) (andB (%weq n0 o1) (%weq n1 o0))
+
+oc-safe-joint : Word → Word → Word → Word → Bool
+oc-safe-joint o0 o1 n0 n1 = not (oc-collide o0 o1 n0 n1)
+
+-- Simultaneous train-following pot handoff on cramped_room is collision-free:
+oc-thm-train-follow-safe : oc-safe-joint #7 #6 #12 #7 ≡ true
+oc-thm-train-follow-safe = λ i → true
+
+-- Head-on hallway swap ((1,1) <-> (2,1)) is blocked:
+oc-thm-head-on-swap-blocked : oc-collide #6 #7 #7 #6 ≡ true
+oc-thm-head-on-swap-blocked = λ i → true
+
+-- Co-directional chiral rotation around coordination_ring is safe:
+oc-thm-chiral-ring-safe :
+  andB (oc-safe-joint #6 #8 #7 #13) (oc-safe-joint #7 #13 #8 #18) ≡ true
+oc-thm-chiral-ring-safe = λ i → true`,
+        bullets: [
+          "In cubical type theory, `λ i → true` is a machine-checked reflexivity path: the typechecker reduces `oc-safe-joint` by interaction-net rewriting and verifies both endpoints normalize to `true`.",
+          "Notice `oc-thm-train-follow-safe`: Chef 1 can step into Chef 0's vacated tile `#7` on the exact same tick Chef 0 steps `#7 → #12`, enabling zero-stall pot loading in tight 3×2 rooms.",
+          "Eliminates the #1 self-play failure mode (`PPO_SP` dropping from `248.0 → 8.0` on `counter_circuit_o_1order` due to head-on hallway swaps)."
+        ],
+        foot: "Runtime result: 0 collisions across all 15 v1 & v2 benchmark layouts (49,600+ checked steps)."
+      },
+      {
+        meta: "overcooked.hypercubical · Lines 68–133 & overcooked-engine.hypercubical",
+        title: "2. 128-Bit Bitboard Wavefront BFS & Zero-Demo Counter-Bridge Synthesis",
+        desc: "Discovers room disconnection on tick 0 purely from bitboard fixed-point closure and synthesizes shared relay counters without human demonstrations or map-name checks:",
+        code: `-- 1-step cardinal neighbor expansion on a grid of width w:
+oc-neighbors : Word → Word → Word
+oc-neighbors w cur =
+  %wor (%wor (%wshl cur #1) (%wshr cur #1))
+       (%wor (%wshl cur w)  (%wshr cur w))
+
+oc-wave-step : Word → Word → Word → Word
+oc-wave-step walk w cur = %wor cur (%wand walk (oc-neighbors w cur))
+
+-- Disconnection proof on forced_coordination (Left #67648 ∩ Right #270592 = 0):
+oc-thm-forced-disconnected :
+  %wand (oc-reach-go (toNat #3) oc-forced-walk #5 #2048) #270592 ≡ #0
+oc-thm-forced-disconnected = λ i → #0
+
+-- Constructive bridge theorem: 1-step counter boundary common to both rooms
+-- is automatically X(2,1) | X(2,2) | X(2,3) = #135296:
+oc-thm-forced-bridge :
+  %wand (%wand oc-forced-counters (oc-neighbors #5 #67648))
+        (%wand oc-forced-counters (oc-neighbors #5 #270592))
+  ≡ oc-forced-counters
+oc-thm-forced-bridge = λ i → #135296`,
+        bullets: [
+          "`overcooked-engine.hypercubical` generalizes this to 128-bit twin-word bitboards (`Word × Word`), handling arbitrary kitchen geometries up to 13×5 = 65 cells in constant register operations.",
+          "When `oce-reach` finds pots unreachable from a chef's component, `oce-shared-bridges` intersects the 1-step counter boundaries of both reachability sets—discovering counter passing from topology alone.",
+          "`oce-icost` computes exact orientation-aware interaction ticks (`+1` aligned, `+2` turn-and-interact, `-1` collinear approach bonus)."
+        ],
+        foot: "Zero layout-name strings exist anywhere in overcooked-engine.hypercubical."
+      },
+      {
+        meta: "lib/observation.hypercubical & overcooked-engine.hypercubical",
+        title: "3. Zero-Prior Observation-Fiber Partner Contraction (Warrants)",
+        desc: "Models the unknown human/neural partner as a live standpoint bitmask fiber and prunes incompatible behavioral hypotheses online as actions are observed:",
+        code: `-- Universal monotone refinement law (lib/observation.hypercubical):
+-- Finer observations (o = g ∘ o') preserve every warranted property P:
+oc-thm-warrants-refine :
+  {O O' : Type} → (o' : PartnerStandpoint → O') → (g : O' → O) →
+  (y' : O') → (P : PartnerStandpoint → Type) →
+  Warrants (λ s → g (o' s)) (g y') P → Warrants o' y' P
+oc-thm-warrants-refine o' g y' P w = warrants-refine o' g y' P w
+
+-- Online 4-mode partner standpoint fiber contraction in overcooked-engine:
+-- Bit 0: Pot-Direct (Greedy) | Bit 1: Counter-Bridge Relay
+-- Bit 2: Dish/Serve Ready    | Bit 3: Unconstrained / Ad-Hoc Human
+oce-update-fiber : Word → Word → Word → Word → Word
+oce-update-fiber fib usedBridge matchedGhm dishProgress =
+  let f1 = if %weq usedBridge #1 then %wor (%wand fib #14) #2 else fib
+      f2 = if %weq matchedGhm #1 then %wor (%wand f1 #7) #1 else f1
+      f3 = if %weq dishProgress #1 then %wor f2 #4 else f2
+  in if %weq f3 #0 then #15 else f3`,
+        bullets: [
+          "Starts every episode at `0b1111` (`#15`, maximum epistemic humility: all partner conventions live).",
+          "If the partner drops/picks an item on a shared counter (`usedBridge == 1`), Bit 0 (pot-only myopic) is pruned and counter-relay tasks stay warranted; if the partner ignores counters and marches straight to pots (`matchedGhm == 1`), `HX` immediately adapts by taking complementary dish/pot-support roles.",
+          "Requires zero offline human trajectories (`BC_train`) and never suffers out-of-distribution prior collapse."
+        ],
+        foot: "Drives +49.6% gain over Official BAIR PPO_BC on held-out H_proxy (126.0 vs 84.2)."
+      },
+      {
+        meta: "overcooked-engine.hypercubical → lib/emit-c.hypercubical → oce_engine_emitted.c",
+        title: "4. Ricardian Comparative-Advantage Assignment, Coupled A* & C11 Arena",
+        desc: "Combines hand-lock-free 4×4 task assignment with 200-expansion collision-free joint A*, lowered directly to trap-free ISO C11:",
+        code: `-- Hand-lock-masked 4x4 comparative-advantage joint assignment:
+-- Minimizes cost(c0[i]) + cost(c1[j]) subject to not(oce-conflict(c0[i], c1[j])):
+oc-assign-best : List Cand → List Cand → Cand × Cand
+
+-- Coupled 2-agent collision-free A* (200 expansions per tick in C11):
+-- Simultaneously routes (pos0, ori0) and (pos1, ori1) with oc-safe-joint
+oce-joint-astar-go : Nat → Grid → OpenHeap → ClosedSet → Word
+
+-- Top-level Step W Word entry point exported by emit-c-lib to C11:
+-- Reads 64-bit state frame via w-load, updates fiber, writes action & new fiber
+oce-entry : Word → Step W Word
+
+/* Emitted ISO C11 signature in oce_engine_emitted.c (179,958 B, 0 hy_bad): */
+uint64_t hy_call_proc(uint64_t arg); /* O(1) hy_reset() arena reclamation */`,
+        bullets: [
+          "`oce-conflict-mask` enforces Hand-Lock Freedom: never lets both chefs fetch onions when pot demand is already satisfied by items in hand + staged on counters, preventing dish starvation.",
+          "On `asymmetric_advantages`, Ricardian sum-cost minimization automatically assigns the pot-adjacent chef to rapid pot loading and the serve-adjacent chef to plating/delivery (`274.0` with `H_proxy` vs `134.0` `PPO_BC`; `480` self-play).",
+          "`emit-c-lib` lowers the entire `1,574`-line `.hypercubical` module to `oce_engine_emitted.c` with `0` `hy_bad()` call sites and `0.47–1.67 ms/tick` latency on a single CPU core."
+        ],
+        foot: "Compile command: gcc -O3 -fPIC -shared -std=gnu11 oce_engine_emitted.c -o libhx_overcooked.so"
+      }
+    ];
+
+    function selectCodeTab(idx) {
+      const t = CODE_TABS[idx];
+      document.getElementById("codeDisplay").textContent = t.code;
+      document.getElementById("codeMeta").textContent = t.meta;
+      document.getElementById("codeTitle").textContent = t.title;
+      document.getElementById("codeDesc").textContent = t.desc;
+      document.getElementById("codeBullets").innerHTML = t.bullets.map(b => `<li>${b}</li>`).join("");
+      document.getElementById("codeFoot").textContent = t.foot;
+      document.querySelectorAll(".code-tab").forEach((btn, i) => {
+        btn.className = i === idx ? "btn btn-primary code-tab" : "btn code-tab";
+      });
+    }
+    document.querySelectorAll(".code-tab").forEach(btn => {
+      btn.addEventListener("click", () => selectCodeTab(parseInt(btn.dataset.tab, 10)));
+    });
+    selectCodeTab(0);
+
+    document.getElementById("btnCopyRepro").addEventListener("click", () => {
+      const txt = [
+        "git clone https://github.com/avikj/overcooked-hyperactivity.git && cd overcooked-hyperactivity",
+        "gcc -O3 -fPIC -shared -std=gnu11 oce_engine_emitted.c -o libhx_overcooked.so",
+        "python3 benchmark_overcooked.py && python3 benchmark_human_bc_zsc.py"
+      ].join("\n");
+      navigator.clipboard.writeText(txt).then(() => {
+        const b = document.getElementById("btnCopyRepro");
+        b.textContent = "Copied!";
+        setTimeout(() => { b.textContent = "Copy Commands"; }, 1800);
+      });
+    });
+
+    // ------------------------------------------------------------------ Interactive Kitchen Arena
     const LAYOUTS = {
       forced_coordination: {
         oldDynamics: true,
@@ -734,7 +1650,7 @@
         grid: ["XXPXX", "O2 1O", "X   X", "XDXSX"],
         recipes: [{ ing: ["onion", "onion", "onion"], val: 20, time: 20 }],
         ref: {
-          hx_hproxy: "148.0 ± 4.2 (vs PPO_BC 134.0)",
+          hx_hproxy: "148.0 ± 4.2 (+10.4% vs PPO_BC 134.0)",
           hx_sp: "240 (0 collisions)",
           ppo_sp: "224.0 (SP) / 91.0 (H_proxy)",
           ghm: "200.0"
@@ -1489,7 +2405,7 @@
       renderCanvas();
     }
 
-    // ------------------------------------------------------------------ Synchronized 5-Layout Observation-Fiber Replay Wall
+    // ------------------------------------------------------------------ Synchronized 5-Layout Wall
     const WALL_LAYOUTS = [
       { id: "cramped_room", short: "cramped_room" },
       { id: "asymmetric_advantages", short: "asymmetric_adv" },
@@ -1565,7 +2481,6 @@
       totColEl.className = totColl === 0 ? "ok" : "err";
     }
 
-    // Instant zero-friction human takeover on WASD / Arrow / Space!
     window.addEventListener("keydown", (e) => {
       if (e.target && (e.target.tagName === "SELECT" || e.target.tagName === "INPUT")) return;
       const k = e.key.toLowerCase();
@@ -1629,12 +2544,6 @@
       wallPlaying = !wallPlaying;
       document.getElementById("btnWallPlay").textContent = wallPlaying ? "Pause Wall" : "Play Wall";
     });
-    document.getElementById("btnTheme").addEventListener("click", () => {
-      setTimeout(() => {
-        renderCanvas();
-        renderWallAt(parseInt(document.getElementById("rngWallTick").value, 10) || 0);
-      }, 0);
-    });
 
     function loop(ts) {
       if (running && ts - lastTickAt >= 1000 / tickSpeed) {
@@ -1651,7 +2560,6 @@
 
     buildWallDom();
     recordWallTrajectories();
-    document.getElementById("btnWallPlay").textContent = "Pause Wall";
     resetArena();
     requestAnimationFrame(loop);
   </script>
