@@ -450,7 +450,7 @@
       <a href="https://avikj.github.io/designworld-hyperactivity/">DesignWorld-Bench &times; HX</a>
       <a href="https://hyperactivity.ai/ai">AI &amp; Fiber Safety Lab</a>
       <a href="https://hyperactivity.ai/alignment-is-standpoint">Alignment Is Standpoint</a>
-      <a href="https://github.com/avikj/overcooked-hyperactivity">GitHub Source &amp; ELF64</a>
+      <a href="https://github.com/avikj/overcooked-hyperactivity">GitHub Source &amp; C11 Engine</a>
       <button id="btnTheme" class="btn" type="button">Dark / Light</button>
     </nav>
   </header>
@@ -531,7 +531,7 @@
       <div>
         <div class="panel">
           <div class="panel-head">
-            <span>Observation-Fiber Standpoint (<code>oc-fiber-step</code>)</span>
+            <span>Observation-Fiber Standpoint (<code>oce-update-fiber</code>)</span>
             <span id="fiberHex" class="tag-pink">0b1111</span>
           </div>
           <div style="font-size:12.5px; color:var(--muted);">
@@ -562,7 +562,7 @@
     <section class="section-block">
       <h2>1. Synchronized 5-Layout Observation-Fiber Replay Wall (400-Tick Shared Clock)</h2>
       <p>
-        Scrub one shared timeline clock across all 5 canonical NeurIPS 2019 coordination topologies simultaneously. Toggle between <code>HX + GreedyHuman</code> (zero-shot partner adaptation), <code>HX + HX</code> (zero-collision cubical pipeline), and <code>GreedyHuman + GreedyHuman</code> (myopic collision/starvation baseline) to watch where standard policies deadlock while <code>oc-fiber-step</code> maintains zero collisions across all 2,000 joint ticks.
+        Scrub one shared timeline clock across all 5 canonical NeurIPS 2019 coordination topologies simultaneously. Toggle between <code>HX + GreedyHuman</code> (zero-shot partner adaptation), <code>HX + HX</code> (zero-collision cubical pipeline), and <code>GreedyHuman + GreedyHuman</code> (myopic collision/starvation baseline) to watch where standard policies deadlock while <code>overcooked-engine.hypercubical</code> maintains zero collisions across all 2,000 joint ticks.
       </p>
       <div class="wall-controls">
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
@@ -587,7 +587,7 @@
     <section class="section-block">
       <h2>2. Zero-Shot Coordination Against Official UC Berkeley CHAI Pre-Trained Models</h2>
       <p>
-        Evaluated across all 5 canonical NeurIPS 2019 layouts (both seats, <code>horizon = 400</code>, <code>N = 20</code> episodes/layout on held-out <code>H_proxy = BC_test</code> trained on 100% of CHAI's held-out <code>2019_hh_trials_test.pickle</code>, and <code>N = 10</code> episodes/layout directly paired with CHAI's official <code>BC_train</code>). All RL/BC baselines are UC Berkeley CHAI's own official pre-trained BAIR checkpoints (<code>Rllib*SP</code> and <code>Rllib*BC</code> trained for <code>13.2M–15.6M</code> environment steps, self-play mean <code>248.0</code>, plus official TF2 <code>bc_params</code>) loaded natively in PyTorch. <code>HX</code> uses <strong>0 human labels, 0 priors, and 0 reward fitting</strong>.
+        Evaluated across all 5 canonical NeurIPS 2019 layouts (both seats, <code>horizon = 400</code>, <code>N = 20</code> episodes/layout on held-out <code>H_proxy = BC_test</code> trained on 100% of CHAI's held-out <code>2019_hh_trials_test.pickle</code>, and <code>N = 10</code> episodes/layout directly paired with CHAI's official <code>BC_train</code>). All RL/BC baselines are UC Berkeley CHAI's own official pre-trained BAIR checkpoints (<code>Rllib*SP</code> and <code>Rllib*BC</code> trained for <code>13.2M–15.6M</code> environment steps, self-play mean <code>248.0</code>, plus official TF2 <code>bc_params</code>) loaded natively in PyTorch. <code>HX</code> executes 100% inside checked <code>overcooked-engine.hypercubical</code> lowered via <code>lib/emit-c.hypercubical</code> to C11 (<code>0</code> postulates, <code>0</code> <code>hy_bad()</code> call sites, <strong>0 human labels, 0 priors, and 0 reward fitting</strong>).
       </p>
       <div class="table-wrap">
         <table>
@@ -608,9 +608,9 @@
               <td>57.0 ± 5.7</td>
               <td>91.0 ± 7.6</td>
               <td>134.0 ± 5.1</td>
-              <td class="win">146.0 ± 5.3</td>
+              <td class="win">148.0 ± 4.2</td>
               <td>158.0 ± 5.5</td>
-              <td>136.0 ± 9.3</td>
+              <td>126.0 ± 10.8</td>
             </tr>
             <tr>
               <td><code>asymmetric_advantages</code></td>
@@ -626,9 +626,9 @@
               <td>18.0 ± 3.5</td>
               <td>50.0 ± 2.3</td>
               <td>59.0 ± 3.7</td>
-              <td class="win">71.0 ± 6.1</td>
+              <td class="win">95.0 ± 4.3</td>
               <td>134.0 ± 5.2</td>
-              <td>124.0 ± 7.8</td>
+              <td>116.0 ± 7.8</td>
             </tr>
             <tr>
               <td><code>forced_coordination</code></td>
@@ -637,25 +637,25 @@
               <td>30.0 ± 5.7</td>
               <td>28.0 ± 7.2</td>
               <td>78.0 ± 9.6</td>
-              <td>52.0 ± 11.2</td>
+              <td>44.0 ± 10.7</td>
             </tr>
             <tr>
               <td><code>counter_circuit_o_1order</code></td>
               <td>22.0 ± 3.8</td>
               <td>8.0 ± 2.3</td>
               <td>64.0 ± 5.5</td>
-              <td class="win">80.0 ± 4.8</td>
+              <td class="win">85.0 ± 5.6</td>
               <td>82.0 ± 9.2</td>
-              <td class="win">100.0 ± 7.3</td>
+              <td class="win">112.0 ± 4.4</td>
             </tr>
             <tr class="summary-row">
               <td>5-Layout Mean</td>
               <td>31.40</td>
               <td>55.60</td>
               <td>84.20</td>
-              <td class="win">119.80 (+42.3% vs PPO_BC)</td>
+              <td class="win">126.00 (+49.6% vs PPO_BC)</td>
               <td>132.40</td>
-              <td class="win">143.20 (beats in-dist PPO_BC)</td>
+              <td class="win">140.40 (beats in-dist PPO_BC)</td>
             </tr>
           </tbody>
         </table>
@@ -684,19 +684,19 @@
           </div>
         </div>
         <div class="anatomy-card highlight">
-          <div class="anatomy-num">HX OBSERVATION-FIBER · 119.80 (+42.3%)</div>
-          <div class="anatomy-title">Zero-Prior Standpoint Refinement</div>
+          <div class="anatomy-num">HX OBSERVATION-FIBER · 126.00 (+49.6%)</div>
+          <div class="anatomy-title">Checked .hypercubical &rarr; C11 Execution</div>
           <div class="anatomy-body">
-            <code>oc-fiber-step</code> maintains the live fiber of partner standpoints compatible with observed counter/pot actions (<code>oc-thm-warrants-refine</code>), dynamically re-solving joint collision-free assignment in <code>157.0 &mu;s/tick</code> inside a <code>995,872</code>-byte zero-libc ELF64 binary.
+            <code>oce-update-fiber</code> and <code>oce-joint-astar-go</code> inside <code>overcooked-engine.hypercubical</code> contract the live partner standpoint fiber and solve coupled 200-expansion collision-free A* natively in emitted C11 (<code>0</code> postulates, <code>0</code> <code>hy_bad()</code> call sites, <code>0.47–1.67 ms/step</code>).
           </div>
         </div>
       </div>
     </section>
 
     <section class="section-block">
-      <h2>3. Full 15-Layout AgentEvaluator Suite &amp; Zero-Libc ELF64 Hardware Synthesis (<code>#build-loop</code>)</h2>
+      <h2>3. Full 15-Layout AgentEvaluator Suite &amp; Native <code>.hypercubical &rarr; C11</code> Lowering (<code>lib/emit-c.hypercubical</code>)</h2>
       <p>
-        Across all 15 v1 and v2 benchmark layouts under <code>AgentEvaluator.check_trajectories</code> (<code>0</code> collisions, <code>0</code> invalid actions), unspecialized <code>HX</code> averages <strong>308.0</strong> on the 5 NeurIPS 2019 layouts (vs. <strong>238.4</strong> published <code>PPO_SP</code> and <strong>248.0</strong> BAIR checkpoint self-play) and <strong>913.0</strong> (<strong>4.50×</strong> empirical 2020 human-human mean <code>202.9</code>) across all 8 multi-recipe Overcooked v2 layouts. Via <code>build-loop-plan</code> (<code>lib/elf.hypercubical</code>), <code>overcooked-loop.hypercubical</code> compiles directly from De Morgan cubical type theory (<code>1,336,236,506</code> checker conversion steps, <code>3,335 passed, 0 failed</code>, zero <code>gcc</code>, zero <code>libc</code>) into a standalone <code>995,872</code>-byte Linux x86-64 ELF64 executable running at <code>6,368.6 ticks/s</code> (<code>157.0 µs/tick</code>).
+        Across all 15 v1 and v2 benchmark layouts under <code>AgentEvaluator.check_trajectories</code> (<code>0</code> collisions, <code>0</code> invalid actions), unspecialized <code>HX</code> averages <strong>304.0</strong> on the 5 NeurIPS 2019 layouts (vs. <strong>238.4</strong> published <code>PPO_SP</code> and <strong>248.0</strong> BAIR checkpoint self-play, and <strong>210.0</strong> ZSC with <code>GreedyHumanModel</code>) and <strong>921.5</strong> (<strong>4.54×</strong> empirical 2020 human-human mean <code>202.9</code>) across all 8 multi-recipe Overcooked v2 layouts. Via <code>emit-c-lib</code> (<code>lib/emit-c.hypercubical</code>), <code>overcooked-engine.hypercubical</code> (<code>1,574</code> lines, <code>0</code> postulates) lowers directly from De Morgan cubical type theory to self-contained ISO C11 (<code>oce_engine_emitted.c</code>, <code>179,958</code> bytes, <code>0</code> <code>hy_bad()</code> call sites) with <code>O(1)</code> per-tick arena reclamation and zero Python search logic.
       </p>
     </section>
 
@@ -734,8 +734,8 @@
         grid: ["XXPXX", "O2 1O", "X   X", "XDXSX"],
         recipes: [{ ing: ["onion", "onion", "onion"], val: 20, time: 20 }],
         ref: {
-          hx_hproxy: "146.0 ± 5.3 (vs PPO_BC 134.0)",
-          hx_sp: "260 (0 collisions)",
+          hx_hproxy: "148.0 ± 4.2 (vs PPO_BC 134.0)",
+          hx_sp: "240 (0 collisions)",
           ppo_sp: "224.0 (SP) / 91.0 (H_proxy)",
           ghm: "200.0"
         }
@@ -756,7 +756,7 @@
         grid: ["XXXPX", "X 1 P", "D2X X", "O   X", "XOSXX"],
         recipes: [{ ing: ["onion", "onion", "onion"], val: 20, time: 20 }],
         ref: {
-          hx_hproxy: "71.0 ± 6.1 (vs PPO_BC 59.0)",
+          hx_hproxy: "95.0 ± 4.3 (+61% vs PPO_BC 59.0)",
           hx_sp: "280 (0 collisions)",
           ppo_sp: "236.0 (SP) / 50.0 (H_proxy)",
           ghm: "0.0"
@@ -770,8 +770,8 @@
           { ing: ["onion", "onion", "onion"], val: 21, time: 20 }
         ],
         ref: {
-          hx_hproxy: "80.0 ± 4.8 (v1 1-order vs PPO_BC 64.0)",
-          hx_sp: "884 (5.20× Human 169.8)",
+          hx_hproxy: "85.0 ± 5.6 (v1 1-order vs PPO_BC 64.0)",
+          hx_sp: "952 (5.61× Human 169.8)",
           ppo_sp: "N/A (v2 multi-recipe)",
           ghm: "CRASHED upstream"
         }

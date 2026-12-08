@@ -92,8 +92,9 @@ def count_collisions(mdp: OvercookedGridworld, states: Any, actions: Any) -> int
 def main() -> None:
     hx = HXKernel.get()
     bundle: Dict[str, Any] = {
-        "generator": "avikj/hyperactivity :: experiments/overcooked/overcooked.hypercubical",
+        "generator": "avikj/hyperactivity :: experiments/overcooked/overcooked-engine.hypercubical -> lib/emit-c.hypercubical -> libhx_overcooked.so",
         "postulates": 0,
+        "hy_bad_call_sites": 0,
         "safe_audit": "nothing assumed",
         "horizon": 400,
         "action_legend": {"N": [0, -1], "S": [0, 1], "E": [1, 0], "W": [-1, 0], ".": [0, 0], "I": "interact"},
