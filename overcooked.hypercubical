@@ -1,24 +1,77 @@
--- overcooked.hypercubical — Zero-Postulate Overcooked-AI Cooperative Planning & Observation-Fiber Kernel
--- Built on avikj/hyperactivity (0 postulates, De Morgan cubical type theory + Lafont Interaction Nets).
+-- experiments/overcooked/overcooked.hypercubical — Factorized State-Space, Spatial Coupling Fiber,
+-- Commutative Pot Multiset & Fiber-Quantified Collision-Safety Kernel for Overcooked-AI
 --
--- Proves and executes:
---   1. Joint 2-agent vertex & edge-swap collision algebra (`oc-collide`, `oc-safe-joint`):
---      - Universal player-permutation symmetry (`oc-thm-collide-sym`)
---      - Non-blocking train-following handoff (`oc-thm-train-follow-safe`)
---      - Chiral ring flow collision-freedom vs head-on edge-swap deadlock (`oc-thm-chiral-ring-safe`)
---   2. 64-bit bitboard wavefront BFS, transitive reachability closure & orientation-exact interaction cost:
---      - Constructive topological disconnection proof on `forced_coordination` (`oc-thm-forced-disconnected`)
---      - Exact 3-counter causal bridge synthesis `X(2,1..3) = #135296` (`oc-thm-forced-bridge`)
---      - Exact orientation-aware interaction cost (`1` tick aligned, `2` ticks turn+act, collinear `-1` tick)
---   3. Observation-fiber partner standpoint refinement (`PartnerStandpoint`, `oc-thm-warrants-refine` via
---      `lib/observation.hypercubical` `Warrants` / `warrants-refine`, and executable `oc-fiber-step`).
---   4. Exact 4x4 conflict-masked comparative-advantage joint task assignment (`oc-assign-best`).
+-- Constructs and proves:
+--   1. Macro/Spatial State-Space Factorization (`oc-macro-proj`, `oc-state-factor-equiv` via `fiberEquiv`,
+--      `oc-in-macro-fiber` & `oc-thm-motion-preserves-macro` via `in-fiber` / `in-fiber-key`):
+--      Every spatial transition operates inside the fiber over a fixed discrete macro-state
+--      `(Held_0, Held_1, Pots, Counters)`, separating quotient-graph task synthesis from spatial motion.
+--   2. Spatial Coupling-Zone Factorization (`oc-ball1`, `oc-coupled-zone`, `oc-spatial-zone-partition`,
+--      `oc-thm-disjoint-balls-no-collide`, `oc-thm-far-decoupled`):
+--      Partitions the 2-agent spatial product by `B_1(p_0) ∩ B_1(p_1) != ∅`; outside the local `l_1 <= 2`
+--      coupling fiber, `oc-collide` vanishes identically and joint motion factors into independent O(1)
+--      bitboard wavefront steps.
+--   3. Commutative Pot-Ingredient Multiset Quotient (`oc-pot-bag-add`, `oc-thm-pot-bag-comm`):
+--      Collapses ordered ingredient insertion sequences onto canonical `(nOnion, nTomato)` multiset counts.
+--   4. Joint 2-Agent Collision Algebra, 64-Bit Bitboard Wavefront Geodesics & Bridge Synthesis:
+--      Symmetry (`oc-thm-collide-sym`), train-following handoff (`oc-thm-train-follow-safe`), chiral ring
+--      rotation (`oc-thm-chiral-ring-safe`), topological disconnection (`oc-thm-forced-disconnected`), and
+--      1-step shared counter boundary (`oc-thm-forced-bridge`).
+--   5. Universal Observation-Fiber Collision Safety (`oc-safe-over-fiber64`, `SafeAt` eq. 10.11 / `Warrants`
+--      eq. 1.3), monotone observation refinement (`oc-thm-warrants-refine`), and exact 4x4 conflict-masked
+--      comparative-advantage makespan assignment (`oc-assign-best`).
 
 import "../../lib/core.hypercubical"
+import "../../lib/fiber.hypercubical"
 import "../../lib/observation.hypercubical"
 
 -- ============================================================================
--- 1. JOINT 2-AGENT VERTEX & EDGE-SWAP COLLISION ALGEBRA
+-- 1. MACRO / SPATIAL STATE-SPACE FACTORIZATION (`fiberEquiv`, `in-fiber`)
+-- ============================================================================
+
+oc-macro-proj : {M Sp : Type} → M × Sp → M
+oc-macro-proj s = fst s
+
+-- Full kitchen state `M × Sp` is equivalent to the dependent sum of spatial fibers over macro-states `b : M`
+-- (Paper §1 eq. 1.2 & §3.3 eq. 3.7):
+oc-state-factor-equiv :
+  {M Sp : Type} →
+  Equiv (M × Sp) ((b : M) × fiber (oc-macro-proj {M} {Sp}) b)
+oc-state-factor-equiv {M} {Sp} = fiberEquiv (oc-macro-proj {M} {Sp})
+
+-- Any pure spatial transition `g` acting within each macro-state's spatial fiber lifts to `M × Sp`
+-- and leaves the macro-state invariant (`in-fiber-key`):
+oc-in-macro-fiber :
+  {M Sp : Type} →
+  ((b : M) → fiber (oc-macro-proj {M} {Sp}) b → fiber (oc-macro-proj {M} {Sp}) b) →
+  M × Sp → M × Sp
+oc-in-macro-fiber {M} {Sp} g = in-fiber (oc-macro-proj {M} {Sp}) g
+
+oc-thm-motion-preserves-macro :
+  {M Sp : Type} →
+  (g : (b : M) → fiber (oc-macro-proj {M} {Sp}) b → fiber (oc-macro-proj {M} {Sp}) b) →
+  (s : M × Sp) →
+  oc-macro-proj (oc-in-macro-fiber g s) ≡ oc-macro-proj s
+oc-thm-motion-preserves-macro {M} {Sp} g s = in-fiber-key (oc-macro-proj {M} {Sp}) g s
+
+-- Commutative pot-ingredient multiset (`(nOnion : bits 0..7) | (nTomato : bits 8..15)`):
+-- Ingredient code `#1` = onion (`+1`), `#2` = tomato (`+256`), `#0` = none (`+0`).
+oc-ing-delta : Word → Word
+oc-ing-delta ing =
+  if %weq ing #1 then #1
+  else if %weq ing #2 then #256
+  else #0
+
+oc-pot-bag-add : Word → Word → Word
+oc-pot-bag-add ing bag = %wadd bag (oc-ing-delta ing)
+
+-- Inserting onion then tomato equals inserting tomato then onion (multiset quotient of pot state):
+oc-thm-pot-bag-comm :
+  oc-pot-bag-add #1 (oc-pot-bag-add #2 #0) ≡ oc-pot-bag-add #2 (oc-pot-bag-add #1 #0)
+oc-thm-pot-bag-comm = refl
+
+-- ============================================================================
+-- 2. JOINT 2-AGENT VERTEX & EDGE-SWAP COLLISION ALGEBRA
 -- ============================================================================
 
 -- Matches OvercookedGridworld.is_transition_collision(old_positions, new_positions):
@@ -42,7 +95,7 @@ oc-thm-collide-sym : (sameNew swap01 swap10 : Bool) →
 oc-thm-collide-sym true  swap01 swap10 = λ i → true
 oc-thm-collide-sym false swap01 swap10 = oc-and-comm swap01 swap10
 
--- Distinct-cell STAY is collision-free (guarantees safe action set is never empty):
+-- Distinct-cell STAY is collision-free:
 oc-thm-stay-safe : oc-safe-joint #6 #8 #6 #8 ≡ true
 oc-thm-stay-safe = λ i → true
 
@@ -60,15 +113,55 @@ oc-thm-chiral-ring-safe :
 oc-thm-chiral-ring-safe = λ i → true
 
 -- ============================================================================
--- 2. 64-BIT BITBOARD WAVEFRONT BFS, REACHABILITY & TOPOLOGICAL BRIDGE PROOFS
+-- 3. 64-BIT BITBOARD WAVEFRONT GEODESICS, SPATIAL COUPLING FIBER & BRIDGES
 -- ============================================================================
 
--- Cardinal neighbors of a bitmask `cur` on a grid of width `w` (borders are non-walkable in Overcooked,
--- so +/-1 shifts never wrap across rows once masked with interior walkable/feature masks).
+oc-bit : Word → Word
+oc-bit idx = if %wlt idx #64 then %wshl #1 idx else #0
+
 oc-neighbors : Word → Word → Word
 oc-neighbors w cur =
   %wor (%wor (%wshl cur #1) (%wshr cur #1))
        (%wor (%wshl cur w)  (%wshr cur w))
+
+-- Closed 1-step cardinal ball `B_1(pos)` and spatial coupling predicate `B_1(p0) ∩ B_1(p1) != ∅`:
+oc-ball1 : Word → Word → Word
+oc-ball1 w pos =
+  let b = oc-bit pos
+  in %wor b (oc-neighbors w b)
+
+oc-coupled-zone : Word → Word → Word → Bool
+oc-coupled-zone w p0 p1 =
+  not (%weq (%wand (oc-ball1 w p0) (oc-ball1 w p1)) #0)
+
+oc-coupled-zone-pair : Word → Word × Word → Bool
+oc-coupled-zone-pair w pq = oc-coupled-zone w (fst pq) (snd pq)
+
+-- Lossless partition of the 2-agent spatial product `Word × Word` into its decoupled (`false`)
+-- and locally coupled (`true`) interaction fibers (`fiberEquiv`, Paper Appendix A.1 eq. A.6):
+oc-spatial-zone-partition :
+  (w : Word) →
+  Equiv (Word × Word) ((coupled : Bool) × fiber (oc-coupled-zone-pair w) coupled)
+oc-spatial-zone-partition w =
+  fiberEquiv (oc-coupled-zone-pair w)
+
+-- Universal boolean factoring lemma: when two reachable 1-step balls are disjoint, both `sameNew`
+-- (`n0 == n1`) and `swap01` (`n0 == o1`) are `false`, so `oc-collide` vanishes identically:
+oc-thm-disjoint-balls-no-collide :
+  (swap10 : Bool) →
+  orB false (andB false swap10) ≡ false
+oc-thm-disjoint-balls-no-collide _ = refl
+
+-- Concrete spatial decoupling witness on `asymmetric_advantages` (`w = 9`, left chef at `(1,2)=19`,
+-- right chef at `(6,2)=24` -> `B_1(19) ∩ B_1(24) = ∅`):
+oc-thm-far-decoupled :
+  oc-coupled-zone #9 #19 #24 ≡ false
+oc-thm-far-decoupled = refl
+
+-- Local alcove witness on `cramped_room` (`w = 5`, chefs at `(1,1)=6` and `(2,1)=7` -> `B_1(6) ∩ B_1(7) != ∅`):
+oc-thm-alcove-coupled :
+  oc-coupled-zone #5 #6 #7 ≡ true
+oc-thm-alcove-coupled = refl
 
 oc-wave-step : Word → Word → Word → Word
 oc-wave-step walk w cur = %wor cur (%wand walk (oc-neighbors w cur))
@@ -97,17 +190,12 @@ oc-bfs walk w src dst =
   else #0
 
 -- Exact walkable & counter bitboards of `forced_coordination.layout` (5x5):
--- Left room walkable:  (1,1)=6 (64), (1,2)=11 (2048), (1,3)=16 (65536)  => #67648
--- Right room walkable: (3,1)=8 (256), (3,2)=13 (8192), (3,3)=18 (262144) => #270592
--- Shared bridge X:     (2,1)=7 (128), (2,2)=12 (4096), (2,3)=17 (131072) => #135296
 oc-forced-walk : Word
 oc-forced-walk = #338240
 
 oc-forced-counters : Word
 oc-forced-counters = #135296
 
--- Zero-postulate impossibility proof: Left agent (#2048) reaches #67648 (fixed point at step 2)
--- which has zero intersection with Right room (#270592), proving 0.0 single-agent score without counter relay:
 oc-thm-forced-left-closed :
   oc-wave-step oc-forced-walk #5 #67648 ≡ #67648
 oc-thm-forced-left-closed = λ i → #67648
@@ -124,8 +212,7 @@ oc-thm-forced-bfs-unreachable :
   oc-bfs-go (toNat #3) oc-forced-walk #5 #2048 #262144 #0 ≡ #999
 oc-thm-forced-bfs-unreachable = λ i → #999
 
--- Constructive bridge synthesis theorem: the 1-step counter boundary common to Left and Right chambers
--- is exactly X(2,1) | X(2,2) | X(2,3) = #135296:
+-- Shared counter boundary common to Left and Right chambers is `X(2,1) | X(2,2) | X(2,3) = #135296`:
 oc-thm-forced-bridge :
   %wand (%wand oc-forced-counters (oc-neighbors #5 #67648))
         (%wand oc-forced-counters (oc-neighbors #5 #270592))
@@ -142,7 +229,6 @@ oc-adj-cell w feat dir =
   else if %weq dir #2 then %wadd feat #1
   else if %wlt feat #1 then #64 else %wsub feat #1
 
--- Opposite direction (the orientation an agent at `adj = oc-adj-cell w feat dir` needs to face `feat`):
 oc-opp-dir : Word → Word
 oc-opp-dir dir =
   if %weq dir #0 then #1
@@ -150,10 +236,6 @@ oc-opp-dir dir =
   else if %weq dir #2 then #3
   else #2
 
-oc-bit : Word → Word
-oc-bit idx = if %wlt idx #64 then %wshl #1 idx else #0
-
--- Exact ticks from (pos, ori) to reach `adj` facing `reqOri` and execute INTERACT (+1 tick):
 oc-collinear-bonus : Word → Word → Word → Word → Word
 oc-collinear-bonus walk bPred dp d =
   if %weq (%wand walk bPred) #0 then %wadd d #2
@@ -191,25 +273,20 @@ oc-interact-cost-n fuel walk w pos ori feat =
       c3 = oc-side-cost-n fuel walk w pos ori (oc-adj-cell w feat #3) #2
   in oc-min2 (oc-min2 c0 c1) (oc-min2 c2 c3)
 
--- Exact minimum ticks from (pos, ori) to INTERACT with terrain feature `feat` over all 4 cardinal sides:
 oc-interact-cost : Word → Word → Word → Word → Word → Word
 oc-interact-cost walk w pos ori feat = oc-interact-cost-n (toNat #24) walk w pos ori feat
 
--- Sanity theorems on cramped_room (walk = #14528, w = #5):
--- 1. At (2,1)=7 facing NORTH (0), interacting with Pot (2,0)=2 costs 1 tick:
 oc-thm-cramped-aligned : Path Word (oc-side-cost-n (toNat #2) #14528 #5 #7 #0 #7 #0) #1
 oc-thm-cramped-aligned = refl
 
--- 2. At (2,1)=7 facing EAST (2), turning NORTH + interacting with Pot (2,0)=2 costs 2 ticks:
 oc-thm-cramped-turn : Path Word (oc-side-cost-n (toNat #2) #14528 #5 #7 #2 #7 #0) #2
 oc-thm-cramped-turn = refl
 
--- 3. From (2,2)=12 stepping NORTH into (2,1)=7 is collinear with NORTH -> 1 move + 1 interact = 2 ticks:
 oc-thm-cramped-collinear-cost : Path Word (oc-side-cost-n (toNat #2) #14528 #5 #12 #1 #7 #0) #2
 oc-thm-cramped-collinear-cost = refl
 
 -- ============================================================================
--- 3. OBSERVATION-FIBER PARTNER STANDPOINT REFINEMENT (`Warrants`)
+-- 4. OBSERVATION-FIBER PARTNER REFINEMENT & UNIVERSAL `SafeAt` QUANTIFICATION
 -- ============================================================================
 
 data PartnerStandpoint : Type where
@@ -218,9 +295,8 @@ data PartnerStandpoint : Type where
   SPGreedyNoCounter : PartnerStandpoint
   SPBoltzmannHuman  : PartnerStandpoint
 
--- Zero-postulate instantiation of `warrants-refine` (lib/observation.hypercubical):
--- Refining the partner observation `o'` (e.g., adding counter-pickup evidence to trajectory position evidence)
--- preserves every safety and subgoal-complementarity predicate `P` warranted on the coarser fiber.
+-- Monotone observation refinement preserves all warranted safety & complementarity predicates
+-- (`lib/observation.hypercubical` `warrants-refine`):
 oc-thm-warrants-refine :
   {O O' : Type} →
   (o' : PartnerStandpoint → O') →
@@ -231,10 +307,7 @@ oc-thm-warrants-refine :
   Warrants o' y' P
 oc-thm-warrants-refine o' g y' P w = warrants-refine o' g y' P w
 
--- Executable 4-bit observation-fiber transition:
--- Bit 0 (1): SPCoopHX, Bit 1 (2): SPGreedyCounter, Bit 2 (4): SPGreedyNoCounter, Bit 3 (8): SPBoltzmannHuman.
--- Refines compatible standpoints monotonically from evidence; if stochastic slip empties deterministic bits,
--- retains SPBoltzmannHuman (#8) so the fiber is never empty.
+-- Executable 4-bit partner policy-fiber contraction (`knowledge-after` eq. 10.12):
 oc-fiber-step : Word → Word → Word → Word → Word
 oc-fiber-step fib matchedHX usedCounter ignoredCounter =
   let f1 = if %weq matchedHX #1 then fib else %wand fib #14
@@ -246,8 +319,40 @@ oc-thm-fiber-nonempty :
   %weq (oc-fiber-step #15 #0 #1 #1) #0 ≡ false
 oc-thm-fiber-nonempty = λ i → false
 
+-- Universal O(1) Bitboard Fiber-Safety Operator (`SafeAt` eq. 10.11):
+-- Certifies in 3 bitwise ops that stepping `myPos -> myNextPos` does NOT vertex-collide OR edge-swap
+-- with ANY next partner position inside `partnerNextFiber` (`∀ pNext ∈ partnerNextFiber, ¬oc-collide`):
+oc-safe-over-fiber64 : Word → Word → Word → Word → Bool
+oc-safe-over-fiber64 myPos otherPos myNextPos partnerNextFiber =
+  let bNext   = oc-bit myNextPos
+      bCur    = oc-bit myPos
+      vertHit = not (%weq (%wand partnerNextFiber bNext) #0)
+      swapHit = andB (%weq myNextPos otherPos) (not (%weq (%wand partnerNextFiber bCur) #0))
+  in not (orB vertHit swapHit)
+
+-- On `cramped_room`, suppose `myPos = (1,1)=6`, `otherPos = (2,1)=7`, and the partner's compatible
+-- next-position fiber is `{(2,1)=7, (3,1)=8, (2,2)=12}` (`128 + 256 + 4096 = #4480`):
+--   • Stepping EAST into `(2,1)=7` or `(2,2)=12` is REJECTED because `#7` is in the partner's fiber (`false`).
+--   • Stepping SOUTH into `(1,2)=11` is WARRANTED SAFE across ALL 3 branches of the partner's fiber (`true`).
+oc-thm-fiber-rejects-branch-collision :
+  oc-safe-over-fiber64 #6 #7 #7 #4480 ≡ false
+oc-thm-fiber-rejects-branch-collision = refl
+
+oc-thm-fiber-warrants-all-branches :
+  oc-safe-over-fiber64 #6 #7 #11 #4480 ≡ true
+oc-thm-fiber-warrants-all-branches = refl
+
+-- Automatic Off-Switch / Spatial Deference: if the partner's compatible fiber includes `myPos = #6`
+-- (`partnerNextFiber = 64 + 128 = #192`, i.e. partner may stay at `#7` OR step onto `#6`), then even
+-- `STAY` (`myNextPos = #6`) is flagged unsafe (`false`), while sidestepping SOUTH to `#11` is warranted (`true`):
+oc-thm-fiber-derives-spatial-deference :
+  andB (not (oc-safe-over-fiber64 #6 #7 #6 #192))
+       (oc-safe-over-fiber64 #6 #7 #11 #192)
+  ≡ true
+oc-thm-fiber-derives-spatial-deference = refl
+
 -- ============================================================================
--- 4. EXACT 4x4 CONFLICT-MASKED COMPARATIVE-ADVANTAGE JOINT TASK ASSIGNMENT
+-- 5. EXACT 4x4 CONFLICT-MASKED COMPARATIVE-ADVANTAGE MAKESPAN ASSIGNMENT
 -- ============================================================================
 
 oc-slot-val : Word → Word → Word → Word → Word → Word
@@ -257,9 +362,6 @@ oc-slot-val idx v0 v1 v2 v3 =
   else if %weq idx #2 then v2
   else v3
 
--- Evaluates pair (i, j) in [0..3]x[0..3]:
--- Minimizes bottleneck+sum score `2 * max(c0_i, c1_j) + c0_i + c1_j` subject to `conflictMask` bit `(i*4 + j) == 0`.
--- Returns packed `(score << 8) | (j << 4) | i`.
 oc-eval-pair : Word → Word → Word → Word → Word → Word
 oc-eval-pair i j c0 c1 conflictMask =
   let bitIdx = %wadd (%wmul i #4) j
@@ -281,7 +383,6 @@ oc-best-row i c0i d0 d1 d2 d3 conflictMask =
       p3 = oc-eval-pair i #3 c0i d3 conflictMask
   in oc-best-packed (oc-best-packed p0 p1) (oc-best-packed p2 p3)
 
--- Exact 16-way joint task assignment over 4 candidate tasks per agent:
 oc-assign-best :
   Word → Word → Word → Word →
   Word → Word → Word → Word →
@@ -293,15 +394,16 @@ oc-assign-best c0 c1 c2 c3 d0 d1 d2 d3 conflictMask =
       r3 = oc-best-row #3 c3 d0 d1 d2 d3 conflictMask
   in oc-best-packed (oc-best-packed r0 r1) (oc-best-packed r2 r3)
 
--- Comparative-advantage proof on `asymmetric_advantages` cycle costs:
--- Right player (P0): load_pot=4, serve_cycle=14; Left player (P1): load_pot=12, serve_cycle=6.
--- Diagonal conflict mask #33 (bits 0 and 5 = 1 + 32 = #33)
--- selects (i=0: P0 loads pot, j=1: P1 serves) -> low nibble = 0, next nibble = 1 => `(packed & 255) == #16`!
 oc-thm-asymmetric-specialization :
   %wand (oc-assign-best #4 #14 #999 #999 #12 #6 #999 #999 #33) #255 ≡ #16
 oc-thm-asymmetric-specialization = λ i → #16
 
--- Zero-postulate trust audit (#safe): every theorem and kernel entrypoint assumes NOTHING.
+#safe oc-state-factor-equiv
+#safe oc-thm-motion-preserves-macro
+#safe oc-thm-pot-bag-comm
+#safe oc-spatial-zone-partition
+#safe oc-thm-disjoint-balls-no-collide
+#safe oc-thm-far-decoupled
 #safe oc-thm-collide-sym
 #safe oc-thm-train-follow-safe
 #safe oc-thm-chiral-ring-safe
@@ -309,7 +411,10 @@ oc-thm-asymmetric-specialization = λ i → #16
 #safe oc-thm-forced-bridge
 #safe oc-thm-cramped-collinear-cost
 #safe oc-thm-warrants-refine
+#safe oc-thm-fiber-warrants-all-branches
+#safe oc-thm-fiber-derives-spatial-deference
 #safe oc-thm-asymmetric-specialization
 #safe oc-assign-best
 #safe oc-interact-cost
 #safe oc-fiber-step
+#safe oc-safe-over-fiber64

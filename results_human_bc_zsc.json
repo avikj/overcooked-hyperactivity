@@ -8,7 +8,7 @@
   "episodes_per_layout_official_bc": 10,
   "layouts": {
     "cramped_room": {
-      "elapsed_sec": 380.4,
+      "elapsed_sec": 227.1,
       "official_ppo_sp_timesteps": 13200800,
       "official_ppo_bc_timesteps": 13200400,
       "official_ppo_sp_self_play": 224.0,
@@ -106,30 +106,30 @@
           ]
         },
         "hx_zero_prior": {
-          "mean": 148.0,
-          "std": 18.81,
-          "se": 4.21,
-          "seat0_mean": 150.0,
-          "seat1_mean": 146.0,
+          "mean": 143.0,
+          "std": 17.5,
+          "se": 3.91,
+          "seat0_mean": 146.0,
+          "seat1_mean": 140.0,
           "n_episodes": 20,
           "episodes": [
+            140.0,
+            140.0,
+            140.0,
+            120.0,
+            160.0,
+            140.0,
+            140.0,
+            160.0,
+            160.0,
+            140.0,
+            100.0,
+            140.0,
+            140.0,
+            140.0,
             180.0,
-            160.0,
             120.0,
             160.0,
-            160.0,
-            160.0,
-            120.0,
-            160.0,
-            140.0,
-            120.0,
-            160.0,
-            140.0,
-            180.0,
-            120.0,
-            160.0,
-            140.0,
-            140.0,
             140.0,
             140.0,
             160.0
@@ -198,30 +198,30 @@
           ]
         },
         "hx_zero_shot": {
-          "mean": 126.0,
-          "std": 34.06,
-          "se": 10.77,
-          "seat0_mean": 124.0,
-          "seat1_mean": 128.0,
+          "mean": 138.0,
+          "std": 23.94,
+          "se": 7.57,
+          "seat0_mean": 140.0,
+          "seat1_mean": 136.0,
           "n_episodes": 10,
           "episodes": [
-            180.0,
+            160.0,
+            160.0,
             160.0,
             140.0,
-            160.0,
-            80.0,
-            120.0,
-            120.0,
-            80.0,
             100.0,
-            120.0
+            140.0,
+            120.0,
+            100.0,
+            160.0,
+            140.0
           ]
         }
       },
       "hx_live_kernel_calls": 12000
     },
     "asymmetric_advantages": {
-      "elapsed_sec": 412.6,
+      "elapsed_sec": 249.7,
       "official_ppo_sp_timesteps": 15600800,
       "official_ppo_bc_timesteps": 14400400,
       "official_ppo_sp_self_play": 444.0,
@@ -319,33 +319,33 @@
           ]
         },
         "hx_zero_prior": {
-          "mean": 274.0,
-          "std": 31.19,
-          "se": 6.97,
-          "seat0_mean": 302.0,
+          "mean": 275.0,
+          "std": 34.26,
+          "se": 7.66,
+          "seat0_mean": 304.0,
           "seat1_mean": 246.0,
           "n_episodes": 20,
           "episodes": [
+            300.0,
+            240.0,
+            300.0,
+            280.0,
+            300.0,
+            280.0,
+            300.0,
+            220.0,
+            320.0,
+            260.0,
             300.0,
             260.0,
             300.0,
             240.0,
             320.0,
-            280.0,
-            280.0,
-            240.0,
-            320.0,
             240.0,
             300.0,
-            240.0,
+            220.0,
             300.0,
-            240.0,
-            300.0,
-            240.0,
-            300.0,
-            240.0,
-            300.0,
-            240.0
+            220.0
           ]
         }
       },
@@ -411,30 +411,30 @@
           ]
         },
         "hx_zero_shot": {
-          "mean": 304.0,
-          "std": 37.48,
-          "se": 11.85,
+          "mean": 292.0,
+          "std": 49.17,
+          "se": 15.55,
           "seat0_mean": 332.0,
-          "seat1_mean": 276.0,
+          "seat1_mean": 252.0,
           "n_episodes": 10,
           "episodes": [
             320.0,
             260.0,
             340.0,
-            280.0,
+            220.0,
             320.0,
             280.0,
             300.0,
-            300.0,
+            260.0,
             380.0,
-            260.0
+            240.0
           ]
         }
       },
       "hx_live_kernel_calls": 12000
     },
     "coordination_ring": {
-      "elapsed_sec": 392.1,
+      "elapsed_sec": 133.9,
       "official_ppo_sp_timesteps": 15600800,
       "official_ppo_bc_timesteps": 13200400,
       "official_ppo_sp_self_play": 236.0,
@@ -532,31 +532,31 @@
           ]
         },
         "hx_zero_prior": {
-          "mean": 95.0,
-          "std": 19.33,
-          "se": 4.32,
-          "seat0_mean": 88.0,
-          "seat1_mean": 102.0,
+          "mean": 90.0,
+          "std": 17.77,
+          "se": 3.97,
+          "seat0_mean": 86.0,
+          "seat1_mean": 94.0,
           "n_episodes": 20,
           "episodes": [
-            100.0,
+            120.0,
             100.0,
             60.0,
-            100.0,
-            120.0,
-            100.0,
-            80.0,
-            100.0,
-            100.0,
-            100.0,
-            120.0,
             120.0,
             80.0,
             80.0,
             80.0,
-            80.0,
+            100.0,
             60.0,
-            120.0,
+            80.0,
+            100.0,
+            80.0,
+            100.0,
+            80.0,
+            100.0,
+            100.0,
+            80.0,
+            80.0,
             80.0,
             120.0
           ]
@@ -624,30 +624,30 @@
           ]
         },
         "hx_zero_shot": {
-          "mean": 116.0,
-          "std": 24.59,
-          "se": 7.77,
-          "seat0_mean": 108.0,
+          "mean": 120.0,
+          "std": 21.08,
+          "se": 6.67,
+          "seat0_mean": 116.0,
           "seat1_mean": 124.0,
           "n_episodes": 10,
           "episodes": [
-            80.0,
+            140.0,
             100.0,
             120.0,
-            160.0,
+            140.0,
             140.0,
             120.0,
             80.0,
-            120.0,
-            120.0,
+            140.0,
+            100.0,
             120.0
           ]
         }
       },
-      "hx_live_kernel_calls": 12000
+      "hx_live_kernel_calls": 24000
     },
     "forced_coordination": {
-      "elapsed_sec": 368.0,
+      "elapsed_sec": 121.8,
       "official_ppo_sp_timesteps": 15600800,
       "official_ppo_bc_timesteps": 13200400,
       "official_ppo_sp_self_play": 176.0,
@@ -745,17 +745,17 @@
           ]
         },
         "hx_zero_prior": {
-          "mean": 28.0,
-          "std": 32.05,
-          "se": 7.17,
+          "mean": 24.0,
+          "std": 30.16,
+          "se": 6.74,
           "seat0_mean": 24.0,
-          "seat1_mean": 32.0,
+          "seat1_mean": 24.0,
           "n_episodes": 20,
           "episodes": [
             0.0,
-            60.0,
+            20.0,
             0.0,
-            0.0,
+            20.0,
             0.0,
             20.0,
             80.0,
@@ -765,7 +765,7 @@
             0.0,
             40.0,
             100.0,
-            60.0,
+            0.0,
             0.0,
             0.0,
             20.0,
@@ -837,30 +837,30 @@
           ]
         },
         "hx_zero_shot": {
-          "mean": 44.0,
-          "std": 33.73,
-          "se": 10.67,
+          "mean": 48.0,
+          "std": 31.55,
+          "se": 9.98,
           "seat0_mean": 36.0,
-          "seat1_mean": 52.0,
+          "seat1_mean": 60.0,
           "n_episodes": 10,
           "episodes": [
             20.0,
             100.0,
             40.0,
-            0.0,
+            20.0,
             40.0,
             40.0,
             80.0,
             80.0,
             0.0,
-            40.0
+            60.0
           ]
         }
       },
-      "hx_live_kernel_calls": 12000
+      "hx_live_kernel_calls": 24000
     },
     "counter_circuit_o_1order": {
-      "elapsed_sec": 416.2,
+      "elapsed_sec": 130.4,
       "official_ppo_sp_timesteps": 15600800,
       "official_ppo_bc_timesteps": 13200400,
       "official_ppo_sp_self_play": 160.0,
@@ -958,33 +958,33 @@
           ]
         },
         "hx_zero_prior": {
-          "mean": 85.0,
-          "std": 25.03,
-          "se": 5.6,
-          "seat0_mean": 92.0,
-          "seat1_mean": 78.0,
+          "mean": 91.0,
+          "std": 18.89,
+          "se": 4.22,
+          "seat0_mean": 94.0,
+          "seat1_mean": 88.0,
           "n_episodes": 20,
           "episodes": [
-            100.0,
-            100.0,
-            60.0,
             80.0,
             100.0,
-            100.0,
-            100.0,
-            60.0,
-            100.0,
-            100.0,
-            100.0,
-            80.0,
             80.0,
             60.0,
             100.0,
-            0.0,
             100.0,
             100.0,
+            100.0,
+            100.0,
+            40.0,
             80.0,
-            100.0
+            80.0,
+            80.0,
+            100.0,
+            120.0,
+            120.0,
+            100.0,
+            100.0,
+            100.0,
+            80.0
           ]
         }
       },
@@ -1050,10 +1050,10 @@
           ]
         },
         "hx_zero_shot": {
-          "mean": 112.0,
-          "std": 13.98,
-          "se": 4.42,
-          "seat0_mean": 112.0,
+          "mean": 114.0,
+          "std": 13.5,
+          "se": 4.27,
+          "seat0_mean": 116.0,
           "seat1_mean": 112.0,
           "n_episodes": 10,
           "episodes": [
@@ -1062,15 +1062,15 @@
             140.0,
             120.0,
             100.0,
+            100.0,
             120.0,
-            100.0,
-            100.0,
+            120.0,
             120.0,
             100.0
           ]
         }
       },
-      "hx_live_kernel_calls": 12000
+      "hx_live_kernel_calls": 36000
     }
   },
   "summary_5_layout_means": {
@@ -1079,14 +1079,14 @@
       "official_bc_train": 31.4,
       "official_ppo_sp": 55.6,
       "official_ppo_bc": 84.2,
-      "hx_zero_prior": 126.0
+      "hx_zero_prior": 124.6
     },
     "official_bc_train_partner": {
       "official_bc_train": 56.0,
       "official_ppo_sp": 69.2,
       "official_ppo_bc_in_dist": 132.4,
-      "hx_zero_shot": 140.4
+      "hx_zero_shot": 142.4
     }
   },
-  "total_wall_sec": 416.4
+  "total_wall_sec": 491.6
 }

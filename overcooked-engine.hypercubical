@@ -1,85 +1,85 @@
--- experiments/overcooked/overcooked-engine.hypercubical — Full Native Overcooked-AI Observation-Fiber,
--- Comparative-Advantage Pipeline & Joint Collision-Free Transition Engine (`Step W Word` -> C11 via `emit-c-lib`).
+-- experiments/overcooked/overcooked-engine.hypercubical — Factorized State-Space, Geodesic-Subspace
+-- Decomposition & Universal Observation-Fiber Warrant Engine for Overcooked-AI (`Step W Word` -> ISO C11).
 --
--- Executes the entire Overcooked-AI cooperative & zero-shot human-coordination algorithm inside checked
--- `.hypercubical` code (0 postulates, compiled via `lib/emit-c.hypercubical` `emit-c-lib` to `libhx_overcooked.so`):
---   1. Arbitrary-grid 128-cell twin-word bitboard reachability (`oce-reach`) & exact orientation-aware
---      `(pos, ori)` wavefront interaction cost (`oce-icost`, exact across all 15 v1/v2 layouts up to 13x5 = 65 cells).
---   2. Causal counter classification (`oce-shared-bridges`, `oce-relay-counters`) and geometry-aware
---      multi-recipe value-rate optimization (`oce-best-recipe`).
---   3. Exact partner policy-fiber update (`oce-update-fiber`, instantiating `knowledge-after` eq. 10.12 &
---      `Warrants` eq. 1.3 with zero prior distributions) + exact `GreedyHumanModel` policy predictor (`oce-ghm-act`).
---   4. Zero-hardcoding pipeline task synthesis (`oce-build-cands`), hand-lock-freedom conflict mask
---      (`oce-conflict-mask`), Ricardian comparative-advantage 4x4 assignment (`oc-assign-best`),
---      coupled 2-agent collision-free Bellman lookahead (`oce-joint-plan`), and warranted single-agent
---      collision-free best-response (`oce-warranted-plan`).
+-- Architecture:
+--   1. Macro/Spatial Factorization (`oc-state-factor-equiv` via `fiberEquiv`):
+--      Quotients the kitchen state into discrete inventory/pot/counter macro-states `B` and 128-cell
+--      twin-word bitboard spatial fibers `(pos0, ori0) × (pos1, ori1)`.
+--   2. Spatial Fiber Decomposition (`oce-factorized-joint-plan`):
+--      - Disconnected components (`comp0 ∩ comp1 = ∅`): O(1) independent wavefront execution.
+--      - Decoupled geodesic fibers (`B_1(p0) ∩ B_1(p1) = ∅` and obstacle-free geodesics equal the
+--        unconstrained lower bound `h0 + h1`): O(1) independent wavefront execution achieving the exact
+--        global lower bound with zero joint search.
+--      - Coupled local interaction fiber (`B_1(p0) ∩ B_1(p1) != ∅` or intersecting corridor geodesics):
+--        exact joint collision-free resolution.
+--   3. Universal Observation-Fiber Safety (`oce-partner-next-fiber`, `oce-safe-over-fiber`,
+--      `oce-fiber-warranted-plan`):
+--      Maintains the compatible partner policy fiber `fib` via `knowledge-after` (Paper eq. 10.12) with
+--      no prior distribution, constructs the 128-bit next-position fiber `pFullFiber` across all compatible
+--      partner policies, and certifies actions safe over the entire fiber (`SafeAt`, Paper eq. 10.11) in
+--      O(1) bitwise operations—deriving automatic spatial deference whenever `myPos ∈ pFullFiber`.
+--   4. Modular Quotient-Graph Makespan Synthesis (`oce-macro-cands`) & 4x4 Comparative-Advantage
+--      Assignment (`oc-assign-best`).
+
 import "../../lib/library.hypercubical"
 import "overcooked.hypercubical"
--- oce-nth-nat: word lookup in `List Word`
+
+-- ============================================================================
+-- 1. LINEAR MEMORY LOADER & 128-BIT TWIN-WORD BITBOARD GEODESIC ALGEBRA
+-- ============================================================================
+
 oce-nth-nat : Nat → List Word → Word
 oce-nth-nat zero nil = #0
 oce-nth-nat zero (cons x _) = x
 oce-nth-nat (suc k) nil = #0
 oce-nth-nat (suc k) (cons _ xs) = oce-nth-nat k xs
 
--- oce-w64-at: reads 64-bit Word `idx` from a `List Word` state frame loaded via `w-load`
 oce-w64-at : List Word → Word → Word
 oce-w64-at ws idx = oce-nth-nat (toNat idx) ws
 
--- oce-rev-go: linear list reversal
 oce-rev-go : List Word → List Word → List Word
 oce-rev-go nil acc = acc
 oce-rev-go (cons x xs) acc = oce-rev-go xs (cons x acc)
 
--- oce-read-words: loads `k` consecutive 64-bit Words from `ptr` via `w-load` and feeds `List Word` to continuation
 oce-read-words : Nat → Word → List Word → (List Word → Word) → Step W Word
 oce-read-words zero _ acc kfn = sdone (kfn (oce-rev-go acc nil))
 oce-read-words (suc m) ptr acc kfn =
   scmd (w-load ptr) (λ v →
     oce-read-words m (%wadd ptr #8) (cons v acc) kfn)
 
--- oce-b-empty: empty 128-bit twin-word bitboard `(lo : Word) × (hi : Word)`
 oce-b-empty : Word × Word
 oce-b-empty = (#0 , #0)
 
--- oce-b-bit: singleton 128-bit bitboard with bit `idx` set
 oce-b-bit : Word → Word × Word
 oce-b-bit idx =
   if %wlt idx #64 then (%wshl #1 idx , #0)
   else if %wlt idx #128 then (#0 , %wshl #1 (%wsub idx #64))
   else (#0 , #0)
 
--- oce-b-has: tests bit `idx` in 128-bit bitboard `b`
 oce-b-has : Word × Word → Word → Bool
 oce-b-has b idx =
   if %wlt idx #64 then not (%weq (%wand (fst b) (%wshl #1 idx)) #0)
   else if %wlt idx #128 then not (%weq (%wand (snd b) (%wshl #1 (%wsub idx #64))) #0)
   else false
 
--- oce-b-eq: 128-bit bitboard equality
 oce-b-eq : Word × Word → Word × Word → Bool
 oce-b-eq a b = andB (%weq (fst a) (fst b)) (%weq (snd a) (snd b))
 
--- oce-b-is0: tests whether 128-bit bitboard `a` is empty
 oce-b-is0 : Word × Word → Bool
 oce-b-is0 a = andB (%weq (fst a) #0) (%weq (snd a) #0)
 
--- oce-b-or: 128-bit bitwise OR
 oce-b-or : Word × Word → Word × Word → Word × Word
 oce-b-or a b = (%wor (fst a) (fst b) , %wor (snd a) (snd b))
 
--- oce-b-and: 128-bit bitwise AND
 oce-b-and : Word × Word → Word × Word → Word × Word
 oce-b-and a b = (%wand (fst a) (fst b) , %wand (snd a) (snd b))
 
--- oce-b-andnot: 128-bit relative complement `a \ m`
 oce-b-andnot : Word × Word → Word × Word → Word × Word
 oce-b-andnot a m =
   let lo = %wxor (fst a) (%wand (fst a) (fst m))
       hi = %wxor (snd a) (%wand (snd a) (snd m))
   in (lo , hi)
 
--- oce-b-shl: overflow-free 128-bit left shift by `k` in `[1..31]`
 oce-b-shl : Word × Word → Word → Word × Word
 oce-b-shl b k =
   let rk   = %wsub #64 k
@@ -89,7 +89,6 @@ oce-b-shl b k =
       hi0  = %wshl (%wand (snd b) mask) k
   in (lo , %wor hi0 c0)
 
--- oce-b-shr: 128-bit right shift by `k` in `[1..31]`
 oce-b-shr : Word × Word → Word → Word × Word
 oce-b-shr b k =
   let rk   = %wsub #64 k
@@ -99,28 +98,28 @@ oce-b-shr b k =
       hi   = %wshr (snd b) k
   in (%wor lo0 c1 , hi)
 
--- oce-b-neighbors: cardinal neighbors of 128-bit bitmask `cur` on grid of width `w`
 oce-b-neighbors : Word → Word × Word → Word × Word
 oce-b-neighbors w cur =
   oce-b-or (oce-b-or (oce-b-shl cur #1) (oce-b-shr cur #1))
            (oce-b-or (oce-b-shl cur w)  (oce-b-shr cur w))
 
--- oce-b-wave: one walkable wavefront expansion step
 oce-b-wave : Word × Word → Word → Word × Word → Word × Word
 oce-b-wave walk w cur = oce-b-or cur (oce-b-and walk (oce-b-neighbors w cur))
 
--- oce-reach-go: transitive walkable component fixpoint
+-- Closed 1-step walkable ball `B_1(pos)` used for spatial coupling-fiber factorization:
+oce-b-ball1 : Word × Word → Word → Word → Word × Word
+oce-b-ball1 walk w pos =
+  oce-b-wave walk w (oce-b-and walk (oce-b-bit pos))
+
 oce-reach-go : Nat → Word × Word → Word → Word × Word → Word × Word
 oce-reach-go zero _ _ cur = cur
 oce-reach-go (suc k) walk w cur =
   let nxt = oce-b-wave walk w cur
   in if oce-b-eq nxt cur then cur else oce-reach-go k walk w nxt
 
--- oce-reach: reachable walkable component from cell `srcIdx`
 oce-reach : Word × Word → Word → Word → Word × Word
 oce-reach walk w srcIdx = oce-reach-go (toNat #28) walk w (oce-b-and walk (oce-b-bit srcIdx))
 
--- oce-bfs-go: bounded 128-bit wavefront shortest path search
 oce-bfs-go : Nat → Word × Word → Word → Word × Word → Word × Word → Word → Word
 oce-bfs-go zero _ _ _ _ _ = #999
 oce-bfs-go (suc k) walk w cur dst d =
@@ -130,26 +129,22 @@ oce-bfs-go (suc k) walk w cur dst d =
        else oce-bfs-go k walk w nxt dst (%wadd d #1)
   else d
 
--- oce-bfs: exact shortest-path step count between bitmasks `src` and `dst` on `walk`
 oce-bfs : Word × Word → Word → Word × Word → Word × Word → Word
 oce-bfs walk w src dst =
   if oce-b-is0 src then #999
   else if oce-b-is0 dst then #999
   else if oce-b-is0 (oce-b-and src dst) then oce-bfs-go (toNat #28) walk w src dst #0
   else #0
--- oce-le: unsigned Word `a <= b`
+
 oce-le : Word → Word → Bool
 oce-le a b = not (%wlt b a)
 
--- oce-sub-sat: saturating Word subtraction
 oce-sub-sat : Word → Word → Word
 oce-sub-sat a b = if %wlt a b then #0 else %wsub a b
 
--- oce-abs-diff: unsigned absolute difference `|a - b|`
 oce-abs-diff : Word → Word → Word
 oce-abs-diff a b = if %wlt a b then %wsub b a else %wsub a b
 
--- oce-adj-cell: adjacent cell index in direction `dir` (0=N, 1=S, 2=E, 3=W)
 oce-adj-cell : Word → Word → Word → Word
 oce-adj-cell w feat dir =
   if %weq dir #0 then
@@ -158,7 +153,6 @@ oce-adj-cell w feat dir =
   else if %weq dir #2 then %wadd feat #1
   else if %wlt feat #1 then #255 else %wsub feat #1
 
--- oce-opp-dir: opposite cardinal direction
 oce-opp-dir : Word → Word
 oce-opp-dir dir =
   if %weq dir #0 then #1
@@ -166,7 +160,6 @@ oce-opp-dir dir =
   else if %weq dir #2 then #3
   else #2
 
--- oce-step-po: transition of `(pos, ori)` under action `act` in `[0..5]`
 oce-step-po : Word × Word → Word → Word × Word → Word → Word × Word
 oce-step-po walk w po act =
   if oce-le #4 act then po
@@ -175,7 +168,6 @@ oce-step-po walk w po act =
         nxt = oce-adj-cell w pos act
     in if oce-b-has walk nxt then (nxt , act) else (pos , act)
 
--- oce-side-cost: exact ticks from `(pos, ori)` to reach `adj` facing `reqOri` and execute INTERACT (+1)
 oce-side-cost : Word × Word → Word → Word → Word → Word → Word → Word
 oce-side-cost cmask w pos ori adj reqOri =
   if not (oce-b-has cmask adj) then #999
@@ -191,7 +183,6 @@ oce-side-cost cmask w pos ori adj reqOri =
               let dp = oce-bfs cmask w (oce-b-bit pos) (oce-b-bit predIdx)
               in if %weq (%wadd dp #1) d then %wadd d #1 else %wadd d #2
 
--- oce-icost: minimum ticks from `(pos, ori)` to INTERACT with feature `feat` over all 4 sides
 oce-icost : Word × Word → Word → Word → Word → Word → Word
 oce-icost cmask w pos ori feat =
   let c0 = oce-side-cost cmask w pos ori (oce-adj-cell w feat #0) #1
@@ -200,7 +191,6 @@ oce-icost cmask w pos ori feat =
       c3 = oce-side-cost cmask w pos ori (oce-adj-cell w feat #3) #2
   in oc-min2 (oc-min2 c0 c1) (oc-min2 c2 c3)
 
--- oce-goal-cost: minimum ticks to reach an aligned goal of `feat` (plus 1 tick iff `doInt == #1`)
 oce-goal-cost : Word × Word → Word → Word → Word → Word → Word → Word
 oce-goal-cost cmask w pos ori feat doInt =
   let ic = oce-icost cmask w pos ori feat
@@ -208,14 +198,12 @@ oce-goal-cost cmask w pos ori feat doInt =
      else if %weq doInt #1 then ic
      else oce-sub-sat ic #1
 
--- oce-f2f-side: feature-to-feature interaction cost starting from side `dir` of `fSrc`
 oce-f2f-side : Word × Word → Word → Word → Word → Word → Word
 oce-f2f-side cmask w fSrc dir fDst =
   let adj = oce-adj-cell w fSrc dir
       ori = oce-opp-dir dir
   in if oce-b-has cmask adj then oce-icost cmask w adj ori fDst else #999
 
--- oce-f2f-cost: minimum feature-to-feature interaction ticks in `cmask`
 oce-f2f-cost : Word × Word → Word → Word → Word → Word
 oce-f2f-cost cmask w fSrc fDst =
   let c0 = oce-f2f-side cmask w fSrc #0 fDst
@@ -224,7 +212,6 @@ oce-f2f-cost cmask w fSrc fDst =
       c3 = oce-f2f-side cmask w fSrc #3 fDst
   in oc-min2 (oc-min2 c0 c1) (oc-min2 c2 c3)
 
--- oce-feat-reachable: whether feature `feat` has a walkable side inside `cmask`
 oce-feat-reachable : Word × Word → Word → Word → Bool
 oce-feat-reachable cmask w feat =
   orB (orB (oce-b-has cmask (oce-adj-cell w feat #0))
@@ -232,15 +219,14 @@ oce-feat-reachable cmask w feat =
       (orB (oce-b-has cmask (oce-adj-cell w feat #2))
            (oce-b-has cmask (oce-adj-cell w feat #3)))
 
--- oce-at-feat-goal: whether `(pos, ori)` directly faces `feat`
 oce-at-feat-goal : Word → Word → Word → Word → Bool
 oce-at-feat-goal w pos ori feat =
   %weq (oce-adj-cell w pos ori) feat
 
--- oce-best-first-act: optimal single-agent first action `[0..5]` toward `feat`
 oce-best-first-act : Word × Word → Word → Word → Word → Word → Word → Word
 oce-best-first-act cmask w pos ori feat doInt =
-  if oce-at-feat-goal w pos ori feat then
+  if %weq feat #255 then #4
+  else if oce-at-feat-goal w pos ori feat then
     if %weq doInt #1 then #5 else #4
   else
     let p0  = oce-step-po cmask w (pos , ori) #0
@@ -258,55 +244,50 @@ oce-best-first-act cmask w pos ori feat doInt =
         cw  = if oce-le c01 c23 then c01 else c23
         aw  = if oce-le c01 c23 then a01 else a23
     in if %wlt #900 cw then #4 else aw
--- oce-fold-bits: folds `f idx acc` over every set bit `idx < nCells` in 128-bit bitboard `mask`
+
+-- ============================================================================
+-- 2. TOPOLOGICAL QUOTIENT GRAPH: BRIDGES, RELAYS & RECIPE RATE ALGEBRA
+-- ============================================================================
+
 oce-fold-bits : {A : Type} → Word → Word × Word → A → (Word → A → A) → A
 oce-fold-bits {A} nCells mask init f =
   %welimP (λ _ → A) nCells init (λ i acc →
     if oce-b-has mask i then f i acc else acc)
 
--- oce-min-icost-mask: minimum interaction cost from `(pos, ori)` to any feature in `featMask`
 oce-min-icost-mask : Word → Word × Word → Word → Word → Word → Word × Word → Word
 oce-min-icost-mask nCells cmask w pos ori featMask =
   oce-fold-bits nCells featMask #999 (λ f best →
     oc-min2 best (oce-icost cmask w pos ori f))
 
--- oce-pack-cf: packs `(cost << 16) | feat` into one Word
 oce-pack-cf : Word → Word → Word
 oce-pack-cf cost feat = %wor (%wshl cost #16) (%wand feat #65535)
 
--- oce-cf-cost: extracts `cost` from `oce-pack-cf`
 oce-cf-cost : Word → Word
 oce-cf-cost pk = %wshr pk #16
 
--- oce-cf-feat: extracts `feat` from `oce-pack-cf`
 oce-cf-feat : Word → Word
 oce-cf-feat pk = %wand pk #65535
 
--- oce-nearest-feat: returns `oce-pack-cf bestCost bestFeat` (`#255` if none reachable)
 oce-nearest-feat : Word → Word × Word → Word → Word → Word → Word × Word → Word
 oce-nearest-feat nCells cmask w pos ori featMask =
   oce-fold-bits nCells featMask (oce-pack-cf #999 #255) (λ f best →
     let c = oce-icost cmask w pos ori f
     in if %wlt c (oce-cf-cost best) then oce-pack-cf c f else best)
 
--- oce-min-f2f-mask: minimum feature-to-feature cost from `fSrc` to any feature in `targetMask`
 oce-min-f2f-mask : Word → Word × Word → Word → Word → Word × Word → Word
 oce-min-f2f-mask nCells cmask w fSrc targetMask =
   oce-fold-bits nCells targetMask #999 (λ t best →
     oc-min2 best (oce-f2f-cost cmask w fSrc t))
 
--- oce-reach-feats: subset of `featMask` reachable from component `cmask`
 oce-reach-feats : Word → Word × Word → Word → Word × Word → Word × Word
 oce-reach-feats nCells cmask w featMask =
   oce-fold-bits nCells featMask oce-b-empty (λ f acc →
     if oce-feat-reachable cmask w f then oce-b-or acc (oce-b-bit f) else acc)
 
--- oce-counter-pot-cost: minimum pot interaction cost from any walkable side of counter `cx`
 oce-counter-pot-cost : Word → Word × Word → Word → Word → Word × Word → Word
 oce-counter-pot-cost nCells walk w cx potsMask =
   oce-min-f2f-mask nCells walk w cx potsMask
 
--- oce-shared-bridges: counters reachable from BOTH `comp0` and `comp1` on disconnected layouts
 oce-shared-bridges : Word → Word × Word → Word × Word → Word → Word × Word → Word × Word
 oce-shared-bridges nCells comp0 comp1 w countersMask =
   oce-fold-bits nCells countersMask oce-b-empty (λ cx acc →
@@ -314,12 +295,10 @@ oce-shared-bridges nCells comp0 comp1 w countersMask =
       oce-b-or acc (oce-b-bit cx)
     else acc)
 
--- oce-popcount: counts set bits `< nCells` in `mask`
 oce-popcount : Word → Word × Word → Word
 oce-popcount nCells mask =
   oce-fold-bits nCells mask #0 (λ _ c → %wadd c #1)
 
--- oce-best-bridge-dish: optimal bridge counter dedicated to dish handoff on disconnected layouts
 oce-best-bridge-dish : Word → Word × Word → Word × Word → Word → Word × Word → Word × Word → Word × Word → Word × Word → Word
 oce-best-bridge-dish nCells supComp cookComp w sharedMask dishMask potsMask serveMask =
   let res = oce-fold-bits nCells sharedMask (oce-pack-cf #9999 #255) (λ cx best →
@@ -331,14 +310,12 @@ oce-best-bridge-dish nCells supComp cookComp w sharedMask dishMask potsMask serv
     in if %wlt tot (oce-cf-cost best) then oce-pack-cf tot cx else best)
   in oce-cf-feat res
 
--- oce-direct-ing-pot-rt: direct single-agent round-trip ticks between ingredient dispensers and pots
 oce-direct-ing-pot-rt : Word → Word × Word → Word → Word × Word → Word × Word → Word
 oce-direct-ing-pot-rt nCells walk w ingMask potsMask =
   oce-fold-bits nCells ingMask #999 (λ d best →
     oce-fold-bits nCells potsMask best (λ p bp →
       oc-min2 bp (%wadd (oce-f2f-cost walk w d p) (oce-f2f-cost walk w p d))))
 
--- oce-relay-side-via: two-sided relay round-trip cost across distinct counter sides `dirA != dirB`
 oce-relay-side-via : Word → Word × Word → Word → Word → Word → Word → Word × Word → Word × Word → Word
 oce-relay-side-via nCells walk w cx dirA dirB ingMask potsMask =
   let adjA = oce-adj-cell w cx dirA
@@ -351,14 +328,13 @@ oce-relay-side-via nCells walk w cx dirA dirB ingMask potsMask =
            rtB = %wmul #2 (oce-min-icost-mask nCells walk w adjB oriB potsMask)
        in %wadd (%wadd rtA rtB) #2
 
--- oce-counter-via-cost: minimum two-sided relay cost through counter `cx`
 oce-counter-via-cost : Word → Word × Word → Word → Word → Word × Word → Word × Word → Word
 oce-counter-via-cost nCells walk w cx ingMask potsMask =
   %welimP (λ _ → Word) #4 #999 (λ dA accA →
     %welimP (λ _ → Word) #4 accA (λ dB accB →
       oc-min2 accB (oce-relay-side-via nCells walk w cx dA dB ingMask potsMask)))
 
--- oce-relay-counters: connected-layout island relay counters saving >= 5 ticks over direct walking
+-- Two-sided island relay counters whose geometric two-agent round-trip strictly beats direct 1-agent round-trip:
 oce-relay-counters : Word → Word × Word → Word → Word × Word → Word × Word → Word × Word → Word × Word
 oce-relay-counters nCells walk w countersMask ingMask potsMask =
   let directRt = oce-direct-ing-pot-rt nCells walk w ingMask potsMask
@@ -369,7 +345,6 @@ oce-relay-counters nCells walk w countersMask ingMask potsMask =
             let via = oce-counter-via-cost nCells walk w cx ingMask potsMask
             in if oce-le via thresh then oce-b-or acc (oce-b-bit cx) else acc)
 
--- oce-prestage-counters: pot-adjacent counters (`d_pot <= 3`) outside `relayMask`
 oce-prestage-counters : Word → Word × Word → Word → Word × Word → Word × Word → Word × Word → Word × Word
 oce-prestage-counters nCells walk w countersMask relayMask potsMask =
   oce-fold-bits nCells countersMask oce-b-empty (λ cx acc →
@@ -379,23 +354,18 @@ oce-prestage-counters nCells walk w countersMask relayMask potsMask =
       oce-b-or acc (oce-b-bit cx)
     else acc)
 
--- oce-rec-onions: extracts onion count `[0..15]` from packed recipe Word
 oce-rec-onions : Word → Word
 oce-rec-onions rw = %wand rw #15
 
--- oce-rec-tomatoes: extracts tomato count `[0..15]` from packed recipe Word
 oce-rec-tomatoes : Word → Word
 oce-rec-tomatoes rw = %wand (%wshr rw #4) #15
 
--- oce-rec-time: extracts cook time `[0..4095]` from packed recipe Word
 oce-rec-time : Word → Word
 oce-rec-time rw = %wand (%wshr rw #8) #4095
 
--- oce-rec-val: extracts delivery reward `[0..65535]` from packed recipe Word
 oce-rec-val : Word → Word
 oce-rec-val rw = %wand (%wshr rw #20) #65535
 
--- oce-best-recipe: geometry-aware multi-recipe value-rate optimizer for pot `potPos`
 oce-best-recipe :
   List Word → Word → Word × Word → Word → Word →
   Word × Word → Word × Word → Word × Word →
@@ -425,40 +395,29 @@ oce-best-recipe buf nCells walk w oldDyn onionMask tomatoMask serveMask potPos h
                  rate  = %wdiv (%wmul val #100000) (oc-max2 #1 denom)
              in if %wlt (fst best) rate then (rate , rw) else best)
   in snd res
--- oce-pot-pos: extracts `cell_idx` (bits 0..7) from packed pot word `pw`
+
 oce-pot-pos : Word → Word
 oce-pot-pos pw = %wand pw #255
 
--- oce-pot-st: extracts `status` (bits 8..11: 0=empty, 1=idle, 2=cooking, 3=ready) from `pw`
 oce-pot-st : Word → Word
 oce-pot-st pw = %wand (%wshr pw #8) #15
 
--- oce-pot-onions: extracts onion count `[0..15]` (bits 12..15) from `pw`
 oce-pot-onions : Word → Word
 oce-pot-onions pw = %wand (%wshr pw #12) #15
 
--- oce-pot-tomatoes: extracts tomato count `[0..15]` (bits 16..19) from `pw`
 oce-pot-tomatoes : Word → Word
 oce-pot-tomatoes pw = %wand (%wshr pw #16) #15
 
--- oce-pot-rem: extracts remaining cook ticks `[0..4095]` (bits 20..31) from `pw`
 oce-pot-rem : Word → Word
 oce-pot-rem pw = %wand (%wshr pw #20) #4095
 
--- oce-pot-ctime: extracts active cook duration `[0..4095]` (bits 32..43) from `pw`
 oce-pot-ctime : Word → Word
 oce-pot-ctime pw = %wand (%wshr pw #32) #4095
 
--- oce-update-fiber: exact partner policy-fiber update (`knowledge-after` eq. 10.12, zero prior distribution)
--- Input `prevMeta`:
---   bits 0..3:  partner fiber `fib` (bit 0=SPCoopHX, bit 1=SPGreedyCounter, bit 2=SPGreedyNoCounter, bit 3=SPBoltzmannHuman; 0 -> init #15)
---   bits 4..7:  expected partner action (`0..5`, or `15` if none)
---   bits 8..15: `prevPartnerPos`
---   bits 16..19: `prevPartnerOri`
---   bits 20..23: `prevPartnerHeld` (0=none, 1=onion, 2=tomato, 3=dish, 4=soup)
---   bits 24..31: `sawCounterStreak`
---   bits 32..39: `standoffTicks`
---   bit  40:     `hasPrev` (`1` after tick 0)
+-- ============================================================================
+-- 3. PARTNER POLICY-FIBER CONTRACTION (`knowledge-after`) & NEXT-POSITION FIBER
+-- ============================================================================
+
 oce-update-fiber :
   Word → Word × Word → Word → Word × Word → Word × Word → Word × Word →
   Word × Word → Word × Word →
@@ -510,69 +469,130 @@ oce-update-fiber nCells walk w potsMask countersMask onionDispMask prevCntOnion 
            fib1     = oc-fiber-step fib0 matchHX usedCnt ignCnt
        in %wor fib1 (%wor (%wshl streak1 #24) (%wshl standoff #32))
 
--- oce-ghm-act: exact `GreedyHumanModel` policy action `[0..5]` for partner `pIdx` inside checked `.hypercubical`
+-- Classify pots by operational status into `(emptyOrPartPots, fullIdlePots, cookOrReadyPots)`:
+oce-classify-pots :
+  List Word → Word →
+  (Word × Word) × ((Word × Word) × (Word × Word))
+oce-classify-pots buf nPots =
+  let z = the ((Word × Word) × ((Word × Word) × (Word × Word))) (oce-b-empty , (oce-b-empty , oce-b-empty))
+  in %welimP (λ _ → (Word × Word) × ((Word × Word) × (Word × Word))) nPots z (λ k acc →
+       let pw   = oce-w64-at buf (%wadd #18 k)
+           st   = oce-pot-st pw
+           bPot = oce-b-bit (oce-pot-pos pw)
+           tot  = %wadd (oce-pot-onions pw) (oce-pot-tomatoes pw)
+           ep   = fst acc
+           fi   = fst (snd acc)
+           rc   = snd (snd acc)
+       in if %weq st #0 then (oce-b-or ep bPot , (fi , rc))
+          else if %weq st #1 then
+            if %wlt tot #3 then (oce-b-or ep bPot , (fi , rc))
+            else (ep , (oce-b-or fi bPot , rc))
+          else (ep , (fi , oce-b-or rc bPot)))
+
+-- Exact subgoal-responder action `[0..5]` parameterized by `usesCnt`:
 oce-ghm-act :
   List Word → Word → Word × Word → Word → Word →
   Word × Word → Word × Word → Word × Word → Word × Word →
   Word × Word → Word × Word → Word × Word → Word × Word →
   Word → Word → Word → Word → Word → Word → Word
-oce-ghm-act buf nCells walk w oldDyn onionDisp tomatoDisp dishDisp serveMask cntOnion cntTomato cntDish potsMask nPots pPos pOri pHeld otherHeld usesCnt =
-  let cmask       = oce-reach walk w pPos
-      coMask     = if %weq usesCnt #1 then cntOnion else oce-b-empty
-      ctMask     = if %weq usesCnt #1 then cntTomato else oce-b-empty
-      cdMask     = if %weq usesCnt #1 then cntDish else oce-b-empty
-      -- Classify pots from buffer slots `18..18+nPots-1`
-      emptyPots  = %welimP (λ _ → Word × Word) nPots oce-b-empty (λ k acc →
-                     let pw = oce-w64-at buf (%wadd #18 k)
-                     in if %weq (oce-pot-st pw) #0 then oce-b-or acc (oce-b-bit (oce-pot-pos pw)) else acc)
-      partPots   = %welimP (λ _ → Word × Word) nPots oce-b-empty (λ k acc →
-                     let pw  = oce-w64-at buf (%wadd #18 k)
-                         tot = %wadd (oce-pot-onions pw) (oce-pot-tomatoes pw)
-                     in if andB (%weq (oce-pot-st pw) #1) (%wlt tot #3) then oce-b-or acc (oce-b-bit (oce-pot-pos pw)) else acc)
-      fullIdle   = %welimP (λ _ → Word × Word) nPots oce-b-empty (λ k acc →
-                     let pw  = oce-w64-at buf (%wadd #18 k)
-                         tot = %wadd (oce-pot-onions pw) (oce-pot-tomatoes pw)
-                     in if andB (%weq (oce-pot-st pw) #1) (oce-le #3 tot) then oce-b-or acc (oce-b-bit (oce-pot-pos pw)) else acc)
-      cookPots   = %welimP (λ _ → Word × Word) nPots oce-b-empty (λ k acc →
-                     let pw = oce-w64-at buf (%wadd #18 k)
-                     in if %weq (oce-pot-st pw) #2 then oce-b-or acc (oce-b-bit (oce-pot-pos pw)) else acc)
-      readyPots  = %welimP (λ _ → Word × Word) nPots oce-b-empty (λ k acc →
-                     let pw = oce-w64-at buf (%wadd #18 k)
-                     in if %weq (oce-pot-st pw) #3 then oce-b-or acc (oce-b-bit (oce-pot-pos pw)) else acc)
-      rcPots     = oce-b-or readyPots cookPots
-      epPots     = oce-b-or emptyPots partPots
-      targets    =
+oce-ghm-act buf nCells walk w oldDyn onionDisp tomatoDisp dishDisp serveMask cntOnion cntTomato cntDish _ nPots pPos pOri pHeld otherHeld usesCnt =
+  let cmask    = oce-reach walk w pPos
+      coMask   = if %weq usesCnt #1 then cntOnion else oce-b-empty
+      ctMask   = if %weq usesCnt #1 then cntTomato else oce-b-empty
+      cdMask   = if %weq usesCnt #1 then cntDish else oce-b-empty
+      pCls     = oce-classify-pots buf nPots
+      epPots   = fst pCls
+      fullIdle = fst (snd pCls)
+      rcPots   = snd (snd pCls)
+      ingDisp  = oce-b-or onionDisp tomatoDisp
+      cntIng   = oce-b-or coMask ctMask
+      targets  =
         if %weq pHeld #0 then
           if andB (not (oce-b-is0 rcPots)) (not (%weq otherHeld #3)) then
             oce-b-or dishDisp cdMask
           else if andB (%weq oldDyn #0) (not (oce-b-is0 fullIdle)) then
             fullIdle
           else
-            oce-b-or onionDisp coMask
+            oce-b-or ingDisp cntIng
         else if orB (%weq pHeld #1) (%weq pHeld #2) then
           epPots
         else if %weq pHeld #3 then
           if not (oce-b-is0 rcPots) then rcPots else fullIdle
         else
           serveMask
-      near       = oce-nearest-feat nCells cmask w pPos pOri targets
-      bestFeat   = oce-cf-feat near
+      near     = oce-nearest-feat nCells cmask w pPos pOri targets
+      bestFeat = oce-cf-feat near
   in if %weq bestFeat #255 then #4
      else oce-best-first-act cmask w pPos pOri bestFeat #1
--- oce-mk-task: packs a pipeline CandidateTask into a single 64-bit Word:
---   bits  0..11: cost        (0..4095, idle=60, empty_slot=999)
---   bits 12..19: targetFeat  (0..127, 255=none/stay-at-po)
---   bit  20:     doInteract  (1=INTERACT at goal, 0=stand at goal)
---   bits 21..28: potSlot     (potPos*4 + slotIdx, 255=none)
---   bits 29..36: dishClaim   (potPos, 255=none)
---   bits 37..44: cookClaim   (potPos, 255=none)
---   bits 45..52: counterLock (counterPos, 255=none)
---   bit  53:     fillsIng    (1=fills empty hand with ingredient)
---   bit  54:     dropsIng    (1=empties held ingredient into pot/counter/bridge)
---   bits 55..59: kindCode    (0=idle, 1=deliver_soup, 2=scoop_soup, 3=start_cooking, 4=put_ing_pot, 5=other)
+
+-- Constructs the 128-bit Compatible Next-Position Fibers `(pCoreFiber , pFullFiber)` over ALL partner
+-- policies still compatible with observation-contracted `fib` (`Fib_o(y)`, Paper eq. 1.1 & eq. 10.10):
+--   • `pCoreFiber`: union of next cells from compatible subgoal-responder policies (`bit 1`, `bit 2`).
+--   • `pFullFiber`: adjoins `otherPos` (`STAY`/`INTERACT`/turn) plus every cardinal step from `otherPos`
+--     that strictly decreases geodesic distance toward any active kitchen target for `otherHeld` (`bit 3`).
+oce-partner-next-fiber :
+  List Word → Word → Word × Word → Word → Word →
+  Word × Word → Word × Word → Word × Word → Word × Word →
+  Word × Word → Word × Word → Word × Word → Word × Word →
+  Word → Word → Word → Word → Word → Word →
+  (Word × Word) × (Word × Word)
+oce-partner-next-fiber buf nCells walk w oldDyn onionDisp tomatoDisp dishDisp serveMask cntOnion cntTomato cntDish potsMask nPots otherPos otherOri otherHeld myHeld fib =
+  let actCnt  = oce-ghm-act buf nCells walk w oldDyn onionDisp tomatoDisp dishDisp serveMask cntOnion cntTomato cntDish potsMask nPots otherPos otherOri otherHeld myHeld #1
+      actNoC  = oce-ghm-act buf nCells walk w oldDyn onionDisp tomatoDisp dishDisp serveMask cntOnion cntTomato cntDish potsMask nPots otherPos otherOri otherHeld myHeld #0
+      posCnt  = fst (oce-step-po walk w (otherPos , otherOri) actCnt)
+      posNoC  = fst (oce-step-po walk w (otherPos , otherOri) actNoC)
+      f1      = if not (%weq (%wand fib #2) #0) then oce-b-bit posCnt else oce-b-empty
+      f2      = if not (%weq (%wand fib #4) #0) then oce-b-or f1 (oce-b-bit posNoC) else f1
+      coreFib = if oce-b-is0 f2 then oce-b-bit posNoC else f2
+  in if %weq (%wand fib #8) #0 then
+       (coreFib , coreFib)
+     else
+       let cmask    = oce-reach walk w otherPos
+           pCls     = oce-classify-pots buf nPots
+           epPots   = fst pCls
+           fullIdle = fst (snd pCls)
+           rcPots   = snd (snd pCls)
+           hTargets =
+             if %weq otherHeld #0 then
+               oce-b-or (oce-b-or onionDisp tomatoDisp)
+                 (oce-b-or (oce-b-or dishDisp fullIdle)
+                           (oce-b-or cntOnion (oce-b-or cntTomato cntDish)))
+             else if orB (%weq otherHeld #1) (%weq otherHeld #2) then
+               epPots
+             else if %weq otherHeld #3 then
+               oce-b-or rcPots fullIdle
+             else
+               serveMask
+           rTargets = oce-reach-feats nCells cmask w hTargets
+           dCur     = oce-min-icost-mask nCells cmask w otherPos otherOri rTargets
+           baseFull = oce-b-or coreFib (oce-b-bit otherPos)
+           fullFib  =
+             if %wlt #900 dCur then baseFull
+             else
+               %welimP (λ _ → Word × Word) #4 baseFull (λ dir accF →
+                 let npo  = oce-step-po walk w (otherPos , otherOri) dir
+                     npos = fst npo
+                     nori = snd npo
+                 in if %weq npos otherPos then accF
+                    else
+                      let dNxt = oce-min-icost-mask nCells cmask w npos nori rTargets
+                      in if %wlt dNxt dCur then oce-b-or accF (oce-b-bit npos) else accF)
+       in (coreFib , fullFib)
+
+-- O(1) 128-bit Universal Fiber-Safety Check (`SafeAt(y)` = `Π_{(p,e):Fib_o(y)} ¬Collide(me, p)`):
+oce-safe-over-fiber : Word → Word → Word → Word × Word → Bool
+oce-safe-over-fiber myPos otherPos myNextPos pFib =
+  let vertHit = oce-b-has pFib myNextPos
+      swapHit = andB (%weq myNextPos otherPos) (oce-b-has pFib myPos)
+  in not (orB vertHit swapHit)
+
+-- ============================================================================
+-- 4. MODULAR QUOTIENT-GRAPH MACRO-TRANSITION MAKESPAN SYNTHESIS
+-- ============================================================================
+
 oce-mk-task : Word → Word → Word → Word → Word → Word → Word → Word → Word → Word → Word
 oce-mk-task cost feat doInt potSlot dishClaim cookClaim cntLock fillsIng dropsIng kind =
-  let c = oc-min2 #4095 (oc-max2 #1 cost)
+  let c  = oc-min2 #4095 (oc-max2 #1 cost)
       w0 = %wor c (%wor (%wshl (%wand feat #255) #12) (%wshl (%wand doInt #1) #20))
       w1 = %wor (%wshl (%wand potSlot #255) #21) (%wor (%wshl (%wand dishClaim #255) #29) (%wshl (%wand cookClaim #255) #37))
       w2 = %wor (%wshl (%wand cntLock #255) #45) (%wor (%wshl (%wand fillsIng #1) #53) (%wor (%wshl (%wand dropsIng #1) #54) (%wshl (%wand kind #31) #55)))
@@ -611,7 +631,6 @@ oce-t-drops t = %wand (%wshr t #54) #1
 oce-t-kind : Word → Word
 oce-t-kind t = %wand (%wshr t #55) #31
 
--- Sorted 4-task candidate tuple `(t0, (t1, (t2, t3)))` ordered strictly by `oce-t-cost`:
 oce-cands4-ty : Type
 oce-cands4-ty = Word × (Word × (Word × Word))
 
@@ -620,11 +639,9 @@ oce-cands-empty =
   let e = oce-mk-task #999 #255 #0 #255 #255 #255 #255 #0 #0 #0
   in (e , (e , (e , e)))
 
--- Deduplication signature (ignores `cost`, compares `(feat, doInt, potSlot, dishClaim, cookClaim, cntLock, kind)`):
 oce-t-sig : Word → Word
 oce-t-sig t = %wshr t #12
 
--- Insert candidate `t` into sorted top-4 tuple `cs` (deduplicating identical task signatures):
 oce-ins-cand : Word → oce-cands4-ty → oce-cands4-ty
 oce-ins-cand t cs =
   let t0 = fst cs
@@ -639,7 +656,6 @@ oce-ins-cand t cs =
      else if %wlt (oce-t-cost t) (oce-t-cost t3) then (t0 , (t1 , (t2 , t)))
      else cs
 
--- Replace any unfilled `#999` slot with `oce-t-idle` (`cost = 60`):
 oce-fix-cand : Word → Word
 oce-fix-cand x = if %wlt #900 (oce-t-cost x) then oce-t-idle else x
 
@@ -654,7 +670,6 @@ oce-cand-at cs idx =
   else if %weq idx #2 then fst (snd (snd cs))
   else snd (snd (snd cs))
 
--- Bridge dish demand & ingredient deficit helpers:
 oce-bridge-needs-dish :
   List Word → Word → Word × Word → Word → Word →
   Word × Word → Word × Word → Word × Word → Word × Word →
@@ -662,12 +677,12 @@ oce-bridge-needs-dish :
 oce-bridge-needs-dish buf nCells walk w oldDyn onionMask tomatoMask serveMask cntDish nPots nRec otherHeld =
   let dishesNow   = %wadd (if %weq otherHeld #3 then #1 else #0) (oce-popcount nCells cntDish)
       activeSoups = %welimP (λ _ → Word) nPots #0 (λ k acc →
-        let pw  = oce-w64-at buf (%wadd #18 k)
-            st  = oce-pot-st pw
+        let pw   = oce-w64-at buf (%wadd #18 k)
+            st   = oce-pot-st pw
             pPos = oce-pot-pos pw
-            hO  = oce-pot-onions pw
-            hT  = oce-pot-tomatoes pw
-            tot = %wadd hO hT
+            hO   = oce-pot-onions pw
+            hT   = oce-pot-tomatoes pw
+            tot  = %wadd hO hT
         in if orB (%weq st #2) (%weq st #3) then %wadd acc #1
            else if %weq st #1 then
              let rw   = oce-best-recipe buf nCells walk w oldDyn onionMask tomatoMask serveMask pPos hO hT nRec
@@ -676,7 +691,6 @@ oce-bridge-needs-dish buf nCells walk w oldDyn onionMask tomatoMask serveMask cn
            else acc)
   in %wlt dishesNow activeSoups
 
--- Total remaining `(needOnion, needTomato)` across all empty/idle pots minus in-flight counter/partner items:
 oce-ing-deficit :
   List Word → Word → Word × Word → Word → Word →
   Word × Word → Word × Word → Word × Word →
@@ -706,7 +720,6 @@ oce-ing-deficit buf nCells walk w oldDyn onionMask tomatoMask serveMask cntOnion
       subT  = %wadd (if %weq otherHeld #2 then #1 else #0) (oce-popcount nCells cntTomato)
   in (oce-sub-sat (fst raw2) subO , oce-sub-sat (snd raw2) subT)
 
--- Total open ingredient slots across all empty/idle pots (used by Hand-Lock Freedom Invariant!):
 oce-open-pot-slots :
   List Word → Word → Word × Word → Word → Word →
   Word × Word → Word × Word → Word × Word → Word → Word → Word
@@ -724,7 +737,7 @@ oce-open-pot-slots buf nCells walk w oldDyn onionMask tomatoMask serveMask nPots
               if %weq st #0 then %wadd acc #3 else acc
             else
               %wadd acc (%wadd (oce-sub-sat (oce-rec-onions rw) hO) (oce-sub-sat (oce-rec-tomatoes rw) hT)))
--- oce-min-dish-cycle: minimum `f2f(dishSrc, pot) + min_f2f(pot, serve)` inside component `cmask`
+
 oce-min-dish-cycle : Word → Word × Word → Word → Word × Word → Word × Word → Word × Word → Word
 oce-min-dish-cycle nCells cmask w dishSrcs rPots rServes =
   if orB (oce-b-is0 dishSrcs) (orB (oce-b-is0 rPots) (oce-b-is0 rServes)) then #999
@@ -733,7 +746,6 @@ oce-min-dish-cycle nCells cmask w dishSrcs rPots rServes =
       oce-fold-bits nCells rPots bestD (λ p bestP →
         oc-min2 bestP (%wadd (oce-f2f-cost cmask w d p) (oce-min-f2f-mask nCells cmask w p rServes))))
 
--- oce-min-ing-rt: minimum `2 * f2f(ingDisp, pot)` inside component `cmask`
 oce-min-ing-rt : Word → Word × Word → Word → Word × Word → Word × Word → Word
 oce-min-ing-rt nCells cmask w ingDisp rPots =
   if orB (oce-b-is0 ingDisp) (oce-b-is0 rPots) then #999
@@ -742,25 +754,90 @@ oce-min-ing-rt nCells cmask w ingDisp rPots =
       oce-fold-bits nCells rPots bestD (λ p bestP →
         oc-min2 bestP (%wmul #2 (oce-f2f-cost cmask w d p))))
 
--- oce-best-src-for-pot: picks `src` in `sources` minimizing `icost(po, src) + f2f(src, pPos) - (3 if src in cntMask else 0)`
--- Returns `oce-pack-cf effCost bestSrc`.
+-- Counter pickup frees a shared buffer slot (`1` interaction saved vs dispenser + counter occupancy):
 oce-best-src-for-pot : Word → Word × Word → Word → Word → Word → Word → Word × Word → Word × Word → Word
 oce-best-src-for-pot nCells cmask w pos ori pPos sources cntMask =
   oce-fold-bits nCells sources (oce-pack-cf #999 #255) (λ src best →
     let raw   = %wadd (oce-icost cmask w pos ori src) (oce-f2f-cost cmask w src pPos)
-        score = if oce-b-has cntMask src then oce-sub-sat raw #3 else raw
+        score = if oce-b-has cntMask src then oce-sub-sat raw #2 else raw
     in if %wlt score (oce-cf-cost best) then oce-pack-cf score src else best)
 
--- oce-build-cands: full zero-hardcoding pipeline task synthesis for player `(pos, ori, held)` inside `.hypercubical`!
-oce-build-cands :
+-- Modular Transition Generator 1: Held Soup (`held == 4`) -> Serving Window or Disconnected Bridge
+oce-cands-held-soup :
+  Word → Word × Word → Word → Word → Word →
+  Word × Word → Word × Word → Word × Word → oce-cands4-ty
+oce-cands-held-soup nCells cmask w pos ori rServes sharedBr emptyRCnt =
+  if not (oce-b-is0 rServes) then
+    let nf = oce-nearest-feat nCells cmask w pos ori rServes
+        t  = oce-mk-task (oce-cf-cost nf) (oce-cf-feat nf) #1 #255 #255 #255 #255 #0 #0 #1
+    in oce-pad-cands (oce-ins-cand t oce-cands-empty)
+  else
+    let bEmp = oce-b-and sharedBr emptyRCnt
+        pool = if oce-b-is0 bEmp then emptyRCnt else bEmp
+        nf   = oce-nearest-feat nCells cmask w pos ori pool
+    in if %weq (oce-cf-feat nf) #255 then oce-pad-cands oce-cands-empty
+       else
+         let bx = oce-cf-feat nf
+             t  = oce-mk-task (oce-cf-cost nf) bx #1 #255 #255 #255 bx #0 #0 #5
+         in oce-pad-cands (oce-ins-cand t oce-cands-empty)
+
+-- Modular Transition Generator 2: Held Dish (`held == 3`) -> Exact Pot Completion Makespan or Bridge
+oce-cands-held-dish :
+  List Word → Word → Word × Word → Word × Word → Word → Word →
+  Word × Word → Word × Word → Word × Word → Word × Word → Word × Word → Word × Word →
+  Bool → Word → Word → Word → Word → Word → oce-cands4-ty
+oce-cands-held-dish buf nCells walk cmask w oldDyn onionDisp tomatoDisp serveMask rPots rServes sharedBr disconn brDishCnt emptyRCntLo emptyRCntHi nPots nRec =
+  -- Unpack `emptyRCnt` passed as two Words to stay flat:
+  let emptyRCnt = (emptyRCntLo , emptyRCntHi)
+      pos       = %wand oldDyn #255
+      ori       = %wand (%wshr oldDyn #8) #15
+      dyn       = %wand (%wshr oldDyn #16) #1
+  in if andB disconn (oce-b-is0 rPots) then
+       let c1 = if andB (not (%weq brDishCnt #255)) (oce-b-has emptyRCnt brDishCnt) then oce-b-bit brDishCnt else oce-b-and sharedBr emptyRCnt
+           nf = oce-nearest-feat nCells cmask w pos ori c1
+       in if %weq (oce-cf-feat nf) #255 then oce-pad-cands oce-cands-empty
+          else
+            let bx = oce-cf-feat nf
+                t  = oce-mk-task (oce-cf-cost nf) bx #1 #255 #255 #255 bx #0 #0 #5
+            in oce-pad-cands (oce-ins-cand t oce-cands-empty)
+     else
+       let csP = %welimP (λ _ → oce-cands4-ty) nPots oce-cands-empty (λ k cs →
+                   let pw     = oce-w64-at buf (%wadd #18 k)
+                       pPos   = oce-pot-pos pw
+                       st     = oce-pot-st pw
+                       totI   = %wadd (oce-pot-onions pw) (oce-pot-tomatoes pw)
+                       rem    = oce-pot-rem pw
+                       dP     = oce-icost cmask w pos ori pPos
+                       sAfter = if oce-b-is0 rServes then #4 else oce-min-f2f-mask nCells cmask w pPos rServes
+                   in if not (oce-b-has rPots pPos) then cs
+                      else if %weq st #3 then
+                        oce-ins-cand (oce-mk-task (%wadd dP sAfter) pPos #1 #255 pPos #255 #255 #0 #0 #2) cs
+                      else if %weq st #2 then
+                        oce-ins-cand (oce-mk-task (%wadd (oc-max2 dP (%wadd rem #1)) sAfter) pPos #0 #255 pPos #255 #255 #0 #0 #5) cs
+                      else if andB (%weq st #1) (%wlt #0 totI) then
+                        let rw   = oce-best-recipe buf nCells walk w dyn onionDisp tomatoDisp serveMask pPos (oce-pot-onions pw) (oce-pot-tomatoes pw) nRec
+                            ct   = if %weq rw #0 then #20 else oce-rec-time rw
+                            reqI = if %weq rw #0 then #3 else %wadd (oce-rec-onions rw) (oce-rec-tomatoes rw)
+                            remI = oce-sub-sat reqI totI
+                        in oce-ins-cand (oce-mk-task (%wadd (%wadd dP ct) (%wadd (%wmul remI #4) sAfter)) pPos #0 #255 pPos #255 #255 #0 #0 #5) cs
+                      else cs)
+           csF = if andB (%wlt #900 (oce-t-cost (fst csP))) (not (oce-b-is0 emptyRCnt)) then
+                   let nf = oce-nearest-feat nCells cmask w pos ori emptyRCnt
+                       cx = oce-cf-feat nf
+                   in oce-ins-cand (oce-mk-task (%wadd (oce-cf-cost nf) #8) cx #1 #255 #255 #255 cx #0 #0 #5) csP
+                 else csP
+       in oce-pad-cands csF
+
+-- Modular Quotient-Graph Macro-Transition Synthesizer (`oce-macro-cands`):
+oce-macro-cands :
   List Word → Word → Word × Word → Word → Word → Word →
   Word × Word → Word × Word → Word × Word → Word × Word → Word × Word → Word × Word →
   Word × Word → Word × Word → Word × Word → Word × Word →
   Word → Word →
   Word → Word → Word → Word → Word → Word →
   Word → Word → oce-cands4-ty
-oce-build-cands buf nCells walk w oldDyn ticksLeft potsMask onionDisp tomatoDisp dishDisp serveMask countersMask cntOnion cntTomato cntDish cntSoup nPots nRec pos ori held otherPos otherOri otherHeld coopHX partnerUsesCnt =
-  let cmask        = oce-reach walk w pos
+oce-macro-cands buf nCells walk w oldDyn ticksLeft potsMask onionDisp tomatoDisp dishDisp serveMask countersMask cntOnion cntTomato cntDish cntSoup nPots nRec pos ori held otherPos otherOri otherHeld coopHX partnerUsesCnt =
+  let cmask       = oce-reach walk w pos
       otherComp   = oce-reach walk w otherPos
       disconn     = oce-b-is0 (oce-b-and cmask otherComp)
       rPots       = oce-reach-feats nCells cmask w potsMask
@@ -811,83 +888,38 @@ oce-build-cands buf nCells walk w oldDyn ticksLeft potsMask onionDisp tomatoDisp
                              (andB (%weq hO (oce-rec-onions rw)) (%weq hT (oce-rec-tomatoes rw)))))))
       dishInFlight = orB (oce-le #3 held) (andB (oce-le #3 otherHeld) (not (oce-b-is0 rPots)))
   in
-  -- CASE 1: Holding finished soup (`held == 4`)
   if %weq held #4 then
-    if not (oce-b-is0 rServes) then
-      let nf = oce-nearest-feat nCells cmask w pos ori rServes
-          t  = oce-mk-task (oce-cf-cost nf) (oce-cf-feat nf) #1 #255 #255 #255 #255 #0 #0 #1
-      in oce-pad-cands (oce-ins-cand t oce-cands-empty)
-    else
-      let bEmp = oce-b-and sharedBr emptyRCnt
-          pool = if oce-b-is0 bEmp then emptyRCnt else bEmp
-          nf   = oce-nearest-feat nCells cmask w pos ori pool
-      in if %weq (oce-cf-feat nf) #255 then oce-pad-cands oce-cands-empty
-         else
-           let bx = oce-cf-feat nf
-               t  = oce-mk-task (oce-cf-cost nf) bx #1 #255 #255 #255 bx #0 #0 #5
-           in oce-pad-cands (oce-ins-cand t oce-cands-empty)
-
-  -- CASE 2: Holding dish (`held == 3`)
+    oce-cands-held-soup nCells cmask w pos ori rServes sharedBr emptyRCnt
   else if %weq held #3 then
-    if andB disconn (oce-b-is0 rPots) then
-      let c1 = if andB (not (%weq brDishCnt #255)) (oce-b-has emptyRCnt brDishCnt) then oce-b-bit brDishCnt else oce-b-and sharedBr emptyRCnt
-          nf = oce-nearest-feat nCells cmask w pos ori c1
-      in if %weq (oce-cf-feat nf) #255 then oce-pad-cands oce-cands-empty
-         else
-           let bx = oce-cf-feat nf
-               t  = oce-mk-task (oce-cf-cost nf) bx #1 #255 #255 #255 bx #0 #0 #5
-           in oce-pad-cands (oce-ins-cand t oce-cands-empty)
-    else
-      let csP = %welimP (λ _ → oce-cands4-ty) nPots oce-cands-empty (λ k cs →
-                  let pw     = oce-w64-at buf (%wadd #18 k)
-                      pPos   = oce-pot-pos pw
-                      st     = oce-pot-st pw
-                      totI   = %wadd (oce-pot-onions pw) (oce-pot-tomatoes pw)
-                      rem    = oce-pot-rem pw
-                      dP     = oce-icost cmask w pos ori pPos
-                      sAfter = if oce-b-is0 rServes then #4 else oce-min-f2f-mask nCells cmask w pPos rServes
-                  in if not (oce-b-has rPots pPos) then cs
-                     else if %weq st #3 then
-                       oce-ins-cand (oce-mk-task (%wadd dP sAfter) pPos #1 #255 pPos #255 #255 #0 #0 #2) cs
-                     else if %weq st #2 then
-                       oce-ins-cand (oce-mk-task (%wadd (oc-max2 dP (%wadd rem #1)) sAfter) pPos #0 #255 pPos #255 #255 #0 #0 #5) cs
-                     else if andB (%weq st #1) (%wlt #0 totI) then
-                       let rw = oce-best-recipe buf nCells walk w oldDyn onionDisp tomatoDisp serveMask pPos (oce-pot-onions pw) (oce-pot-tomatoes pw) nRec
-                           ct = if %weq rw #0 then #20 else oce-rec-time rw
-                       in oce-ins-cand (oce-mk-task (%wadd (%wadd dP ct) (%wadd #8 sAfter)) pPos #0 #255 pPos #255 #255 #0 #0 #5) cs
-                     else cs)
-          csF = if andB (%wlt #900 (oce-t-cost (fst csP))) (not (oce-b-is0 emptyRCnt)) then
-                  let nf = oce-nearest-feat nCells cmask w pos ori emptyRCnt
-                      cx = oce-cf-feat nf
-                  in oce-ins-cand (oce-mk-task (%wadd (oce-cf-cost nf) #12) cx #1 #255 #255 #255 cx #0 #0 #5) csP
-                else csP
-      in oce-pad-cands csF
-
-  -- CASE 3: Holding ingredient (`held == 1` onion or `held == 2` tomato)
+    let packedPoDyn = %wor (%wand pos #255) (%wor (%wshl (%wand ori #15) #8) (%wshl (%wand oldDyn #1) #16))
+    in oce-cands-held-dish buf nCells walk cmask w packedPoDyn onionDisp tomatoDisp serveMask rPots rServes sharedBr disconn brDishCnt (fst emptyRCnt) (snd emptyRCnt) nPots nRec
   else if orB (%weq held #1) (%weq held #2) then
+    -- Held Ingredient (`held == 1` onion or `held == 2` tomato): exact pot-slot makespan + two-sided relay
     let cs0 = %welimP (λ _ → oce-cands4-ty) nPots oce-cands-empty (λ k cs →
-                let pw     = oce-w64-at buf (%wadd #18 k)
-                    pPos   = oce-pot-pos pw
-                    st     = oce-pot-st pw
-                    hO     = oce-pot-onions pw
-                    hT     = oce-pot-tomatoes pw
-                    totI   = %wadd hO hT
+                let pw   = oce-w64-at buf (%wadd #18 k)
+                    pPos = oce-pot-pos pw
+                    st   = oce-pot-st pw
+                    hO   = oce-pot-onions pw
+                    hT   = oce-pot-tomatoes pw
+                    totI = %wadd hO hT
                 in if orB (not (oce-b-has rPots pPos)) (oce-le #2 st) then cs
                    else
                      let rw = oce-best-recipe buf nCells walk w oldDyn onionDisp tomatoDisp serveMask pPos hO hT nRec
                      in if %weq rw #0 then cs
                         else
                           let needH  = if %weq held #1 then oce-sub-sat (oce-rec-onions rw) hO else oce-sub-sat (oce-rec-tomatoes rw) hT
+                              reqTot = %wadd (oce-rec-onions rw) (oce-rec-tomatoes rw)
+                              remAft = oce-sub-sat (oce-sub-sat reqTot totI) #1
                               ctime  = oce-rec-time rw
                               sAfter = if oce-b-is0 rServes then #5 else oce-min-f2f-mask nCells cmask w pPos rServes
                               dP     = oce-icost cmask w pos ori pPos
                           in if %weq needH #0 then cs
                              else if %wlt (%wadd ticksLeft #1) (%wadd (%wadd dP ctime) sAfter) then cs
                              else
-                               let fBonus = %wadd (%wmul #4 totI) (if %weq k #0 then #1 else #0)
-                                   effC   = oc-max2 #1 (oce-sub-sat (%wadd dP #10) fBonus)
-                                   slot0  = %wadd (%wmul pPos #4) totI
-                                   csA    = oce-ins-cand (oce-mk-task effC pPos #1 slot0 #255 #255 #255 #0 #1 #4) cs
+                               -- Exact remaining pot-fill makespan: `dP + remAfterThis * minIngRt_step`:
+                               let effC  = oc-max2 #1 (%wadd dP (%wadd (%wmul remAft #4) (if %weq k #0 then #0 else #1)))
+                                   slot0 = %wadd (%wmul pPos #4) totI
+                                   csA   = oce-ins-cand (oce-mk-task effC pPos #1 slot0 #255 #255 #255 #0 #1 #4) cs
                                in if oce-le #2 needH then
                                     oce-ins-cand (oce-mk-task (%wadd effC #1) pPos #1 (%wadd slot0 #1) #255 #255 #255 #0 #1 #4) csA
                                   else csA)
@@ -898,7 +930,7 @@ oce-build-cands buf nCells walk w oldDyn ticksLeft potsMask onionDisp tomatoDisp
                           oce-b-bit brDishCnt
                         else cIng0
              csB      = oce-fold-bits {oce-cands4-ty} nCells cIng cs0 (λ bx acc →
-                          oce-ins-cand (oce-mk-task (%wadd (oce-icost cmask w pos ori bx) #2) bx #1 #255 #255 #255 bx #0 #1 #5) acc)
+                          oce-ins-cand (oce-mk-task (%wadd (oce-icost cmask w pos ori bx) #1) bx #1 #255 #255 #255 bx #0 #1 #5) acc)
          in oce-pad-cands csB
        else
          let canRelay = orB (%weq coopHX #1) (%weq partnerUsesCnt #1)
@@ -909,7 +941,7 @@ oce-build-cands buf nCells walk w oldDyn ticksLeft potsMask onionDisp tomatoDisp
                             in if andB (oce-le (%wadd rxPotD #4) myPotD)
                                   (andB (oce-le otherPotD (%wadd rxPotD #4))
                                         (%wlt (%wadd (%wadd cRx rxPotD) #1) myPotD)) then
-                                 oce-ins-cand (oce-mk-task (%wadd (%wadd cRx rxPotD) #4) rx #1 #255 #255 #255 rx #0 #1 #5) acc
+                                 oce-ins-cand (oce-mk-task (%wadd (%wadd cRx rxPotD) #2) rx #1 #255 #255 #255 rx #0 #1 #5) acc
                                else acc)
                         else cs0
              noPotTgt = %wlt #900 (oce-t-cost (fst cs0))
@@ -921,26 +953,25 @@ oce-build-cands buf nCells walk w oldDyn ticksLeft potsMask onionDisp tomatoDisp
              cs3      = if andB noPotTgt (not (oce-b-is0 rPots)) then
                           let stagedCnt = oce-popcount nCells rCntIng
                               empPrest  = oce-b-and prestMask emptyRCnt
-                              cs3a      = if andB dishInFlight (andB (%wlt stagedCnt #2) (andB (%wlt #32 ticksLeft) (not (oce-b-is0 empPrest)))) then
+                              cs3a      = if andB dishInFlight (andB (%wlt stagedCnt #2) (andB (%wlt #30 ticksLeft) (not (oce-b-is0 empPrest)))) then
                                             let nf = oce-nearest-feat nCells cmask w pos ori empPrest
                                                 px = oce-cf-feat nf
-                                            in oce-ins-cand (oce-mk-task (%wadd (oce-cf-cost nf) #14) px #1 #255 #255 #255 px #0 #1 #5) cs2
+                                                dPotPx = oce-min-f2f-mask nCells cmask w px rPots
+                                            in oce-ins-cand (oce-mk-task (%wadd (oce-cf-cost nf) (%wmul #2 dPotPx)) px #1 #255 #255 #255 px #0 #1 #5) cs2
                                           else cs2
                               bestWait  = %welimP (λ _ → Word) nPots (oce-pack-cf #9999 #255) (λ k bp →
                                             let pw   = oce-w64-at buf (%wadd #18 k)
                                                 pPos = oce-pot-pos pw
                                                 rem  = if %weq (oce-pot-st pw) #2 then oce-pot-rem pw else #0
-                                                sc   = %wadd (%wmul rem #32) (oce-icost cmask w pos ori pPos)
+                                                sc   = %wadd (%wmul rem #16) (oce-icost cmask w pos ori pPos)
                                             in if andB (oce-b-has rPots pPos) (%wlt sc (oce-cf-cost bp)) then oce-pack-cf sc pPos else bp)
                               wp        = oce-cf-feat bestWait
                           in if %weq wp #255 then cs3a
-                             else oce-ins-cand (oce-mk-task (%wadd (oce-icost cmask w pos ori wp) #20) wp #0 #255 #255 #255 #255 #0 #0 #5) cs3a
+                             else oce-ins-cand (oce-mk-task (%wadd (oce-icost cmask w pos ori wp) #16) wp #0 #255 #255 #255 #255 #0 #0 #5) cs3a
                         else cs2
          in oce-pad-cands cs3
-
-  -- CASE 4: Empty-handed (`held == 0`)
   else
-    -- 4a. Start cooking any full idle pot (`oldDyn == 0`)
+    -- Empty-Handed (`held == 0`): exact quotient-graph cycle synthesis
     let cs0 = if %weq oldDyn #1 then oce-cands-empty
               else %welimP (λ _ → oce-cands4-ty) nPots oce-cands-empty (λ k cs →
                      let pw   = oce-w64-at buf (%wadd #18 k)
@@ -954,32 +985,33 @@ oce-build-cands buf nCells walk w oldDyn ticksLeft potsMask onionDisp tomatoDisp
                              (andB (%weq hO (oce-rec-onions rw)) (%weq hT (oce-rec-tomatoes rw))))) then
                           oce-ins-cand (oce-mk-task (oce-icost cmask w pos ori pPos) pPos #1 #255 #255 pPos #255 #0 #0 #3) cs
                         else cs)
-        -- 4b. Pick up a cooked soup staged on a reachable counter
         cs1 = if oce-b-is0 rServes then cs0
               else oce-fold-bits {oce-cands4-ty} nCells rCntSoup cs0 (λ cx acc →
                      let cPick = %wadd (oce-icost cmask w pos ori cx) (oce-min-f2f-mask nCells cmask w cx rServes)
                      in oce-ins-cand (oce-mk-task cPick cx #1 #255 #255 #255 cx #0 #0 #5) acc)
     in
-    -- 4c. Disconnected Pure Supplier Room (no pots in `cmask`)
     if andB disconn (oce-b-is0 rPots) then
       let needDish = oce-bridge-needs-dish buf nCells walk w oldDyn onionDisp tomatoDisp serveMask cntDish nPots nRec otherHeld
           empBr    = oce-b-and sharedBr emptyRCnt
           csD      = if andB needDish (andB (not (oce-b-is0 rDishes)) (not (oce-b-is0 empBr))) then
-                       let nf = oce-nearest-feat nCells cmask w pos ori rDishes
-                       in oce-ins-cand (oce-mk-task (%wadd (oce-cf-cost nf) #2) (oce-cf-feat nf) #1 #255 #255 #255 #255 #0 #0 #5) cs1
+                       let nf  = oce-nearest-feat nCells cmask w pos ori rDishes
+                           dBr = oce-min-f2f-mask nCells cmask w (oce-cf-feat nf) empBr
+                       in oce-ins-cand (oce-mk-task (%wadd (oce-cf-cost nf) dBr) (oce-cf-feat nf) #1 #255 #255 #255 #255 #0 #0 #5) cs1
                      else cs1
           def      = oce-ing-deficit buf nCells walk w oldDyn onionDisp tomatoDisp serveMask cntOnion cntTomato nPots nRec otherHeld
           csO      = if andB (%wlt #0 (fst def)) (andB (not (oce-b-is0 rOnions)) (not (oce-b-is0 empBr))) then
-                       let nf = oce-nearest-feat nCells cmask w pos ori rOnions
-                       in oce-ins-cand (oce-mk-task (%wadd (oce-cf-cost nf) #4) (oce-cf-feat nf) #1 #255 #255 #255 #255 #0 #0 #5) csD
+                       let nf  = oce-nearest-feat nCells cmask w pos ori rOnions
+                           dBr = oce-min-f2f-mask nCells cmask w (oce-cf-feat nf) empBr
+                       in oce-ins-cand (oce-mk-task (%wadd (oce-cf-cost nf) dBr) (oce-cf-feat nf) #1 #255 #255 #255 #255 #0 #0 #5) csD
                      else csD
           csT      = if andB (%wlt #0 (snd def)) (andB (not (oce-b-is0 rTomatoes)) (not (oce-b-is0 empBr))) then
-                       let nf = oce-nearest-feat nCells cmask w pos ori rTomatoes
-                       in oce-ins-cand (oce-mk-task (%wadd (oce-cf-cost nf) #4) (oce-cf-feat nf) #1 #255 #255 #255 #255 #0 #0 #5) csO
+                       let nf  = oce-nearest-feat nCells cmask w pos ori rTomatoes
+                           dBr = oce-min-f2f-mask nCells cmask w (oce-cf-feat nf) empBr
+                       in oce-ins-cand (oce-mk-task (%wadd (oce-cf-cost nf) dBr) (oce-cf-feat nf) #1 #255 #255 #255 #255 #0 #0 #5) csO
                      else csO
       in oce-pad-cands csT
     else
-      -- 4d. Exact Ricardian Comparative Advantage `(myDish + otherIng) vs (otherDish + myIng)`!
+      -- Exact Ricardian Comparative-Advantage Differential `ricDelta = |(myDish + otherIng) - (otherDish + myIng)|`:
       let dishSrcs     = oce-b-or rDishes rCntDish
           oDishes      = oce-reach-feats nCells otherComp w dishDisp
           oServes      = oce-reach-feats nCells otherComp w serveMask
@@ -990,10 +1022,11 @@ oce-build-cands buf nCells walk w oldDyn ticksLeft potsMask onionDisp tomatoDisp
           otherIngRt   = oce-min-ing-rt nCells otherComp w oIngs oPots
           lhsRic       = %wadd myDishCyc otherIngRt
           rhsRic       = %wadd otherDishCyc myIngRt
-          partSpecSrv  = andB (%weq coopHX #1) (andB (oce-le (%wadd rhsRic #4) lhsRic) (andB (not (oce-b-is0 oDishes)) (not (oce-b-is0 oServes))))
-          partSpecLoad = andB (%weq coopHX #1) (andB (oce-le (%wadd lhsRic #4) rhsRic) (andB (not (oce-b-is0 rDishes)) (not (oce-b-is0 rServes))))
+          advSrvGap    = oce-sub-sat lhsRic rhsRic
+          advLoadGap   = oce-sub-sat rhsRic lhsRic
+          partSpecSrv  = andB (%weq coopHX #1) (andB (oce-le #4 advSrvGap) (andB (not (oce-b-is0 oDishes)) (not (oce-b-is0 oServes))))
+          partSpecLoad = andB (%weq coopHX #1) (andB (oce-le #4 advLoadGap) (andB (not (oce-b-is0 rDishes)) (not (oce-b-is0 rServes))))
           otherCovPot  = andB (%weq otherHeld #3) (not (oce-b-is0 oPots))
-          -- Find top-2 candidate dish pots sorted by remaining ticks `(remT, potPos)`:
           top2Pots     = %welimP (λ _ → Word × Word) nPots (the (Word × Word) (oce-pack-cf #9999 #255 , oce-pack-cf #9999 #255)) (λ k acc →
                            let pw   = oce-w64-at buf (%wadd #18 k)
                                pPos = oce-pot-pos pw
@@ -1009,9 +1042,9 @@ oce-build-cands buf nCells walk w oldDyn ticksLeft potsMask onionDisp tomatoDisp
                                  else if %weq st #3 then oce-pack-cf #0 pPos
                                  else if %weq st #2 then oce-pack-cf (oce-pot-rem pw) pPos
                                  else if andB (%weq st #1) (andB (not (%weq rw #0)) (andB (oce-le (oce-sub-sat reqI totI) #1) (orB (%weq otherHeld #1) (%weq otherHeld #2)))) then
-                                   oce-pack-cf (%wadd ct #3) pPos
+                                   oce-pack-cf (%wadd ct (oce-sub-sat reqI totI)) pPos
                                  else if andB partSpecLoad (%wlt #0 totI) then
-                                   oce-pack-cf (%wadd ct #4) pPos
+                                   oce-pack-cf (%wadd ct (oce-sub-sat reqI totI)) pPos
                                  else oce-pack-cf #9999 #255
                            in if %wlt (oce-cf-cost cand) (oce-cf-cost (fst acc)) then the (Word × Word) (cand , fst acc)
                               else if %wlt (oce-cf-cost cand) (oce-cf-cost (snd acc)) then the (Word × Word) (fst acc , cand)
@@ -1035,18 +1068,17 @@ oce-build-cands buf nCells walk w oldDyn ticksLeft potsMask onionDisp tomatoDisp
                                 in orB fAcc (andB (not (%weq p2 pPos)) (andB (oce-b-has rPots p2) (%wlt (oce-pot-st pw2) #2))))
                      effRem = if oFree then remT else oc-min2 remT (%wadd cToP #2)
                      cyc0   = %wadd (oc-max2 cToP (%wadd effRem #1)) cPToS
-                     cyc    = if partSpecSrv then %wadd cyc0 #22 else cyc0
+                     -- Comparative-advantage opportunity cost is the exact geometric cycle differential `advSrvGap`:
+                     cyc    = if partSpecSrv then %wadd cyc0 advSrvGap else cyc0
                      cLock  = if oce-b-has rCntDish dSrc then dSrc else #255
                  in oce-ins-cand (oce-mk-task cyc dSrc #1 #255 pPos #255 cLock #0 #0 #5) csAcc
           )
           cs2 = addDishPot dpB (addDishPot dpA cs1)
-          -- 4e. Await relay pickup when on pot-side of relay layout and counters currently hold no ingredient
           cs3 = if andB (%weq coopHX #1) (andB (not (oce-b-is0 relayMask)) (andB (oce-le (%wadd myPotD #3) otherPotD) (oce-b-is0 rCntIng))) then
                   let nf = oce-nearest-feat nCells cmask w pos ori relayMask
                   in if %weq (oce-cf-feat nf) #255 then cs2
-                     else oce-ins-cand (oce-mk-task (%wadd (oce-cf-cost nf) #4) (oce-cf-feat nf) #0 #255 #255 #255 #255 #0 #0 #5) cs2
+                     else oce-ins-cand (oce-mk-task (%wadd (oce-cf-cost nf) myPotD) (oce-cf-feat nf) #0 #255 #255 #255 #255 #0 #0 #5) cs2
                 else cs2
-          -- Valid pot-side counter ingredient sources (`disconn || myPotD <= counterBestPotCost + 3`):
           validCntO = oce-fold-bits {Word × Word} nCells rCntOnion oce-b-empty (λ cx acc →
                         if orB disconn (oce-le myPotD (%wadd (oce-counter-pot-cost nCells walk w cx potsMask) #3)) then
                           oce-b-or acc (oce-b-bit cx)
@@ -1057,14 +1089,13 @@ oce-build-cands buf nCells walk w oldDyn ticksLeft potsMask onionDisp tomatoDisp
                         else acc)
           srcsO     = oce-b-or rOnions validCntO
           srcsT     = oce-b-or rTomatoes validCntT
-          -- Fetch needed onion/tomato for active/empty pots:
           cs4 = %welimP (λ _ → oce-cands4-ty) nPots cs3 (λ k csAcc →
-                  let pw     = oce-w64-at buf (%wadd #18 k)
-                      pPos   = oce-pot-pos pw
-                      st     = oce-pot-st pw
-                      hO     = oce-pot-onions pw
-                      hT     = oce-pot-tomatoes pw
-                      totI   = %wadd hO hT
+                  let pw   = oce-w64-at buf (%wadd #18 k)
+                      pPos = oce-pot-pos pw
+                      st   = oce-pot-st pw
+                      hO   = oce-pot-onions pw
+                      hT   = oce-pot-tomatoes pw
+                      totI = %wadd hO hT
                   in if orB (not (oce-b-has rPots pPos)) (oce-le #2 st) then csAcc
                      else
                        let rw = oce-best-recipe buf nCells walk w oldDyn onionDisp tomatoDisp serveMask pPos hO hT nRec
@@ -1074,39 +1105,39 @@ oce-build-cands buf nCells walk w oldDyn ticksLeft potsMask onionDisp tomatoDisp
                                 sAfter = if oce-b-is0 rServes then #5 else oce-min-f2f-mask nCells cmask w pPos rServes
                                 needO  = oce-sub-sat (oce-rec-onions rw) hO
                                 needT  = oce-sub-sat (oce-rec-tomatoes rw) hT
+                                remTot = %wadd needO needT
                             in if %wlt ticksLeft (%wadd (%wadd ctime sAfter) #3) then csAcc
-                               else if %weq (%wadd needO needT) #0 then csAcc
+                               else if %weq remTot #0 then csAcc
                                else
-                                 let fBonus = %wadd (%wmul #4 totI) (if %weq k #0 then #1 else #0)
-                                     addIng = the (Word → Word → Word × Word → Word × Word → Word → oce-cands4-ty → oce-cands4-ty) (λ ingCode cnt srcs cntMask baseSlot accI →
+                                 let addIng = the (Word → Word → Word × Word → Word × Word → Word → oce-cands4-ty → oce-cands4-ty) (λ ingCode cnt srcs cntMask baseSlot accI →
                                        if orB (%weq cnt #0) (oce-b-is0 srcs) then accI
                                        else
-                                         let spk    = oce-best-src-for-pot nCells cmask w pos ori pPos srcs cntMask
-                                             bSrc   = oce-cf-feat spk
-                                             rawC   = %wadd (oce-icost cmask w pos ori bSrc) (oce-f2f-cost cmask w bSrc pPos)
-                                             spPen  = if andB partSpecLoad (not (oce-b-has cntMask bSrc)) then #14 else #0
-                                             cycC   = oc-max2 #1 (oce-sub-sat (%wadd (%wadd rawC #6) spPen) fBonus)
-                                             effSl  = if andB (%weq coopHX #0) (%weq otherHeld ingCode) then oce-sub-sat cnt #1 else cnt
-                                             nEmit  = oc-min2 #2 (if %weq coopHX #1 then oc-max2 #1 effSl else effSl)
-                                             cLock  = if oce-b-has cntMask bSrc then bSrc else #255
-                                             ps0    = %wadd (%wmul pPos #4) baseSlot
-                                             acc1   = if oce-le #1 nEmit then
-                                                        oce-ins-cand (oce-mk-task cycC bSrc #1 ps0 #255 #255 cLock #1 #0 #5) accI
-                                                      else accI
+                                         let spk   = oce-best-src-for-pot nCells cmask w pos ori pPos srcs cntMask
+                                             bSrc  = oce-cf-feat spk
+                                             rawC  = oce-cf-cost spk
+                                             -- Opportunity cost when seat specializes in serving is exact `advLoadGap`:
+                                             spPen = if andB partSpecLoad (not (oce-b-has cntMask bSrc)) then advLoadGap else #0
+                                             -- Remaining ingredients on this pot favor completing open pots before starting empty ones:
+                                             cycC  = oc-max2 #1 (%wadd (%wadd rawC spPen) (%wadd (%wmul (oce-sub-sat remTot #1) #2) (if %weq k #0 then #0 else #1)))
+                                             effSl = if andB (%weq coopHX #0) (%weq otherHeld ingCode) then oce-sub-sat cnt #1 else cnt
+                                             nEmit = oc-min2 #2 (if %weq coopHX #1 then oc-max2 #1 effSl else effSl)
+                                             cLock = if oce-b-has cntMask bSrc then bSrc else #255
+                                             ps0   = %wadd (%wmul pPos #4) baseSlot
+                                             acc1  = if oce-le #1 nEmit then
+                                                       oce-ins-cand (oce-mk-task cycC bSrc #1 ps0 #255 #255 cLock #1 #0 #5) accI
+                                                     else accI
                                          in if oce-le #2 nEmit then
                                               oce-ins-cand (oce-mk-task (%wadd cycC #1) bSrc #1 (%wadd ps0 #1) #255 #255 cLock #1 #0 #5) acc1
                                             else acc1
                                      )
                                      csO1 = addIng #1 needO srcsO rCntOnion totI csAcc
                                  in addIng #2 needT srcsT rCntTomato (%wadd totI needO) csO1)
-          -- Specialist fast server prefetches dish right away when pots are empty:
           noCandDish = %weq (oce-cf-feat (fst top2Pots)) #255
           cs5 = if andB partSpecLoad (andB noCandDish (andB (not (oce-b-is0 rDishes)) (not (oce-b-is0 rPots)))) then
                   let nf  = oce-nearest-feat nCells cmask w pos ori rDishes
                       p0r = oce-cf-feat (oce-nearest-feat nCells cmask w pos ori rPots)
-                  in oce-ins-cand (oce-mk-task (%wadd (oce-cf-cost nf) #5) (oce-cf-feat nf) #1 #255 p0r #255 #255 #0 #0 #5) cs4
+                  in oce-ins-cand (oce-mk-task (%wadd (oce-cf-cost nf) (oce-f2f-cost cmask w (oce-cf-feat nf) p0r)) (oce-cf-feat nf) #1 #255 p0r #255 #255 #0 #0 #5) cs4
                 else cs4
-          -- 4f. Connected Relay Supplier (strictly from dispenser-side when partner is on pot-side):
           canRelay = orB (%weq coopHX #1) (%weq partnerUsesCnt #1)
           empRel   = oce-fold-bits {Word × Word} nCells (oce-b-and relayMask emptyRCnt) oce-b-empty (λ rx acc →
                        let rxPotD = oce-counter-pot-cost nCells walk w rx potsMask
@@ -1129,24 +1160,40 @@ oce-build-cands buf nCells walk w oldDyn ticksLeft potsMask onionDisp tomatoDisp
                        in oce-ins-cand (oce-mk-task cyc bd #1 #255 #255 #255 rx #1 #0 #5) c6a
                      else c6a
                 else cs5
-          -- 4g. Safe Prefetch:
-          canPref = andB (%wlt #28 ticksLeft)
-                     (andB (not anyNeedStart)
-                      (andB (not partSpecLoad)
-                       (andB (orB (not anyNeedDish) (orB dishInFlight (andB (%weq coopHX #1) (not (oce-b-is0 rDishes)))))
-                             (orB (%weq coopHX #1) (orB (%weq otherHeld #3) (not anyNeedDish))))))
-          cs7 = if andB canPref (andB (%wlt #900 (oce-t-cost (snd (snd (snd cs6))))) (not (oce-b-is0 rPots))) then
+          -- Next-cycle ingredient staging when all current pots are cooking, bounded below by earliest pot-clear time:
+          minCookServe = %wadd #20 (if oce-b-is0 rServes then #6 else oce-min-f2f-mask nCells cmask w pos rServes)
+          minPotClear  = %welimP (λ _ → Word) nPots #999 (λ k bestR →
+                           let pw   = oce-w64-at buf (%wadd #18 k)
+                               pPos = oce-pot-pos pw
+                               st   = oce-pot-st pw
+                           in if not (oce-b-has rPots pPos) then bestR
+                              else if %weq st #3 then #0
+                              else if %weq st #2 then oc-min2 bestR (oce-pot-rem pw)
+                              else bestR)
+          canStageNext = andB (%wlt minCookServe ticksLeft)
+                           (andB (not anyNeedStart)
+                            (andB (not partSpecLoad)
+                             (andB (oce-b-is0 rCntIng)
+                              (andB (orB (not anyNeedDish) (orB dishInFlight (andB (%weq coopHX #1) (andB (not disconn) (not (oce-b-is0 oDishes))))))
+                                    (orB (andB (%weq coopHX #1) (not disconn)) (orB (%weq otherHeld #3) (not anyNeedDish)))))))
+          cs7 = if andB canStageNext (andB (%wlt #900 (oce-t-cost (snd (snd (snd cs6))))) (not (oce-b-is0 rPots))) then
                   let p0r   = oce-cf-feat (oce-nearest-feat nCells cmask w pos ori rPots)
                       rw0   = oce-best-recipe buf nCells walk w oldDyn onionDisp tomatoDisp serveMask p0r #0 #0 nRec
                       pDisp = if andB (not (%weq rw0 #0)) (%weq (oce-rec-onions rw0) #0) then rTomatoes else rOnions
                   in if oce-b-is0 pDisp then cs6
                      else
-                       let nf  = oce-nearest-feat nCells cmask w pos ori pDisp
-                           pen = if partSpecSrv then #6 else #22
-                       in oce-ins-cand (oce-mk-task (%wadd (oce-cf-cost nf) pen) (oce-cf-feat nf) #1 #255 #255 #255 #255 #1 #0 #5) cs6
+                       let nf      = oce-nearest-feat nCells cmask w pos ori pDisp
+                           walkCyc = %wadd (oce-cf-cost nf) (oce-f2f-cost cmask w (oce-cf-feat nf) p0r)
+                           clrWait = if %wlt #900 minPotClear then #0 else %wadd minPotClear #10
+                           cyc     = %wadd (oc-max2 walkCyc clrWait) #6
+                       in oce-ins-cand (oce-mk-task cyc (oce-cf-feat nf) #1 #255 #255 #255 #255 #1 #0 #5) cs6
                 else cs6
       in oce-pad-cands cs7
--- oce-tasks-conflict: exact pairwise conflict + Hand-Lock Freedom Invariant between `t0` and `t1`
+
+-- ============================================================================
+-- 5. HAND-LOCK FREEDOM INVARIANT & FACTORIZED SPATIAL-FIBER MOTION PLANNER
+-- ============================================================================
+
 oce-tasks-conflict : Bool → Word → Word → Word → Word → Word → Word → Bool
 oce-tasks-conflict disconn oldDyn openSlots h0 h1 t0 t1 =
   if andB (%weq (oce-t-kind t0) #0) (%weq (oce-t-kind t1) #0) then false
@@ -1155,12 +1202,11 @@ oce-tasks-conflict disconn oldDyn openSlots h0 h1 t0 t1 =
   else if andB (not (%weq (oce-t-cclaim t0) #255)) (%weq (oce-t-cclaim t0) (oce-t-cclaim t1)) then true
   else if andB (not (%weq (oce-t-clock t0) #255)) (%weq (oce-t-clock t0) (oce-t-clock t1)) then true
   else
-    let e0 = orB (%weq (oce-t-fills t0) #1) (andB (orB (%weq h0 #1) (%weq h0 #2)) (%weq (oce-t-drops t0) #0))
-        e1 = orB (%weq (oce-t-fills t1) #1) (andB (orB (%weq h1 #1) (%weq h1 #2)) (%weq (oce-t-drops t1) #0))
+    let e0      = orB (%weq (oce-t-fills t0) #1) (andB (orB (%weq h0 #1) (%weq h0 #2)) (%weq (oce-t-drops t0) #0))
+        e1      = orB (%weq (oce-t-fills t1) #1) (andB (orB (%weq h1 #1) (%weq h1 #2)) (%weq (oce-t-drops t1) #0))
         minNeed = if %weq oldDyn #1 then #2 else #3
     in if andB (not disconn) (andB e0 (andB e1 (%wlt openSlots minNeed))) then true else false
 
--- oce-conflict-mask: builds the 16-bit conflict bitmask across `cands0` x `cands1` for `oc-assign-best`
 oce-conflict-mask : Bool → Word → Word → Word → Word → oce-cands4-ty → oce-cands4-ty → Word
 oce-conflict-mask disconn oldDyn openSlots h0 h1 cs0 cs1 =
   %welimP (λ _ → Word) #4 #0 (λ i accI →
@@ -1171,7 +1217,6 @@ oce-conflict-mask disconn oldDyn openSlots h0 h1 cs0 cs1 =
               %wor accJ (%wshl #1 (%wadd (%wmul i #4) j))
             else accJ))
 
--- oce-single-task-cost: exact remaining ticks for `(pos, ori)` to complete `task` (`#0` if `done == #1`)
 oce-single-task-cost : Word × Word → Word → Word → Word → Word → Word → Word
 oce-single-task-cost cmask w pos ori task done =
   if %weq done #1 then #0
@@ -1181,7 +1226,6 @@ oce-single-task-cost cmask w pos ori task done =
     in if %weq feat #255 then #0
        else oce-goal-cost cmask w pos ori feat doInt
 
--- oce-avail-act-valid: whether action `a` in `[0..5]` is valid for `(pos, ori, done, task)`
 oce-avail-act-valid : Word → Word → Word → Word → Word → Word → Bool
 oce-avail-act-valid w pos ori done task a =
   let feat  = oce-t-feat task
@@ -1190,7 +1234,6 @@ oce-avail-act-valid w pos ori done task a =
   in if andB (%weq done #0) (andB (%weq doInt #1) atG) then %weq a #5
      else %wlt a #5
 
--- oce-next-done: updated `done` flag after taking action `a` arriving at `(npos, nori)`
 oce-next-done : Word → Word → Word → Word → Word → Word → Word
 oce-next-done w npos nori done task a =
   if %weq done #1 then #1
@@ -1202,7 +1245,6 @@ oce-next-done w npos nori done task a =
        else if andB (%weq doInt #0) (oce-at-feat-goal w npos nori feat) then #1
        else #0
 
--- oce-joint-h: exact joint heuristic `20 * (h0 + h1)` (scaled by 20 so `0.05` idle-move tie-break = `+1`)
 oce-joint-h :
   Word × Word → Word × Word → Word →
   Word → Word → Word →
@@ -1213,35 +1255,17 @@ oce-joint-h comp0 comp1 w pos0 ori0 d0 pos1 ori1 d1 t0 t1 =
       h1 = oce-single-task-cost comp1 w pos1 ori1 t1 d1
   in %wmul #20 (%wadd h0 h1)
 
--- oce-jnode-state: packs `(pos0 | (ori0 << 7) | (d0 << 9) | (pos1 << 10) | (ori1 << 17) | (d1 << 19))` (20 bits)
 oce-jnode-state : Word → Word → Word → Word → Word → Word → Word
 oce-jnode-state pos0 ori0 d0 pos1 ori1 d1 =
   let s0 = %wor (%wand pos0 #127) (%wor (%wshl (%wand ori0 #3) #7) (%wshl (%wand d0 #1) #9))
       s1 = %wor (%wand pos1 #127) (%wor (%wshl (%wand ori1 #3) #7) (%wshl (%wand d1 #1) #9))
   in %wor s0 (%wshl s1 #10)
 
--- oce-pack-jnode: packs `(f << 36) | (g << 24) | (firstJa << 20) | state20` into a single 64-bit Word!
--- Since `f` is in the highest bits (36..55), `%wlt nodeA nodeB` compares `f` first, then `g`!
-oce-pack-jnode : Word → Word → Word → Word → Word
-oce-pack-jnode f g fja st20 =
-  %wor (%wshl (oc-min2 #1048575 f) #36)
-       (%wor (%wshl (oc-min2 #4095 g) #24)
-             (%wor (%wshl (%wand fja #15) #20) (%wand st20 #1048575)))
-
--- Wait: `firstJa` needs 8 bits (`(a1 << 4) | a0`, where `a0, a1 in 0..5` -> up to `5*16 + 5 = 85`)!
--- Let's give `firstJa` 8 bits (bits 20..27), `g` 14 bits (bits 28..41), `f` 20 bits (bits 42..61):
---   bits  0..19: state20  (20 bits)
---   bits 20..27: firstJa  (8 bits, `#255` = root/none)
---   bits 28..41: g        (14 bits, up to 16383)
---   bits 42..61: f        (20 bits, up to 1048575)
 oce-mk-jnode : Word → Word → Word → Word → Word
 oce-mk-jnode f g fja st20 =
   %wor (%wshl (oc-min2 #1048575 f) #42)
        (%wor (%wshl (oc-min2 #16383 g) #28)
              (%wor (%wshl (%wand fja #255) #20) (%wand st20 #1048575)))
-
-oce-jn-f : Word → Word
-oce-jn-f jn = %wand (%wshr jn #42) #1048575
 
 oce-jn-g : Word → Word
 oce-jn-g jn = %wand (%wshr jn #28) #16383
@@ -1252,12 +1276,10 @@ oce-jn-fja jn = %wand (%wshr jn #20) #255
 oce-jn-st : Word → Word
 oce-jn-st jn = %wand jn #1048575
 
--- Sorted priority list insert (`List Word` sorted ascending by `oce-mk-jnode`, so head is always minimum `(f, g)`):
 oce-pq-ins : Word → List Word → List Word
 oce-pq-ins x nil = cons x nil
 oce-pq-ins x (cons y ys) = if %wlt x y then cons x (cons y ys) else cons y (oce-pq-ins x ys)
 
--- Lookup best `g` for `st20` in closed/seen map (`List Word` of `(st20 | (g << 20))`):
 oce-seen-g : Word → List Word → Word
 oce-seen-g _ nil = #999999
 oce-seen-g st20 (cons e es) =
@@ -1266,14 +1288,11 @@ oce-seen-g st20 (cons e es) =
 oce-seen-put : Word → Word → List Word → List Word
 oce-seen-put st20 g seen = cons (%wor (%wand st20 #1048575) (%wshl g #20)) seen
 
--- Track best partial `(h << 24) | (g << 8) | fja` in case horizon is reached before both tasks finish:
 oce-mk-part : Word → Word → Word → Word
 oce-mk-part h g fja =
   %wor (%wshl (oc-min2 #65535 h) #24)
        (%wor (%wshl (oc-min2 #65535 g) #8) (%wand fja #255))
 
--- Non-noop action filter: bans directional moves (`a < 4`) that neither move nor turn (`ns == (pos, ori)`),
--- which are strictly dominated by `STAY` (`a = 4`) and would otherwise waste expansions!
 oce-act-useful : Word × Word → Word → Word → Word → Word → Word → Word → Bool
 oce-act-useful walk w pos ori done task a =
   if not (oce-avail-act-valid w pos ori done task a) then false
@@ -1282,14 +1301,15 @@ oce-act-useful walk w pos ori done task a =
     let ns = oce-step-po walk w (pos , ori) a
     in not (andB (%weq (fst ns) pos) (%weq (snd ns) ori))
 
--- Coupled 2-agent collision-free A* loop (`oce-joint-astar-go`, up to `fuel` expansions):
-oce-joint-astar-go :
+-- Local coupled interaction resolver (invoked ONLY on `fiber coupled true` when `B_1(p0) ∩ B_1(p1) != ∅`
+-- or shortest-path geodesics intersect across a narrow corridor):
+oce-coupled-resolve-go :
   Nat → Word × Word → Word × Word → Word × Word → Word → Word × Word →
   Word → Word →
   List Word → List Word → Word → Word
-oce-joint-astar-go zero _ _ _ _ _ _ _ _ _ bestPart = %wand bestPart #255
-oce-joint-astar-go (suc fuel) comp0 comp1 walk w countersMask t0 t1 nil _ bestPart = %wand bestPart #255
-oce-joint-astar-go (suc fuel) comp0 comp1 walk w countersMask t0 t1 (cons cur pqRest) seen bestPart =
+oce-coupled-resolve-go zero _ _ _ _ _ _ _ _ _ bestPart = %wand bestPart #255
+oce-coupled-resolve-go (suc _) _ _ _ _ _ _ _ nil _ bestPart = %wand bestPart #255
+oce-coupled-resolve-go (suc fuel) comp0 comp1 walk w countersMask t0 t1 (cons cur pqRest) seen bestPart =
   let g    = oce-jn-g cur
       fja  = oce-jn-fja cur
       st   = oce-jn-st cur
@@ -1303,7 +1323,7 @@ oce-joint-astar-go (suc fuel) comp0 comp1 walk w countersMask t0 t1 (cons cur pq
   in if andB (%weq d0 #1) (%weq d1 #1) then
        if %weq fja #255 then #68 else fja
      else if %wlt (oce-seen-g st seen) g then
-       oce-joint-astar-go fuel comp0 comp1 walk w countersMask t0 t1 pqRest seen bestPart
+       oce-coupled-resolve-go fuel comp0 comp1 walk w countersMask t0 t1 pqRest seen bestPart
      else
        let f0    = oce-t-feat t0
            f1    = oce-t-feat t1
@@ -1330,35 +1350,73 @@ oce-joint-astar-go (suc fuel) comp0 comp1 walk w countersMask t0 t1 (cons cur pq
                                bpCur = snd (snd acc1)
                            in if oce-le (oce-seen-g nst snCur) ng then acc1
                               else
-                                let nh   = oce-joint-h comp0 comp1 w (fst ns0) (snd ns0) nd0 (fst ns1) (snd ns1) nd1 t0 t1
-                                    nfja = if %weq fja #255 then %wor (%wshl a1 #4) a0 else fja
-                                    nd   = oce-mk-jnode (%wadd ng nh) ng nfja nst
+                                let nh    = oce-joint-h comp0 comp1 w (fst ns0) (snd ns0) nd0 (fst ns1) (snd ns1) nd1 t0 t1
+                                    nfja  = if %weq fja #255 then %wor (%wshl a1 #4) a0 else fja
+                                    nd    = oce-mk-jnode (%wadd ng nh) ng nfja nst
                                     candP = oce-mk-part nh ng nfja
-                                    nbp  = if %wlt candP bpCur then candP else bpCur
+                                    nbp   = if %wlt candP bpCur then candP else bpCur
                                 in (oce-pq-ins nd pqCur , (oce-seen-put nst ng snCur , nbp))))
-       in oce-joint-astar-go fuel comp0 comp1 walk w countersMask t0 t1 (fst expT) (fst (snd expT)) (snd (snd expT))
+       in oce-coupled-resolve-go fuel comp0 comp1 walk w countersMask t0 t1 (fst expT) (fst (snd expT)) (snd (snd expT))
 
--- oce-joint-plan: exact coupled 2-agent collision-free A* (`200` expansions, resolves 6-tile counter_circuit corridors,
--- cramped_room pot alcoves, and chiral coordination_ring rotations with ZERO collisions!):
-oce-joint-plan :
-  Word × Word → Word × Word → Word × Word → Word → Word × Word →
+-- Factorized 2-Agent Spatial-Fiber Planner (`oce-factorized-joint-plan`):
+--   1. Disjoint connected components (`disconn`): independent O(1) bitboard wavefront steps (with 1-tick
+--      shared-bridge `INTERACT` tie-break).
+--   2. Decoupled spatial fiber (`B_1(pos0) ∩ B_1(pos1) = ∅` and obstacle-free geodesics equal the
+--      unconstrained lower bound `c0* + c1*`): independent O(1) bitboard wavefront steps on `comp0 \ B_1(pos1)`
+--      and `comp1 \ B_1(pos0)` achieving the global lower bound with zero joint search.
+--   3. Coupled local fiber (`B_1(pos0) ∩ B_1(pos1) != ∅` or intersecting corridor geodesics): local
+--      joint collision-free resolution.
+oce-factorized-joint-plan :
+  Bool → Word × Word → Word × Word → Word × Word → Word → Word × Word →
   Word → Word → Word → Word →
   Word → Word → Word
-oce-joint-plan comp0 comp1 walk w countersMask pos0 ori0 pos1 ori1 t0 t1 =
-  let f0 = oce-t-feat t0
-      f1 = oce-t-feat t1
-      d0 = if andB (%weq (oce-t-int t0) #0) (orB (%weq f0 #255) (oce-at-feat-goal w pos0 ori0 f0)) then #1 else #0
-      d1 = if andB (%weq (oce-t-int t1) #0) (orB (%weq f1 #255) (oce-at-feat-goal w pos1 ori1 f1)) then #1 else #0
+oce-factorized-joint-plan disconn comp0 comp1 walk w countersMask pos0 ori0 pos1 ori1 t0 t1 =
+  let f0   = oce-t-feat t0
+      f1   = oce-t-feat t1
+      int0 = oce-t-int t0
+      int1 = oce-t-int t1
+      d0   = if andB (%weq int0 #0) (orB (%weq f0 #255) (oce-at-feat-goal w pos0 ori0 f0)) then #1 else #0
+      d1   = if andB (%weq int1 #0) (orB (%weq f1 #255) (oce-at-feat-goal w pos1 ori1 f1)) then #1 else #0
   in if andB (%weq d0 #1) (%weq d1 #1) then #68
+     else if disconn then
+       let a0  = if %weq d0 #1 then #4 else oce-best-first-act comp0 w pos0 ori0 f0 int0
+           a1r = if %weq d1 #1 then #4 else oce-best-first-act comp1 w pos1 ori1 f1 int1
+           a1  = if andB (%weq a0 #5) (andB (%weq a1r #5) (andB (%weq f0 f1) (oce-b-has countersMask f0))) then #4 else a1r
+       in %wor (%wshl a1 #4) a0
      else
-       let h0    = oce-joint-h comp0 comp1 w pos0 ori0 d0 pos1 ori1 d1 t0 t1
-           st0   = oce-jnode-state pos0 ori0 d0 pos1 ori1 d1
-           root  = oce-mk-jnode h0 #0 #255 st0
-           seen0 = the (List Word) (cons (%wor st0 (%wshl #0 #20)) nil)
-           bp0   = oce-mk-part h0 #0 #68
-       in oce-joint-astar-go (toNat #200) comp0 comp1 walk w countersMask t0 t1 (cons root nil) seen0 bp0
+       let ball0  = oce-b-ball1 walk w pos0
+           ball1  = oce-b-ball1 walk w pos1
+           wave20 = oce-b-wave walk w ball0
+           wave21 = oce-b-wave walk w ball1
+       in if oce-b-is0 (oce-b-and wave20 wave21) then
+            let free0 = oce-b-andnot comp0 wave21
+                free1 = oce-b-andnot comp1 wave20
+                c0All = oce-single-task-cost comp0 w pos0 ori0 t0 d0
+                c0Fre = oce-single-task-cost free0 w pos0 ori0 t0 d0
+                c1All = oce-single-task-cost comp1 w pos1 ori1 t1 d1
+                c1Fre = oce-single-task-cost free1 w pos1 ori1 t1 d1
+            in if andB (%weq c0All c0Fre) (andB (%weq c1All c1Fre) (andB (%wlt c0Fre #900) (%wlt c1Fre #900))) then
+                 let a0  = if %weq d0 #1 then #4 else oce-best-first-act free0 w pos0 ori0 f0 int0
+                     a1r = if %weq d1 #1 then #4 else oce-best-first-act free1 w pos1 ori1 f1 int1
+                     a1  = if andB (%weq a0 #5) (andB (%weq a1r #5) (andB (%weq f0 f1) (oce-b-has countersMask f0))) then #4 else a1r
+                 in %wor (%wshl a1 #4) a0
+               else
+                 let h0    = oce-joint-h comp0 comp1 w pos0 ori0 d0 pos1 ori1 d1 t0 t1
+                     st0   = oce-jnode-state pos0 ori0 d0 pos1 ori1 d1
+                     root  = oce-mk-jnode h0 #0 #255 st0
+                     pq0   = the (List Word) (cons root nil)
+                     seen0 = the (List Word) (cons (%wor st0 (%wshl #0 #20)) nil)
+                     bp0   = oce-mk-part h0 #0 #68
+                 in oce-coupled-resolve-go (toNat #200) comp0 comp1 walk w countersMask t0 t1 pq0 seen0 bp0
+          else
+            let h0    = oce-joint-h comp0 comp1 w pos0 ori0 d0 pos1 ori1 d1 t0 t1
+                st0   = oce-jnode-state pos0 ori0 d0 pos1 ori1 d1
+                root  = oce-mk-jnode h0 #0 #255 st0
+                pq0   = the (List Word) (cons root nil)
+                seen0 = the (List Word) (cons (%wor st0 (%wshl #0 #20)) nil)
+                bp0   = oce-mk-part h0 #0 #68
+            in oce-coupled-resolve-go (toNat #200) comp0 comp1 walk w countersMask t0 t1 pq0 seen0 bp0
 
--- oce-all-goals-blocked-by: true iff `feat != 255` has >=1 goal in `cmask` and EVERY walkable goal cell in `cmask` equals `otherPos`
 oce-all-goals-blocked-by : Word × Word → Word → Word → Word → Bool
 oce-all-goals-blocked-by cmask w feat otherPos =
   if %weq feat #255 then false
@@ -1366,15 +1424,14 @@ oce-all-goals-blocked-by cmask w feat otherPos =
     let chk = the (Word → Bool × Bool) (λ dir →
           let adj = oce-adj-cell w feat dir
           in if oce-b-has cmask adj then the (Bool × Bool) (%weq adj otherPos , true) else the (Bool × Bool) (true , false))
-        r0 = chk #0
-        r1 = chk #1
-        r2 = chk #2
-        r3 = chk #3
+        r0   = chk #0
+        r1   = chk #1
+        r2   = chk #2
+        r3   = chk #3
         anyG = orB (orB (snd r0) (snd r1)) (orB (snd r2) (snd r3))
         allO = andB (andB (fst r0) (fst r1)) (andB (fst r2) (fst r3))
     in andB anyG allO
 
--- oce-manhattan: Manhattan distance `|x0 - x1| + |y0 - y1|` on grid of width `w`
 oce-manhattan : Word → Word → Word → Word
 oce-manhattan w p0 p1 =
   let x0 = %wmod p0 w
@@ -1383,36 +1440,47 @@ oce-manhattan w p0 p1 =
       y1 = %wdiv p1 w
   in %wadd (oce-abs-diff x0 x1) (oce-abs-diff y0 y1)
 
--- oce-warranted-plan: Warranted collision-free single-agent best-response vs unknown/human partner (`Warrants` eq. 1.3)!
+-- Universal Fiber-Warranted Single-Agent Best-Response (`oce-fiber-warranted-plan`):
+-- Quantifies collision safety across the ENTIRE compatible partner next-position fiber `pFullFiber`
+-- (`SafeAt(y)` = `Π_{(p,e):Fib_o(y)} ¬Collide(myPos, otherPos, npos, p)`), deriving automatic spatial
+-- deference whenever `myPos ∈ pFullFiber` and relaxing to `pCoreFiber` only if `pFullFiber` covers
+-- every reachable move around `myPos`.
 -- Returns `(newStandoff << 8) | myAction`.
-oce-warranted-plan :
+oce-fiber-warranted-plan :
   Word × Word → Word × Word → Word →
-  Word → Word → Word → Word →
+  Word → Word → Word →
+  Word × Word → Word × Word →
   Word → Word → Word
-oce-warranted-plan cmask walk w myPos myOri otherPos pNextPos task standoff0 =
-  let feat  = oce-t-feat task
-      doInt = oce-t-int task
-      kind  = oce-t-kind task
-      atG   = if %weq feat #255 then true else oce-at-feat-goal w myPos myOri feat
-      coll  = the (Word → Bool) (λ act →
+oce-fiber-warranted-plan cmask walk w myPos myOri otherPos pCoreFiber pFullFiber task standoff0 =
+  let feat     = oce-t-feat task
+      doInt    = oce-t-int task
+      kind     = oce-t-kind task
+      atG      = if %weq feat #255 then true else oce-at-feat-goal w myPos myOri feat
+      safeFull = the (Word → Bool) (λ act →
         let npos = fst (oce-step-po walk w (myPos , myOri) act)
-        in oc-collide myPos otherPos npos pNextPos)
+        in oce-safe-over-fiber myPos otherPos npos pFullFiber)
+      safeCore = the (Word → Bool) (λ act →
+        let npos = fst (oce-step-po walk w (myPos , myOri) act)
+        in oce-safe-over-fiber myPos otherPos npos pCoreFiber)
+      safeStat = the (Word → Bool) (λ act →
+        let npos = fst (oce-step-po walk w (myPos , myOri) act)
+        in not (%weq npos otherPos))
   in
-  -- 1. Immediate high-value INTERACT at goal:
+  -- 1. Aligned goal interaction (`INTERACT` keeps `npos = myPos`, never moving into `otherPos`):
   if andB atG (%weq doInt #1) then
-    if orB (not (coll #5)) (andB (oce-le #1 kind) (oce-le kind #4)) then #5
-    else if not (coll #4) then #4 else #5
-  else if andB atG (andB (%weq doInt #0) (not (coll #4))) then
+    if orB (safeFull #5) (andB (oce-le #1 kind) (oce-le kind #4)) then #5
+    else if safeFull #4 then #4 else #5
+  else if andB atG (andB (%weq doInt #0) (safeFull #4)) then
     #4
-  -- 2. Standoff resolution when partner is parked on every walkable goal tile of `feat`:
-  else if andB (oce-all-goals-blocked-by cmask w feat otherPos) (%weq pNextPos otherPos) then
-    if andB (%weq standoff0 #0) (not (coll #4)) then
+  -- 2. Standoff release when partner occupies every walkable goal cell of `feat` and stays put:
+  else if andB (oce-all-goals-blocked-by cmask w feat otherPos) (oce-b-has pCoreFiber otherPos) then
+    if andB (%weq standoff0 #0) (safeFull #4) then
       %wor (%wshl #1 #8) #4
     else
       let st1   = %wadd standoff0 #1
           dCur  = oce-manhattan w myPos otherPos
           bestR = %welimP (λ _ → Word) #4 (oce-pack-cf dCur #255) (λ act acc →
-                    if coll act then acc
+                    if not (safeCore act) then acc
                     else
                       let npos = fst (oce-step-po walk w (myPos , myOri) act)
                       in if %weq npos myPos then acc
@@ -1422,12 +1490,12 @@ oce-warranted-plan cmask walk w myPos myOri otherPos pNextPos task standoff0 =
           rAct  = oce-cf-feat bestR
       in if not (%weq rAct #255) then %wor (%wshl st1 #8) rAct
          else %wor (%wshl st1 #8) #4
-  -- 3. Collision-free obstacle-aware shortest path around `(otherPos, pNextPos)`:
+  -- 3. Geodesic navigation universally safe across `pFullFiber` (`SafeAt(y)`), with monotone fallback to `pCoreFiber`:
   else
     let compFree = oce-b-andnot cmask (oce-b-bit otherPos)
-        pickStep = the (Word × Word → Word) (λ cMask →
+        pickStep = the (Word × Word → (Word → Bool) → Word) (λ cMask safeFn →
           %welimP (λ _ → Word) #5 (oce-pack-cf #99999 #255) (λ act best →
-            if coll act then best
+            if not (safeFn act) then best
             else
               let npo  = oce-step-po walk w (myPos , myOri) act
                   npos = fst npo
@@ -1435,43 +1503,37 @@ oce-warranted-plan cmask walk w myPos myOri otherPos pNextPos task standoff0 =
                   rem  = if %weq feat #255 then #0 else oce-goal-cost cMask w npos nori feat doInt
               in if %wlt #900 rem then best
                  else
-                   let pen  = if andB (%weq npos otherPos) (not (oce-at-feat-goal w npos nori feat)) then #60
-                              else if %weq npos pNextPos then #15
-                              else #0
-                       tot  = %wadd (%wadd #10 pen) (%wmul #10 rem)
+                   let pen = if andB (%weq npos otherPos) (not (oce-at-feat-goal w npos nori feat)) then #60
+                             else if oce-b-has pFullFiber npos then #15
+                             else #0
+                       tot = %wadd (%wadd #10 pen) (%wmul #10 rem)
                    in if %wlt tot (oce-cf-cost best) then oce-pack-cf tot act else best)
         )
-        tryFree  = pickStep compFree
-        winAct   = if not (%weq (oce-cf-feat tryFree) #255) then oce-cf-feat tryFree
-                   else oce-cf-feat (pickStep cmask)
+        tFullFree = pickStep compFree safeFull
+        tFullAll  = if not (%weq (oce-cf-feat tFullFree) #255) then tFullFree else pickStep cmask safeFull
+        tCoreFree = if not (%weq (oce-cf-feat tFullAll) #255) then tFullAll else pickStep compFree safeCore
+        tWin      = if not (%weq (oce-cf-feat tCoreFree) #255) then tCoreFree else pickStep cmask safeCore
+        winAct    = oce-cf-feat tWin
     in if not (%weq winAct #255) then winAct
        else
-         -- Warranted sidestep: pick first non-colliding cardinal/STAY move
-         let fb = %welimP (λ _ → Word) #5 #255 (λ act cur →
-                    if not (%weq cur #255) then cur
-                    else if not (coll act) then act
-                    else #255)
-         in if %weq fb #255 then #4 else fb
+         -- Automatic spatial deference sidestep: first action safe across `pFullFiber`, then `pCoreFiber`, then `safeStat`:
+         let dFull = %welimP (λ _ → Word) #5 #255 (λ act cur →
+                       if not (%weq cur #255) then cur
+                       else if safeFull act then act else #255)
+             dCore = if not (%weq dFull #255) then dFull
+                     else %welimP (λ _ → Word) #5 #255 (λ act cur →
+                            if not (%weq cur #255) then cur
+                            else if safeCore act then act else #255)
+             dStat = if not (%weq dCore #255) then dCore
+                     else %welimP (λ _ → Word) #5 #255 (λ act cur →
+                            if not (%weq cur #255) then cur
+                            else if safeStat act then act else #255)
+         in if %weq dStat #255 then #4 else dStat
 
--- oce-step-from-bytes: pure state-buffer decision kernel executing the entire Overcooked-AI algorithm!
--- Buffer layout (`40 x 8 = 320` bytes):
---   0: width, 1: height, 2: oldDynamics, 3: ticksLeft, 4: agentIdx (0 or 1), 5: prevMeta
---   6,7:   walkMask (lo, hi)
---   8,9:   potsMask (lo, hi)
---   10,11: onionDisp (lo, hi)
---   12,13: tomatoDisp (lo, hi)
---   14,15: dishDisp (lo, hi)
---   16,17: serveMask (lo, hi)
---   18..21: packed pot words `0..3` (up to 4 pots; `nPots` in word 22)
---   22: nPots, 23: nRecipes
---   24,25: countersMask (lo, hi)
---   26..33: packed recipe words `0..7` (up to 8 active recipes)
---   34,35: cntOnion (lo, hi), 36,37: cntTomato (lo, hi), 38,39: cntDish (lo, hi), 40,41: cntSoup (lo, hi)
---   42,43: prevCntOnion (lo, hi)
---   44: p0 packed `(pos | (ori << 8) | (held << 12))`
---   45: p1 packed `(pos | (ori << 8) | (held << 12))`
--- Returns packed 64-bit `nextMeta | (chosenAction << 48) | (chosenTaskKind << 52)`:
---   `nextMeta` (bits 0..47) feeds directly back as `prevMeta` on the next tick!
+-- ============================================================================
+-- 6. TOP-LEVEL STATE-BUFFER DECISION KERNEL & ISO C11 EMISSION (`emit-c-lib`)
+-- ============================================================================
+
 oce-step-from-bytes : List Word → Word
 oce-step-from-bytes buf =
   let w            = oce-w64-at buf #0
@@ -1519,8 +1581,8 @@ oce-step-from-bytes buf =
       comp1        = oce-reach walk w pos1
       disconn      = oce-b-is0 (oce-b-and comp0 comp1)
   in if %weq coopHX #1 then
-       let cs0       = oce-build-cands buf nCells walk w oldDyn ticksLeft potsMask onionDisp tomatoDisp dishDisp serveMask countersMask cntOnion cntTomato cntDish cntSoup nPots nRec pos0 ori0 held0 pos1 ori1 held1 #1 #1
-           cs1       = oce-build-cands buf nCells walk w oldDyn ticksLeft potsMask onionDisp tomatoDisp dishDisp serveMask countersMask cntOnion cntTomato cntDish cntSoup nPots nRec pos1 ori1 held1 pos0 ori0 held0 #1 #1
+       let cs0       = oce-macro-cands buf nCells walk w oldDyn ticksLeft potsMask onionDisp tomatoDisp dishDisp serveMask countersMask cntOnion cntTomato cntDish cntSoup nPots nRec pos0 ori0 held0 pos1 ori1 held1 #1 #1
+           cs1       = oce-macro-cands buf nCells walk w oldDyn ticksLeft potsMask onionDisp tomatoDisp dishDisp serveMask countersMask cntOnion cntTomato cntDish cntSoup nPots nRec pos1 ori1 held1 pos0 ori0 held0 #1 #1
            openSlots = oce-open-pot-slots buf nCells walk w oldDyn onionDisp tomatoDisp serveMask nPots nRec
            cMask     = oce-conflict-mask disconn oldDyn openSlots held0 held1 cs0 cs1
            assn      = oc-assign-best
@@ -1531,7 +1593,7 @@ oce-step-from-bytes buf =
            bestJ     = %wand (%wshr assn #4) #15
            t0        = oce-cand-at cs0 bestI
            t1        = oce-cand-at cs1 bestJ
-           ja        = oce-joint-plan comp0 comp1 walk w countersMask pos0 ori0 pos1 ori1 t0 t1
+           ja        = oce-factorized-joint-plan disconn comp0 comp1 walk w countersMask pos0 ori0 pos1 ori1 t0 t1
            a0        = %wand ja #15
            a1        = %wand (%wshr ja #4) #15
            chosen    = if %weq agentIdx #0 then a0 else a1
@@ -1547,11 +1609,10 @@ oce-step-from-bytes buf =
        in %wor nextMeta (%wor (%wshl chosen #48) (%wshl (oce-t-kind myTask) #52))
      else
        let myComp    = if %weq agentIdx #0 then comp0 else comp1
-           myCands   = oce-build-cands buf nCells walk w oldDyn ticksLeft potsMask onionDisp tomatoDisp dishDisp serveMask countersMask cntOnion cntTomato cntDish cntSoup nPots nRec myPos myOri myHeld otherPos otherOri otherHeld #0 usesCnt
+           myCands   = oce-macro-cands buf nCells walk w oldDyn ticksLeft potsMask onionDisp tomatoDisp dishDisp serveMask countersMask cntOnion cntTomato cntDish cntSoup nPots nRec myPos myOri myHeld otherPos otherOri otherHeld #0 usesCnt
            myTask    = fst myCands
-           pAct      = oce-ghm-act buf nCells walk w oldDyn onionDisp tomatoDisp dishDisp serveMask cntOnion cntTomato cntDish potsMask nPots otherPos otherOri otherHeld myHeld usesCnt
-           pNextPos  = fst (oce-step-po walk w (otherPos , otherOri) pAct)
-           wRes      = oce-warranted-plan myComp walk w myPos myOri otherPos pNextPos myTask standoff0
+           pFibs     = oce-partner-next-fiber buf nCells walk w oldDyn onionDisp tomatoDisp dishDisp serveMask cntOnion cntTomato cntDish potsMask nPots otherPos otherOri otherHeld myHeld fib
+           wRes      = oce-fiber-warranted-plan myComp walk w myPos myOri otherPos (fst pFibs) (snd pFibs) myTask standoff0
            chosen    = %wand wRes #255
            standoff1 = %wand (%wshr wRes #8) #255
            nextMeta  = %wor fib
@@ -1564,11 +1625,9 @@ oce-step-from-bytes buf =
                                     (%wshl #1 #40)))))))
        in %wor nextMeta (%wor (%wshl chosen #48) (%wshl (oce-t-kind myTask) #52))
 
--- oce-step-proc: world-process entry point (`46 x w-load -> oce-step-from-bytes`) emitted via `emit-c-lib`!
 oce-step-proc : Word → Step W Word
 oce-step-proc ptr =
   oce-read-words (toNat #46) ptr nil oce-step-from-bytes
 
--- oce-engine-c: self-contained C11 shared-library source for `oce-step-proc` emitted by `lib/emit-c.hypercubical`!
 oce-engine-c : List Word
 oce-engine-c = emit-c-lib (code oce-step-proc)

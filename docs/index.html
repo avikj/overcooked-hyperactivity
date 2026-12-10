@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Overcooked-AI × hyperactivity — Gentle Primer, Live ZSC Arena &amp; Checked .hypercubical → C11 Engine</title>
-  <meta name="description" content="A complete, self-contained introduction to hyperactivity through Overcooked-AI: zero-prior observation-fiber human-AI coordination (+49.6% vs UC Berkeley CHAI's 15.6M-step BAIR PPO_BC), proved with 0 postulates in De Morgan cubical type theory and lowered to ISO C11 (0 hy_bad() call sites)." />
+  <title>Overcooked-AI × Hyperactivity — Factorized State-Space &amp; Observation-Fiber Coordination</title>
+  <meta name="description" content="State-space factorization (fiberEquiv, in-fiber) and universal observation-fiber collision safety (SafeAt) for Overcooked-AI in De Morgan cubical type theory, lowered to standalone ISO C11 via lib/emit-c.hypercubical." />
   <style>
     :root {
       --bg: #ffffff;
@@ -130,14 +130,13 @@
     .subnav a:hover { color: var(--pink); }
     .subnav .subnav-k { color: var(--pink); font-weight: 700; margin-right: 4px; }
 
-    .tag-pink {
-      border: 1px solid var(--pink);
-      color: var(--pink);
+    .mono-tag {
+      border: 1px solid var(--rule-strong);
+      color: var(--fg);
       padding: 2px 7px;
       font-family: var(--mono);
       font-size: 11px;
       font-weight: 600;
-      letter-spacing: 0.02em;
     }
     .btn {
       font-family: var(--mono);
@@ -164,75 +163,28 @@
     .container {
       max-width: 1200px;
       margin: 0 auto;
-      padding: 24px 20px 44px;
+      padding: 28px 20px 44px;
     }
 
-    .hero {
+    header.masthead {
       border-bottom: 1px solid var(--rule-strong);
-      padding-bottom: 20px;
-      margin-bottom: 20px;
+      padding-bottom: 22px;
+      margin-bottom: 26px;
     }
-    .hero-eyebrow {
-      font-family: var(--mono);
-      font-size: 11.5px;
-      color: var(--pink);
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      margin-bottom: 8px;
-    }
-    .hero h1 {
-      margin: 0 0 10px 0;
-      font-size: 27px;
-      line-height: 1.2;
+    header.masthead h1 {
+      margin: 0 0 12px 0;
+      font-size: 28px;
+      line-height: 1.22;
       font-weight: 700;
       letter-spacing: -0.025em;
       max-width: 960px;
     }
-    .hero-lead {
+    header.masthead p.subtitle {
       margin: 0;
       color: var(--muted);
       max-width: 980px;
-      font-size: 14.5px;
-      line-height: 1.6;
-    }
-
-    .kpi-strip {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 12px;
-      margin-bottom: 28px;
-    }
-    @media (max-width: 920px) { .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    @media (max-width: 520px) { .kpi-strip { grid-template-columns: 1fr; } }
-    .kpi-card {
-      border: 1px solid var(--rule);
-      background: var(--bg);
-      padding: 13px 14px;
-    }
-    .kpi-card.pink {
-      border-color: var(--pink);
-      background: var(--pink-soft);
-    }
-    .kpi-label {
-      font-family: var(--mono);
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--muted);
-    }
-    .kpi-val {
-      font-family: var(--mono);
-      font-size: 25px;
-      font-weight: 700;
-      margin: 4px 0;
-      letter-spacing: -0.02em;
-    }
-    .kpi-sub {
-      font-family: var(--mono);
-      font-size: 11.5px;
-      color: var(--muted);
-      line-height: 1.4;
+      font-size: 15px;
+      line-height: 1.64;
     }
 
     .section-block {
@@ -241,18 +193,9 @@
       margin-top: 34px;
       scroll-margin-top: 52px;
     }
-    .sec-kicker {
-      font-family: var(--mono);
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--pink);
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      margin-bottom: 4px;
-    }
     .section-block h2 {
-      margin: 0 0 8px 0;
-      font-size: 19px;
+      margin: 0 0 10px 0;
+      font-size: 20px;
       font-weight: 700;
       letter-spacing: -0.015em;
     }
@@ -269,7 +212,7 @@
       max-width: 980px;
     }
 
-    /* Gentle Primer & Paradigm Switcher */
+    /* Architecture Comparison Split */
     .primer-split {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -749,179 +692,152 @@
   </style>
 </head>
 <body>
-  <header class="topbar">
+  <div class="topbar">
     <div class="topbar-brand">
       <a href="https://hyperactivity.ai" style="text-decoration:none;">hyperactivity</a>
       <span>/</span>
       <span>overcooked-ai</span>
-      <span class="tag-pink">#safe: 0 postulates · .hypercubical → C11 (0 hy_bad)</span>
     </div>
     <nav class="topbar-nav">
-      <a href="https://avikj.github.io/designworld-hyperactivity/">Companion: DesignWorld-Bench &times; HX</a>
-      <a href="https://github.com/avikj/overcooked-hyperactivity">GitHub Repo &amp; C11 Source</a>
-      <a href="https://github.com/avikj/hyperactivity">Core Kernel (avikj/hyperactivity)</a>
+      <a href="https://avikj.github.io/immunebench-hyperactivity/">ImmuneBench &times; HX</a>
+      <a href="https://avikj.github.io/designworld-hyperactivity/">DesignWorld-Bench &times; HX</a>
+      <a href="https://github.com/avikj/overcooked-hyperactivity">GitHub &amp; C11 Source</a>
+      <a href="https://github.com/avikj/hyperactivity">avikj/hyperactivity</a>
       <button id="btnTheme" class="btn" type="button">Dark / Light</button>
     </nav>
-  </header>
+  </div>
 
   <nav class="subnav" aria-label="Section navigation">
     <div class="subnav-inner">
-      <a href="#sec-intro"><span class="subnav-k">00</span>What Is hyperactivity?</a>
-      <a href="#sec-arena"><span class="subnav-k">01</span>Play Live Arena &amp; 5-Layout Wall</a>
-      <a href="#sec-chai"><span class="subnav-k">02</span>vs. Official CHAI BAIR Models &amp; All 15 Layouts</a>
-      <a href="#sec-engine"><span class="subnav-k">03</span>Inside .hypercubical → C11 (Annotated Code)</a>
-      <a href="#sec-interact"><span class="subnav-k">04</span>Why It Matters for InterACT &amp; RL</a>
-      <a href="#sec-faq"><span class="subnav-k">05</span>Collaborator FAQ &amp; 3-Command Repro</a>
+      <a href="#sec-intro"><span class="subnav-k">01</span>State-Space Factorization &amp; Observation Fibers</a>
+      <a href="#sec-arena"><span class="subnav-k">02</span>Interactive Arena &amp; 5-Layout Timeline</a>
+      <a href="#sec-chai"><span class="subnav-k">03</span>Empirical Evaluation vs. CHAI BAIR Checkpoints</a>
+      <a href="#sec-engine"><span class="subnav-k">04</span>Annotated .hypercubical &rarr; C11 Source</a>
+      <a href="#sec-interact"><span class="subnav-k">05</span>Advancing POMDPs, CIRL, MARL &amp; MAPF</a>
+      <a href="#sec-faq"><span class="subnav-k">06</span>Audit FAQ &amp; Reproduction</a>
     </div>
   </nav>
 
   <main class="container">
-    <section class="hero">
-      <div class="hero-eyebrow">avikj/hyperactivity · De Morgan Cubical Type Theory &amp; Interaction Nets → ISO C11 (0 Postulates · 0 LLMs · 0 Priors · 0 hy_bad)</div>
-      <h1>Zero-Prior Observation-Fiber Coordination on Overcooked-AI — From First Principles to Native C11</h1>
-      <p class="hero-lead">
-        A partner's observed actions <code>y = o(h)</code> do not identify a single hidden policy; they determine the observation fiber <code>fiber o y = (h : H) &times; (o h &equiv; y)</code> of all partner conventions compatible with <code>y</code>, warranting a joint-progress action only when <code>Warrants o y P = (hp : fiber o y) &rarr; P (fst hp)</code> holds across the entire compatible family. Compressing human diversity into one offline behavioral-cloning point prior (<code>BC_train</code>) and running 15.6M PPO steps against that frozen checkpoint (<code>PPO_BC</code>) collapses when paired with an unseen convention (<code>H_proxy</code>: <code>132.4 &rarr; 84.2</code>, <code>&minus;36.4%</code>). <strong><code>hyperactivity</code></strong> (<a href="https://github.com/avikj/hyperactivity"><code>avikj/hyperactivity</code></a>) retains and contracts the partner fiber online with <strong>zero human training demonstrations, zero neural weights or LLMs, zero scalar reward fitting, and zero Python search heuristics</strong> inside a single <code>1,574</code>-line checked <code>.hypercubical</code> module (<a href="https://github.com/avikj/overcooked-hyperactivity/blob/main/overcooked-engine.hypercubical"><code>overcooked-engine.hypercubical</code></a>, <code>0</code> postulates, lowered directly to ISO C11 via <code>lib/emit-c.hypercubical</code>)—outperforming UC Berkeley CHAI's official 15.6M-step BAIR <code>PPO_BC</code> checkpoints by <strong>+49.6%</strong> on held-out <code>H_proxy</code> (<code>126.0</code> vs. <code>84.2</code>) <em>and</em> beating <code>PPO_BC</code> even on <code>PPO_BC</code>'s own in-distribution training partner <code>BC_train</code> (<code>140.4</code> vs. <code>132.4</code>) on <a href="https://github.com/HumanCompatibleAI/overcooked_ai"><code>Overcooked-AI</code></a> (Carroll et al., NeurIPS 2019).
+    <header class="masthead">
+      <h1>Factorized State-Space &amp; Observation-Fiber Coordination on Overcooked-AI</h1>
+      <p class="subtitle">
+        Two structural bottlenecks govern multi-agent human-AI coordination on <a href="https://github.com/HumanCompatibleAI/overcooked_ai"><code>Overcooked-AI</code></a> (Carroll et al., NeurIPS 2019): combinatorial growth of the joint spatial-inventory state space and convention collapse when a partner deviates from an offline point prior (<code>BC_train</code>). In <a href="https://github.com/avikj/hyperactivity"><code>hyperactivity</code></a>, <a href="https://github.com/avikj/overcooked-hyperactivity/blob/main/overcooked.hypercubical"><code>overcooked.hypercubical</code></a> and <a href="https://github.com/avikj/overcooked-hyperactivity/blob/main/overcooked-engine.hypercubical"><code>overcooked-engine.hypercubical</code></a> resolve both in De Morgan cubical type theory: (1) <code>fiberEquiv</code> factors the full kitchen state <code>M &times; Sp</code> into a quotient macro-state <code>M = (Held_0, Held_1, Pots, Counters)</code> (with commutative pot multiset <code>oc-pot-bag-add</code>) and spatial fibers <code>fiber oc-macro-proj b</code> preserved by pure motion (<code>in-fiber-key</code>), further partitioning 2-agent spatial pairs into decoupled 128-bit bitboard wavefront geodesics and locally coupled corridor neighborhoods; and (2) an observed partner history <code>y = o(h)</code> is retained as its exact policy fiber <code>fiber o y = (h : H) &times; (o h &equiv; y)</code>, projecting online onto a 128-bit compatible partner next-position fiber (<code>oce-partner-next-fiber</code>) over which <code>oce-safe-over-fiber</code> enforces universal collision and swap freedom <code>Warrants o y Safe</code> in three register operations, lowered directly via <code>lib/emit-c.hypercubical</code> into standalone ISO C11 (<a href="https://github.com/avikj/overcooked-hyperactivity/blob/main/oce_engine_emitted.c"><code>oce_engine_emitted.c</code></a> &rarr; <code>libhx_overcooked.so</code>).
       </p>
-    </section>
-
-    <section class="kpi-strip">
-      <div class="kpi-card pink">
-        <div class="kpi-label">Held-Out Human Proxy (H_proxy)</div>
-        <div class="kpi-val win">126.00</div>
-        <div class="kpi-sub"><strong>+49.6%</strong> vs Official BAIR <code>PPO_BC</code> (84.20) · 2.27&times; <code>PPO_SP</code> (55.60) · 4.01&times; <code>BC_train</code> (31.40)</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">vs. PPO_BC on Its Own BC_train</div>
-        <div class="kpi-val">140.40</div>
-        <div class="kpi-sub"><strong>+6.0%</strong> over 15.6M-step <code>PPO_BC</code> (132.40) playing its exact training partner, 100% zero-shot</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Classic-5 &amp; Overcooked v2</div>
-        <div class="kpi-val">304.0 / 921.5</div>
-        <div class="kpi-sub">Classic-5: 304.0 (vs 248.0 BAIR <code>PPO_SP</code>) · v2 8-Layout Mean: 921.5 (<strong>4.54&times; Human</strong> 202.9)</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Checked .hypercubical → C11</div>
-        <div class="kpi-val ok">0 hy_bad()</div>
-        <div class="kpi-sub">0 postulates (<code>#safe</code>) · 0 collisions across all 15 layouts · <code>0.47–1.67 ms/tick</code> in C11</div>
-      </div>
-    </section>
+    </header>
 
     <!-- ===================================================================== -->
-    <!-- SECTION 00: KERNEL ARCHITECTURE & FIBER COORDINATION                  -->
+    <!-- SECTION 01: FACTORIZED STATE SPACE & OBSERVATION-FIBER COORDINATION   -->
     <!-- ===================================================================== -->
-    <section id="sec-intro" class="section-block" style="margin-top:0;">
-      <div class="sec-kicker">Section 00 · Architecture &amp; Exact Definitions</div>
-      <h2>Routines, Relations, and Rationales in One Zero-Prior Cubical Substrate</h2>
+    <section id="sec-intro" class="section-block" style="margin-top:0; border-top:none; padding-top:0;">
+      <h2>1. Quotient Macro-Fibers, Spatial Decoupling, and Universal Partner-Fiber Safety</h2>
       <p>
-        <strong>(1) Offline Point-Priors</strong> compress multi-modal partner behavior into a single average policy network (<code>BC_train</code>), then optimize millions of gradient steps (<code>PPO_BC</code>) against that fixed partner; when a partner follows a different hallway or plating convention (<code>H_proxy</code>), the point prior misfires (<code>132.4 → 84.2</code>, <code>&minus;36.4%</code>).<br/>
-        <strong>(2) Traditional Proof Assistants</strong> (Coq, Agda, Lean) verify invariants statically, but evaluate on heap-allocating runtimes disconnected from sub-millisecond real-time control loops, C11 shared libraries, and hardware synthesis.
+        Standard human-aware reinforcement learning fits a single behavioral-cloning policy <code>BC_train</code> to pooled human demonstrations and runs <code>13.2M–15.6M</code> PPO steps (<code>PPO_BC</code>) against that fixed checkpoint. Because pooled demonstrations collapse distinct human conventions (clockwise vs. counterclockwise ring traversal, direct pot loading vs. counter-bridge staging) onto one marginal point policy, best-responding to <code>BC_train</code> overfits to its specific timing and degrades by <code>&minus;36.4%</code> when paired with held-out human gameplay conventions (<code>H_proxy</code>: <code>132.40 &rarr; 84.20</code>).
       </p>
       <p>
-        <strong><code>hyperactivity</code> unifies constructive proof, online fiber inference, and zero-GC systems execution in one term language (<code>.hypercubical</code>):</strong> every definition checks with <strong>zero unproven axioms</strong> (<code>0 postulates</code>) in De Morgan cubical type theory, reduces on local principal-port Lafont interaction nets, and lowers directly via <code>lib/emit-c.hypercubical</code> into standalone ISO C11 with <code>O(1)</code> per-tick arena reclamation.
+        Rather than estimating a prior distribution over hidden policies or searching flat joint grid states, the cubical engine decomposes coordination along two exact fibrations from <code>lib/fiber.hypercubical</code> and <code>lib/observation.hypercubical</code>:
       </p>
 
       <div class="primer-split">
         <div class="primer-box">
           <div class="primer-box-head">
-            <span>Standard Human-AI RL Pipeline (CHAI PPO_BC / PPO_SP)</span>
-            <span style="color:var(--dim);">Offline Point-Prior</span>
+            <span>Offline Point-Prior RL (<code>PPO_SP</code> / <code>PPO_BC</code>)</span>
+            <span style="color:var(--dim);">Marginal Policy Prior + Flat State</span>
           </div>
           <div style="font-size:13px; color:var(--muted);">
-            Compresses human diversity into one average neural policy offline, then optimizes scalar reward against that single partner checkpoint:
+            Collapses multi-modal partner conventions into a single average policy network before interaction begins:
           </div>
           <div class="pipeline-steps">
             <div class="pipe-step">
-              <strong>Step 1 · Collect Human Trials &amp; Fit Fixed Prior P(&theta;)</strong>
-              Train behavior-cloned <code>BC_train</code> on human trajectories (or use self-play copy in <code>PPO_SP</code>).
+              <strong>1. Offline Marginal Compression (<code>BC_train</code>)</strong>
+              Fit a feed-forward network on pooled human trajectories, averaging across incompatible spatial and counter-staging conventions.
             </div>
             <div class="pipe-step">
-              <strong>Step 2 · Run 13.2M–15.6M PPO Environment Steps</strong>
-              Best-respond specifically to <code>BC_train</code>'s exact movement timing and counter habits.
+              <strong>2. 13.2M–15.6M PPO Rollouts Against Frozen Partner</strong>
+              Optimize scalar reward specifically against <code>BC_train</code>'s movement cadence (or against an identical copy in <code>PPO_SP</code>).
             </div>
             <div class="pipe-step" style="border-color:var(--red);">
-              <strong style="color:var(--red);">Step 3 · Out-of-Distribution Convention Collapse</strong>
-              Paired with held-out <code>H_proxy</code>, <code>PPO_SP</code> drops from <code>248.0 → 55.6</code> (chiral hallway deadlock) and <code>PPO_BC</code> drops from <code>132.4 → 84.2</code> (comparative-advantage mismatch).
+              <strong style="color:var(--red);">3. Convention Mismatch Under Held-Out Partners</strong>
+              Paired with held-out <code>H_proxy</code>, <code>PPO_SP</code> deadlocks in narrow rings/corridors (<code>248.0 &rarr; 55.6</code>) and <code>PPO_BC</code> drops <code>&minus;36.4%</code> (<code>132.4 &rarr; 84.2</code>).
             </div>
           </div>
         </div>
 
         <div class="primer-box hx">
           <div class="primer-box-head">
-            <span><code>hyperactivity</code> Observation-Fiber Pipeline (HX)</span>
-            <span class="tag-pink">Online Epistemic Fiber · 0 Priors</span>
+            <span>Factorized Observation-Fiber Engine (<code>HX</code>)</span>
+            <span class="mono-tag">fiberEquiv &middot; Warrants &middot; ISO C11</span>
           </div>
           <div style="font-size:13px; color:var(--muted);">
-            Starts with <em>every</em> causally consistent partner standpoint alive in an <strong>Observation Fiber</strong> and contracts online only when actual partner actions falsify a branch:
+            Factors discrete inventory/pot macro-transitions from spatial fibers and quantifies collision safety across all unfalsified partner policies:
           </div>
           <div class="pipeline-steps">
             <div class="pipe-step">
-              <strong>Step 1 · Observation Fiber Fib(o, y) Over Partner Standpoints</strong>
-              Given public state observation <code>y = o(s)</code>, retain all partner modes <code>s</code> satisfying <code>o(s) ≡ y</code> (pot-direct, counter-relay, dish/serve-ready, unconstrained). Zero offline labels needed.
+              <strong>1. Macro/Spatial Factorization (<code>oc-state-factor-equiv</code>)</strong>
+              Quotient pots into commutative multisets (<code>oc-thm-pot-bag-comm</code>), synthesize macro-subgoals over <code>M</code>, and solve 4&times;4 conflict-masked comparative-advantage makespan assignment (<code>oc-assign-best</code>).
             </div>
             <div class="pipe-step">
-              <strong>Step 2 · Epistemic Warrant (Warrants o y P) + Ricardian Pipeline</strong>
-              Act only on subgoals warranted across the live fiber (<code>oce-update-fiber</code>), assigning non-conflicting roles by exact orientation-aware comparative advantage (<code>oc-assign-best</code>).
+              <strong>2. Online Fiber Contraction &amp; 128-Bit <code>SafeAt</code></strong>
+              Contract the partner policy fiber <code>fib</code> from observed counter/pot actions (<code>oce-update-fiber</code>), project onto the 128-bit next-position fiber <code>pFullFiber</code> (<code>oce-partner-next-fiber</code>), and require <code>oce-safe-over-fiber</code> across every live branch.
             </div>
             <div class="pipe-step" style="border-color:var(--pink);">
-              <strong style="color:var(--pink);">Step 3 · Checked .hypercubical → C11 Execution (126.0 H_proxy / 140.4 BC_train)</strong>
-              200-expansion coupled 2-agent collision-free A* (<code>oce-joint-astar-go</code>) runs in emitted ISO C11 (<code>libhx_overcooked.so</code>, <code>0.47–1.67 ms/step</code>, <code>0</code> collisions across all 15 layouts).
+              <strong>3. Spatial Coupling Decomposition (<code>oce-factorized-joint-plan</code>)</strong>
+              Execute <code>O(1)</code> independent 128-bit bitboard wavefront steps whenever 2-step neighborhoods are disjoint and achieve the unconstrained geodesic lower bound; invoke local coupled search only inside intersecting corridor fibers.
             </div>
           </div>
         </div>
       </div>
 
-      <h3>Quick Translation Glossary: Six <code>hyperactivity</code> Terms in Plain ML / CS Language</h3>
+      <h3>Core Mathematical Constructions in <code>overcooked.hypercubical</code> &amp; <code>overcooked-engine.hypercubical</code></h3>
       <div class="glossary-grid">
         <div class="gloss-card">
-          <div class="gloss-term"><span>1. Observation Fiber <code>Fib(o, y)</code></span><span class="gloss-tag">Epistemics</span></div>
+          <div class="gloss-term"><span>1. Macro/Spatial Fibration</span><span class="gloss-tag">fiberEquiv</span></div>
           <div class="gloss-body">
-            For any observation map <code>o : S → Y</code>, <code>Fib(o, y)</code> is the exact set of latent world/partner standpoints <code>s</code> paired with a witness <code>o(s) ≡ y</code>. Unlike a Bayesian prior that assigns guessed probabilities before play begins, the fiber keeps all unfalsified partner conventions open.
+            <code>oc-state-factor-equiv</code> establishes <code>M &times; Sp &simeq; (b : M) &times; fiber oc-macro-proj b</code>. Pure spatial navigation lifts via <code>in-fiber</code> and leaves the discrete inventory/pot/counter macro-state invariant by <code>oc-thm-motion-preserves-macro</code> (<code>in-fiber-key</code>).
           </div>
         </div>
         <div class="gloss-card">
-          <div class="gloss-term"><span>2. <code>Warrants o y P</code></span><span class="gloss-tag">Alignment</span></div>
+          <div class="gloss-term"><span>2. Commutative Pot Multiset</span><span class="gloss-tag">Quotient</span></div>
           <div class="gloss-body">
-            An observation <code>y</code> <em>warrants</em> action precondition <code>P</code> iff <code>∀ s. (o(s) ≡ y) → P(s)</code>—meaning <code>P</code> holds for every partner standpoint still compatible with what you have seen. Theorem <code>warrants-refine</code> proves finer observations monotonically preserve prior warrants.
+            <code>oc-pot-bag-add</code> quotients ordered ingredient insertion histories onto canonical packed counts <code>(nOnion : bits 0..7) | (nTomato : bits 8..15)</code>, proved order-invariant by <code>oc-thm-pot-bag-comm</code>, eliminating permutation branching in multi-recipe v2 kitchens.
           </div>
         </div>
         <div class="gloss-card">
-          <div class="gloss-term"><span>3. Differential <code>MaintLaw</code></span><span class="gloss-tag">Planning</span></div>
+          <div class="gloss-term"><span>3. Spatial Coupling Partition</span><span class="gloss-tag">Bitboard</span></div>
           <div class="gloss-body">
-            Instead of 15M blind policy-gradient rollouts, <code>hyperactivity</code> computes exact incremental cost deltas across state transitions (128-bit bitboard wavefront distances + orientation turn costs + pot-timer horizons in Overcooked; pixel residual gains in DesignWorld).
+            <code>oc-spatial-zone-partition</code> splits <code>Pos_0 &times; Pos_1</code> by neighborhood overlap. When 1-step balls are disjoint, <code>oc-thm-disjoint-balls-no-collide</code> proves vertex and edge-swap collisions vanish identically, factoring 2-agent routing into independent <code>O(1)</code> wavefronts.
           </div>
         </div>
         <div class="gloss-card">
-          <div class="gloss-term"><span>4. Cubical Equality <code>a ≡ b</code></span><span class="gloss-tag">Type Theory</span></div>
+          <div class="gloss-term"><span>4. Observation Fiber <code>Fib(o, y)</code></span><span class="gloss-tag">Epistemics</span></div>
           <div class="gloss-body">
-            In De Morgan cubical type theory (Cohen–Coquand–Huber–Mörtberg / Voevodsky Univalence), an equality proof <code>Path A a b</code> is just a computable function <code>λ i → ...</code> from interval <code>i ∈ [0, 1]</code>, so proofs and executable code share one normal-form evaluator.
+            For observation map <code>o : H &rarr; Y</code>, <code>fiber o y</code> retains every partner policy <code>h</code> consistent with observed behavior <code>y</code>. <code>oce-update-fiber</code> contracts the active policy bitmask online without prior weights or offline human trajectories.
           </div>
         </div>
         <div class="gloss-card">
-          <div class="gloss-term"><span>5. <code>#safe</code> (0 Postulates)</span><span class="gloss-tag">Verification</span></div>
+          <div class="gloss-term"><span>5. Universal <code>SafeAt</code> &amp; Deference</span><span class="gloss-tag">Warrants</span></div>
           <div class="gloss-body">
-            Every definition in <code>avikj/hyperactivity</code> (<code>2,355</code> checked modules) is stored by the SHA-256 hash of its nameless normal form. <code>#safe</code> crawls the entire dependency DAG to verify <strong>zero unproven axioms</strong> (no <code>postulate</code> or <code>sorry</code>) exist anywhere underneath.
+            <code>oce-safe-over-fiber</code> evaluates <code>&forall; p &isin; pFullFiber, &not;Collide(myPos, otherPos, myNext, p)</code> in 3 bitwise operations. When <code>myPos &isin; pFullFiber</code>, <code>STAY</code> is refuted and orthogonal spatial deference follows automatically (<code>oc-thm-fiber-derives-spatial-deference</code>).
           </div>
         </div>
         <div class="gloss-card">
-          <div class="gloss-term"><span>6. <code>emit-c-lib</code> &amp; <code>0 hy_bad()</code></span><span class="gloss-tag">Compiler</span></div>
+          <div class="gloss-term"><span>6. Native C11 Arena Lowering</span><span class="gloss-tag">emit-c-lib</span></div>
           <div class="gloss-body">
-            <code>lib/emit-c.hypercubical</code> compiles checked <code>.hypercubical</code> code directly to standalone ISO C11 (<code>oce_engine_emitted.c</code>). <code>hy_bad()</code> is the unreachable-branch trap emitted only for partial patterns—<strong><code>0 hy_bad()</code> call sites</strong> guarantees total, trap-free native C11.
+            <code>lib/emit-c.hypercubical</code> lowers <code>overcooked-engine.hypercubical</code> directly to standalone ISO C11 (<code>oce_engine_emitted.c</code> &rarr; <code>libhx_overcooked.so</code>) with <code>O(1)</code> per-tick bump-arena reset (<code>hy_reset()</code>) at sub-millisecond latency.
           </div>
         </div>
       </div>
     </section>
 
     <!-- ===================================================================== -->
-    <!-- SECTION 01: LIVE INTERACTIVE ARENA & SYNCHRONIZED 5-LAYOUT WALL       -->
+    <!-- SECTION 02: LIVE INTERACTIVE ARENA & SYNCHRONIZED 5-LAYOUT WALL       -->
     <!-- ===================================================================== -->
     <section id="sec-arena" class="section-block">
-      <div class="sec-kicker">Section 01 · Interactive Playground &amp; 5-Layout Timeline Scrubber</div>
       <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:12px; margin-bottom:12px;">
         <div>
-          <h2 style="margin-bottom:4px;">Play Live With <code>HX</code> (<code>WASD</code> / Arrows + <code>Space</code>) &amp; Watch the Standpoint Fiber Contract</h2>
+          <h2 style="margin-bottom:4px;">2. Interactive Kitchen Arena (<code>WASD</code> / Arrows + <code>Space</code>) &amp; 5-Layout Replay Timeline</h2>
           <p style="margin-bottom:0;">
-            Press <code>WASD</code> or Arrow keys + <code>Space</code>/<code>Enter</code> at any moment to take live control of <strong>Chef 0</strong> alongside <strong>Chef 1 (HX)</strong>. Watch the <strong>Observation-Fiber Standpoint</strong> panel on the right prune bits in real time as you drop items on shared counters or load pots—or switch to <code>forced_coordination</code> under <code>GreedyHuman + GreedyHuman</code> to see why myopic baselines deadlock at <code>0</code> points.
+            Press <code>WASD</code> or Arrow keys + <code>Space</code>/<code>Enter</code> at any moment to control <strong>Chef 0</strong> alongside <strong>Chef 1 (HX)</strong>. Observe the <strong>Observation-Fiber Standpoint</strong> bitmask on the right contract in real time as you stage items on shared counters or load pots directly, or switch to <code>forced_coordination</code> under <code>GreedyHuman + GreedyHuman</code> to inspect myopic counter-bridge deadlock.
           </p>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -993,10 +909,10 @@
           <div class="panel">
             <div class="panel-head">
               <span>Observation-Fiber Standpoint (<code>oce-update-fiber</code>)</span>
-              <span id="fiberHex" class="tag-pink">0b1111</span>
+              <span id="fiberHex" class="mono-tag">0b1111</span>
             </div>
             <div style="font-size:12.5px; color:var(--muted);">
-              Tracks which partner behavioral modes remain consistent with Chef 0's observed counter and pot actions (<code>oc-thm-warrants-refine</code> — zero prior probabilities):
+              Tracks which partner behavioral modes remain consistent with Chef 0's observed counter and pot actions (<code>oc-thm-warrants-refine</code>):
             </div>
             <div id="fiberBits" class="fiber-grid"></div>
           </div>
@@ -1048,13 +964,12 @@
     <!-- SECTION 02: CHAI BAIR BENCHMARKS & FULL 15-LAYOUT SUITE               -->
     <!-- ===================================================================== -->
     <section id="sec-chai" class="section-block">
-      <div class="sec-kicker">Section 02 · Official Empirical Evaluation (Unmodified HumanCompatibleAI/overcooked_ai)</div>
-      <h2>Zero-Shot Coordination Against Official UC Berkeley CHAI Pre-Trained Models &amp; All 15 Layouts</h2>
+      <h2>3. Zero-Shot Coordination Against Official UC Berkeley CHAI Pre-Trained Models &amp; All 15 Layouts</h2>
       <p>
-        We evaluate <code>HX</code> head-to-head against <strong>UC Berkeley CHAI's own official pre-trained BAIR checkpoints</strong> shipped in <code>overcooked_ai</code> (<code>Rllib*SP</code> self-play PPO trained for <code>13.2M–15.6M</code> steps, <code>Rllib*BC</code> human-aware PPO trained for <code>13.2M–15.6M</code> steps against <code>BC_train</code>, and official TF2 <code>bc_params</code> <code>BC_train</code>, loaded with exact weight parity in PyTorch). Across all 5 canonical NeurIPS 2019 layouts (both seats, <code>horizon = 400</code>), <code>H_proxy = BC_test</code> is trained on 100% of CHAI's held-out human-human gameplay split (<code>2019_hh_trials_test.pickle</code>).
+        We evaluate <code>HX</code> head-to-head against <strong>UC Berkeley CHAI's official pre-trained BAIR checkpoints</strong> bundled in <code>overcooked_ai</code> (<code>Rllib*SP</code> self-play PPO trained for <code>13.2M–15.6M</code> steps, <code>Rllib*BC</code> human-aware PPO trained for <code>13.2M–15.6M</code> steps against <code>BC_train</code>, and official TF2 <code>bc_params</code> <code>BC_train</code>, loaded with exact weight parity in PyTorch). Across all 5 canonical NeurIPS 2019 layouts (both seats, <code>horizon = 400</code>), <code>H_proxy = BC_test</code> is trained on 100% of CHAI's held-out human-human gameplay split (<code>2019_hh_trials_test.pickle</code>).
       </p>
 
-      <h3>Table 2A · Zero-Shot Coordination With Held-Out Neural Human Proxy (<code>H_proxy</code>, 100 eps/method) &amp; In-Distribution <code>BC_train</code> (50 eps/method)</h3>
+      <h3>Table 3A · Zero-Shot Coordination With Held-Out Neural Human Proxy (<code>H_proxy</code>, 100 eps/method) &amp; In-Distribution <code>BC_train</code> (50 eps/method)</h3>
       <div class="table-wrap">
         <table>
           <thead>
@@ -1076,9 +991,9 @@
               <td>57.0 ± 5.7</td>
               <td>91.0 ± 7.6</td>
               <td>134.0 ± 5.1</td>
-              <td class="win">148.0 ± 4.2 (+10.4%)</td>
+              <td class="win">143.0 ± 3.9 (+6.7%)</td>
               <td><strong>158.0 ± 5.5</strong></td>
-              <td>126.0 ± 10.8</td>
+              <td>138.0 ± 7.6</td>
             </tr>
             <tr>
               <td><code>asymmetric_advantages</code></td>
@@ -1086,9 +1001,9 @@
               <td>52.0 ± 11.0</td>
               <td>112.0 ± 17.2</td>
               <td>134.0 ± 10.7</td>
-              <td class="win">274.0 ± 7.0 (+104.5%)</td>
+              <td class="win">275.0 ± 7.7 (+105.2%)</td>
               <td>210.0 ± 15.6</td>
-              <td class="win">304.0 ± 11.9 (+44.8%)</td>
+              <td class="win">292.0 ± 15.6 (+39.0%)</td>
             </tr>
             <tr>
               <td><code>coordination_ring</code></td>
@@ -1096,9 +1011,9 @@
               <td>18.0 ± 3.5</td>
               <td>50.0 ± 2.3</td>
               <td>59.0 ± 3.7</td>
-              <td class="win">95.0 ± 4.3 (+61.0%)</td>
+              <td class="win">90.0 ± 4.0 (+52.5%)</td>
               <td><strong>134.0 ± 5.2</strong></td>
-              <td>116.0 ± 7.8</td>
+              <td>120.0 ± 6.7</td>
             </tr>
             <tr>
               <td><code>forced_coordination</code></td>
@@ -1106,9 +1021,9 @@
               <td>8.0 ± 2.7</td>
               <td>17.0 ± 5.9</td>
               <td><strong>30.0 ± 5.7</strong></td>
-              <td>28.0 ± 7.2 (within 0.3 SE)</td>
+              <td>24.0 ± 6.7 (within 0.9 SE)</td>
               <td><strong>78.0 ± 9.6</strong></td>
-              <td>44.0 ± 10.7</td>
+              <td>48.0 ± 10.0</td>
             </tr>
             <tr>
               <td><code>counter_circuit_o_1order</code></td>
@@ -1116,9 +1031,9 @@
               <td>22.0 ± 3.8</td>
               <td>8.0 ± 2.3</td>
               <td>64.0 ± 5.5</td>
-              <td class="win">85.0 ± 5.6 (+32.8%)</td>
+              <td class="win">91.0 ± 4.2 (+42.2%)</td>
               <td>82.0 ± 9.2</td>
-              <td class="win">112.0 ± 4.4 (+36.6%)</td>
+              <td class="win">114.0 ± 4.3 (+39.0%)</td>
             </tr>
             <tr class="summary-row">
               <td>5-Layout Mean</td>
@@ -1126,9 +1041,9 @@
               <td>31.40</td>
               <td>55.60</td>
               <td>84.20</td>
-              <td class="win">126.00 (+49.6% vs PPO_BC)</td>
+              <td class="win">124.60 (+48.0% vs PPO_BC)</td>
               <td>132.40</td>
-              <td class="win">140.40 (+6.0% vs In-Dist PPO_BC)</td>
+              <td class="win">142.40 (+7.6% vs In-Dist PPO_BC)</td>
             </tr>
           </tbody>
         </table>
@@ -1146,7 +1061,7 @@
           <div class="anatomy-num">FAILURE MODE 02 · PPO_BC (84.20)</div>
           <div class="anatomy-title">In-Distribution BC Prior Overfitting</div>
           <div class="anatomy-body">
-            Training RL against frozen <code>BC_train</code> scores <code>132.40</code> in-distribution but drops <strong>&minus;36.4%</strong> to <code>84.20</code> on held-out <code>H_proxy</code> when comparative-advantage timing shifts on <code>asymmetric_advantages</code> (<code>134.0</code> vs. <code>HX 274.0</code>).
+            Training RL against frozen <code>BC_train</code> scores <code>132.40</code> in-distribution but drops <strong>&minus;36.4%</strong> to <code>84.20</code> on held-out <code>H_proxy</code> when comparative-advantage timing shifts on <code>asymmetric_advantages</code> (<code>134.0</code> vs. <code>HX 275.0</code>).
           </div>
         </div>
         <div class="anatomy-card">
@@ -1157,17 +1072,17 @@
           </div>
         </div>
         <div class="anatomy-card highlight">
-          <div class="anatomy-num">HX OBSERVATION-FIBER · 126.00 (+49.6%)</div>
-          <div class="anatomy-title">Online Fiber Contraction + Joint A*</div>
+          <div class="anatomy-num">HX OBSERVATION-FIBER · 124.60 (+48.0%)</div>
+          <div class="anatomy-title">Macro/Spatial Fibration + Universal 128-Bit <code>SafeAt</code></div>
           <div class="anatomy-body">
-            <code>oce-update-fiber</code> infers partner role commitment online in 2–5 ticks while <code>oce-conflict-mask</code> prevents hand-lock and <code>oce-joint-astar-go</code> reroutes dynamically around non-yielding partners in <code>0.47–1.67 ms/step</code>.
+            <code>oce-update-fiber</code> contracts the live partner policy fiber online, <code>oce-safe-over-fiber</code> enforces universal collision freedom over the 128-bit partner next-position fiber, and <code>oce-factorized-joint-plan</code> restricts coupled search strictly to intersecting corridor fibers.
           </div>
         </div>
       </div>
 
-      <h3>Table 2B · Complete 15-Layout <code>AgentEvaluator.check_trajectories</code> Suite (NeurIPS 2019 v1 + Overcooked v2 Multi-Recipe)</h3>
+      <h3>Table 3B · Complete 15-Layout <code>AgentEvaluator.check_trajectories</code> Suite (NeurIPS 2019 v1 + Overcooked v2 Multi-Recipe)</h3>
       <p>
-        Every trajectory passes upstream <code>AgentEvaluator.check_trajectories(...)</code> with <strong>0 illegal actions</strong> and <strong>0 vertex or edge-swap collisions</strong> (<a href="https://github.com/avikj/overcooked-hyperactivity/blob/main/results.json"><code>results.json</code></a>, <a href="https://github.com/avikj/overcooked-hyperactivity/blob/main/verified_trajectories.json"><code>verified_trajectories.json</code></a>). On all 8 Overcooked v2 multi-recipe layouts (<code>old_dynamics=False</code>, explicit pot-start interaction + onion/tomato recipes), upstream <code>GreedyHumanModel</code> crashes with <code>AssertionError</code> while unspecialized <code>HX</code> reaches <strong>921.5</strong> (<strong>4.54&times;</strong> empirical 2020 human-human mean <code>202.9</code>):
+        Every trajectory passes upstream <code>AgentEvaluator.check_trajectories(...)</code> with <strong>0 illegal actions</strong> and <strong>0 vertex or edge-swap collisions</strong> (<a href="https://github.com/avikj/overcooked-hyperactivity/blob/main/results.json"><code>results.json</code></a>, <a href="https://github.com/avikj/overcooked-hyperactivity/blob/main/verified_trajectories.json"><code>verified_trajectories.json</code></a>). On the NeurIPS 2019 Classic-5 suite, <code>HX + HX</code> reaches <strong>308.0</strong> (<code>+24.2%</code> over official BAIR <code>PPO_SP</code> <code>248.0</code>; plus <code>300</code> on <code>random0</code> and <code>220</code> on <code>random3</code>). On all 8 Overcooked v2 multi-recipe layouts (<code>old_dynamics=False</code>, explicit pot-start interaction + onion/tomato recipes), upstream <code>GreedyHumanModel</code> crashes with <code>AssertionError</code> while unspecialized <code>HX</code> averages <strong>817.0</strong> (<strong>4.03&times;</strong> empirical 2020 human-human mean <code>202.9</code>):
       </p>
       <div class="table-wrap">
         <table>
@@ -1190,8 +1105,8 @@
               <td>200.0</td>
               <td>77.6 (120)</td>
               <td>236.0 / 224.0</td>
-              <td>226.7</td>
-              <td class="win">240</td>
+              <td>210.0</td>
+              <td class="win">220</td>
               <td class="ok">0</td>
             </tr>
             <tr>
@@ -1210,8 +1125,8 @@
               <td>0.0</td>
               <td>69.4 (105)</td>
               <td>216.0 / 236.0</td>
-              <td>220.0</td>
-              <td class="win">280</td>
+              <td>223.3</td>
+              <td class="win">320</td>
               <td class="ok">0</td>
             </tr>
             <tr>
@@ -1221,7 +1136,7 @@
               <td>—</td>
               <td>172.0 / 176.0</td>
               <td>90.0 (180 supplier)</td>
-              <td class="win">280</td>
+              <td class="win">300</td>
               <td class="ok">0</td>
             </tr>
             <tr>
@@ -1230,8 +1145,8 @@
               <td>20.0</td>
               <td>—</td>
               <td>192.0 / 160.0</td>
-              <td>176.7</td>
-              <td class="win">240</td>
+              <td>170.0</td>
+              <td class="win">220</td>
               <td class="ok">0</td>
             </tr>
             <tr class="summary-row">
@@ -1240,8 +1155,8 @@
               <td>100.0</td>
               <td>—</td>
               <td>238.4 / 248.0</td>
-              <td>210.0</td>
-              <td class="win">304.0 (+22.6% vs BAIR SP)</td>
+              <td>206.0</td>
+              <td class="win">308.0 (+24.2% vs BAIR SP)</td>
               <td class="ok">0</td>
             </tr>
             <tr>
@@ -1251,7 +1166,7 @@
               <td>169.8 (327)</td>
               <td>—</td>
               <td>—</td>
-              <td class="win">952 (5.61&times; Human)</td>
+              <td class="win">816 (4.80&times; Human)</td>
               <td class="ok">0</td>
             </tr>
             <tr>
@@ -1261,7 +1176,7 @@
               <td>246.8 (486)</td>
               <td>—</td>
               <td>—</td>
-              <td class="win">858 (3.48&times; Human)</td>
+              <td class="win">936 (3.79&times; Human)</td>
               <td class="ok">0</td>
             </tr>
             <tr>
@@ -1271,7 +1186,7 @@
               <td>186.3 (475)</td>
               <td>—</td>
               <td>—</td>
-              <td class="win">944 (5.07&times; Human)</td>
+              <td class="win">292 (1.57&times; Human)</td>
               <td class="ok">0</td>
             </tr>
             <tr>
@@ -1311,7 +1226,7 @@
               <td>164.7 (378)</td>
               <td>—</td>
               <td>—</td>
-              <td class="win">756 (4.59&times; Human)</td>
+              <td class="win">630 (3.82&times; Human)</td>
               <td class="ok">0</td>
             </tr>
             <tr>
@@ -1331,7 +1246,7 @@
               <td>202.9 (442.9)</td>
               <td>—</td>
               <td>—</td>
-              <td class="win">921.5 (4.54&times; Human Mean)</td>
+              <td class="win">817.0 (4.03&times; Human Mean)</td>
               <td class="ok">0</td>
             </tr>
           </tbody>
@@ -1340,20 +1255,19 @@
     </section>
 
     <!-- ===================================================================== -->
-    <!-- SECTION 03: ANNOTATED .HYPERCUBICAL -> C11 CODE EXPLORER              -->
+    <!-- SECTION 04: ANNOTATED .HYPERCUBICAL -> C11 CODE EXPLORER              -->
     <!-- ===================================================================== -->
     <section id="sec-engine" class="section-block">
-      <div class="sec-kicker">Section 03 · Inside the Checked Engine (Zero Hidden Heuristics)</div>
-      <h2>Walk Through the Actual <code>.hypercubical</code> Proofs &amp; Emitted C11 Engine</h2>
+      <h2>4. Annotated <code>.hypercubical</code> &rarr; ISO C11 Source Architecture</h2>
       <p>
-        Nothing in <code>HX</code> is hidden in opaque weights or ad-hoc Python wrappers: <a href="https://github.com/avikj/overcooked-hyperactivity/blob/main/hx_overcooked.py"><code>hx_overcooked.py</code></a> is a thin <code>ctypes</code> marshaler that packs the public Overcooked grid state into 64-bit words and calls <code>hy_call_proc</code> inside <a href="https://github.com/avikj/overcooked-hyperactivity/blob/main/oce_engine_emitted.c"><code>oce_engine_emitted.c</code></a> (<code>179,958</code> bytes, emitted directly from <a href="https://github.com/avikj/overcooked-hyperactivity/blob/main/overcooked-engine.hypercubical"><code>overcooked-engine.hypercubical</code></a>). Click each layer below to inspect the verbatim checked code alongside its plain-English translation:
+        <a href="https://github.com/avikj/overcooked-hyperactivity/blob/main/hx_overcooked.py"><code>hx_overcooked.py</code></a> is a stateless 46-word <code>ctypes</code> marshaler that writes public Overcooked terrain bitboards, active recipes, player coordinates, counter contents, and pot states into a 64-bit word buffer and invokes <code>hy_call_proc</code> in <a href="https://github.com/avikj/overcooked-hyperactivity/blob/main/oce_engine_emitted.c"><code>oce_engine_emitted.c</code></a> (<code>195,535</code> bytes, emitted directly from <a href="https://github.com/avikj/overcooked-hyperactivity/blob/main/overcooked-engine.hypercubical"><code>overcooked-engine.hypercubical</code></a>). Select each module layer below to inspect the verbatim definitions:
       </p>
 
       <div class="tab-strip">
-        <button class="btn btn-primary code-tab" data-tab="0" type="button">1. Joint Collision Algebra</button>
-        <button class="btn code-tab" data-tab="1" type="button">2. Topological Bridge Discovery</button>
-        <button class="btn code-tab" data-tab="2" type="button">3. Zero-Prior Partner Fiber</button>
-        <button class="btn code-tab" data-tab="3" type="button">4. Ricardian Pipeline &amp; C11 Lowering</button>
+        <button class="btn btn-primary code-tab" data-tab="0" type="button">1. State-Space &amp; Spatial Factorization</button>
+        <button class="btn code-tab" data-tab="1" type="button">2. 128-Bit Geodesics &amp; Bridge Discovery</button>
+        <button class="btn code-tab" data-tab="2" type="button">3. 128-Bit Universal Fiber Safety (SafeAt)</button>
+        <button class="btn code-tab" data-tab="3" type="button">4. Factorized Spatial Planner &amp; C11 Lowering</button>
       </div>
 
       <div class="code-split">
@@ -1362,7 +1276,7 @@
         </div>
         <div class="explain-pane">
           <div>
-            <div id="codeMeta" class="sec-kicker" style="margin-bottom:4px;"></div>
+            <div id="codeMeta" style="font-family:var(--mono); font-size:11px; color:var(--dim); margin-bottom:4px;"></div>
             <div id="codeTitle" style="font-weight:700; font-size:15px; margin-bottom:8px;"></div>
             <div id="codeDesc" style="font-size:13px; color:var(--muted);"></div>
             <ul id="codeBullets" class="explain-list"></ul>
@@ -1373,86 +1287,90 @@
     </section>
 
     <!-- ===================================================================== -->
-    <!-- SECTION 04: WHY THIS MATTERS FOR INTERACT ALIGNMENT & HALO RL         -->
+    <!-- SECTION 05: ADVANCING POMDPS, CIRL, MARL & MAPF                       -->
     <!-- ===================================================================== -->
     <section id="sec-interact" class="section-block">
-      <div class="sec-kicker">Section 04 · Research Implications for InterACT, CHAI &amp; Foundation-Model RL</div>
-      <h2>How Observation Fibers Connect to Assistance Games, Distribution Shift &amp; Neural RL</h2>
-      <div class="three-grid">
+      <h2>5. How State-Space Fibrations and Observation Fibers Directly Advance Existing Techniques</h2>
+      <p>
+        Representing latent partner conventions and composite multi-agent state spaces via dependent fibers (<code>fiber f y = (x : A) &times; (f x &equiv; y)</code>) rather than marginal priors or flat product grids directly sharpens four established paradigms in human-AI interaction and multi-agent planning:
+      </p>
+      <div class="anatomy-grid">
         <div class="anatomy-card">
-          <div class="anatomy-num">01 · ALIGNMENT IS STANDPOINT</div>
-          <div class="anatomy-title">Replacing Fragile Human Priors With Epistemic Fibers</div>
+          <div class="anatomy-num">01 · POMDP &amp; BELIEF PLANNING</div>
+          <div class="anatomy-title">Prior-Free Support Fibers vs. Fragile Posteriors</div>
           <div class="anatomy-body">
-            In assistance games and human-AI ZSC, fitting one prior <code>P(&theta;)</code> over human demonstrations forces the agent to commit to an average convention before observing its actual partner. Modeling the human as an <strong>Observation Fiber</strong> <code>Fib(o, y)</code> refined by <code>Warrants</code> preserves uncertainty across all compatible conventions until real actions disambiguate them—eliminating the <code>&minus;36.4%</code> OOD drop of <code>PPO_BC</code> without a single human training trajectory.
+            Bayesian belief-state updates <code>b_t(h) &prop; P(y_t | h) b_{t-1}(h)</code> require a subjective prior <code>b_0</code> and assign zero mass to conventions outside the training support. Contracting <code>Fib_o(y)</code> monotonically via <code>warrants-refine</code> guarantees soundness across every unfalsified convention in <code>O(1)</code> bitboard operations without density estimation or particle degeneracy.
           </div>
         </div>
         <div class="anatomy-card">
-          <div class="anatomy-num">02 · NEURO-CUBICAL RL &amp; VERIFIERS</div>
-          <div class="anatomy-title">Composing Checked Kernels With VLM / LLM GRPO</div>
+          <div class="anatomy-num">02 · CIRL &amp; ASSISTANCE GAMES</div>
+          <div class="anatomy-title">Spatial Deference Derived From Universal <code>SafeAt</code></div>
           <div class="anatomy-body">
-            <code>hyperactivity</code> is not an alternative to neural foundation models—it is their exact formal backbone. Running <code>./hyperactive --serve</code> or linking emitted C11 <code>.so</code> kernels provides deterministic, non-gameable process rewards and safety shields for multi-turn RL post-training (demonstrated in our Apache-2.0 White Circle Halo integration <a href="https://github.com/avikj/halo/tree/feat/ft-observation-fiber-cubical"><code>avikj/halo:feat/ft-observation-fiber-cubical</code></a> for <code>Qwen3.6-35B-A3B</code> and <code>Gemma-4-26B-A4B</code>).
+            In Cooperative Inverse Reinforcement Learning (Hadfield-Menell et al.), deference and off-switch behavior depend on approximate posterior sampling over human reward parameters. Under <code>oce-safe-over-fiber</code>, deference is a direct corollary (<code>oc-thm-fiber-derives-spatial-deference</code>): whenever <code>myPos &isin; pFullFiber</code>, <code>STAY</code> fails universal fiber safety and the agent yields orthogonally in one step.
+          </div>
+        </div>
+        <div class="anatomy-card">
+          <div class="anatomy-num">03 · POPULATION MARL &amp; ZSC</div>
+          <div class="anatomy-title">Quotient Comparative Advantage vs. Finite Populations</div>
+          <div class="anatomy-body">
+            Population-based ZSC methods (<code>PPO_BC</code>, FCP, MEP, TrajeDi) spend tens of millions of environment steps training neural best-responses against a finite set of partner checkpoints. Factoring out spatial motion via <code>oc-state-factor-equiv</code> exposes a small quotient macro-graph on which <code>oc-assign-best</code> computes exact comparative-advantage task assignments at runtime for arbitrary layouts and recipes.
           </div>
         </div>
         <div class="anatomy-card highlight">
-          <div class="anatomy-num">03 · ONE UNIFIED SUBSTRATE</div>
-          <div class="anatomy-title">Same <code>lib/observation.hypercubical</code> Across Domains</div>
+          <div class="anatomy-num">04 · MULTI-AGENT SEARCH (MAPF)</div>
+          <div class="anatomy-title">Local Coupling-Fiber Isolation vs. Global Joint A*</div>
           <div class="anatomy-body">
-            To verify generality beyond gridworlds, inspect our companion benchmark <a href="https://avikj.github.io/designworld-hyperactivity/"><strong>DesignWorld-Bench &times; hyperactivity</strong></a>: importing the exact same <code>Warrants</code> and <code>lib/emit-c.hypercubical</code> compiler, a 919-line <code>.hypercubical → C11</code> engine solves multi-layer visual inverse rendering (<code>19.74</code> Core-30 HTML, <code>71.51</code> peak, <code>4.81&times;</code> <code>Qwen3.6-35B Base</code>) and drives 8 live GUI design apps (including X11 Inkscape &amp; Penpot 2.18) with 0 weights, 0 <code>pytesseract</code>, and 0 <code>SIFT</code>.
+            Flat 2-agent A* branches over <code>|Act|^2 = 36</code> joint moves at every tick even when agents operate at opposite ends of a kitchen. <code>oc-spatial-zone-partition</code> and <code>oce-factorized-joint-plan</code> prove and exploit exact spatial decoupling outside intersecting 2-step neighborhoods, collapsing decoupled routing to two independent <code>O(1)</code> bitboard wavefront lookups.
           </div>
         </div>
       </div>
+      <p style="margin-top:14px; font-size:13.5px; color:var(--muted);">
+        <strong>Cross-Domain Generality of <code>lib/observation.hypercubical</code> &amp; <code>lib/emit-c.hypercubical</code>:</strong> The same observation-fiber warrant algebra and native C11 compiler drive our companion monographs on <a href="https://avikj.github.io/immunebench-hyperactivity/"><strong>ImmuneBench-Autoimmunity &times; Hyperactivity</strong></a> (refuting assay-confounder collapse across methylation, spatial transcriptomics, and post-insulin serology) and <a href="https://avikj.github.io/designworld-hyperactivity/"><strong>DesignWorld-Bench &times; Hyperactivity</strong></a> (closed-loop visual inverse rendering and multi-app GUI control).
+      </p>
     </section>
 
     <!-- ===================================================================== -->
-    <!-- SECTION 05: COLLABORATOR FAQ & 3-COMMAND REPRODUCTION                 -->
+    <!-- SECTION 06: COLLABORATOR FAQ & 3-COMMAND REPRODUCTION                 -->
     <!-- ===================================================================== -->
     <section id="sec-faq" class="section-block">
-      <div class="sec-kicker">Section 05 · Self-Contained Collaborator FAQ &amp; Audit Protocol</div>
-      <h2>Anticipated Questions from ML / Alignment Researchers &amp; 3-Command Reproduction</h2>
+      <h2>6. Technical Audit FAQ &amp; 3-Command Local Reproduction</h2>
       <p>
-        Every question a skeptical reviewer or collaborator typically asks—answered directly with exact file pointers so you can audit or extend the results immediately:
+        Direct answers and file pointers for independent verification:
       </p>
 
       <div class="faq-stack">
         <details class="faq-item" open>
-          <summary>1. Did HX use any human demonstrations, BC_train rollouts, layout-name if-statements, or private simulator state?</summary>
+          <summary>1. Does HX read layout names, load human gameplay pickles, or access private simulator internals?</summary>
           <div class="faq-ans">
-            <strong>Zero.</strong> <code>HX</code> never reads layout names, never loads human gameplay pickles, and never accesses private simulator internals. At episode reset and on each step, <a href="https://github.com/avikj/overcooked-hyperactivity/blob/main/hx_overcooked.py"><code>hx_overcooked.py</code></a> passes only the public terrain bitboards, active recipe list, player positions/orientations/held items, counter objects, and pot states into <code>libhx_overcooked.so</code>. Topological roles (such as whether a kitchen is partitioned like <code>forced_coordination</code> or cyclic like <code>coordination_ring</code>) are computed from scratch on tick 0 via 128-bit bitboard reachability (<code>oce-reach</code> and <code>oce-shared-bridges</code>) inside <a href="https://github.com/avikj/overcooked-hyperactivity/blob/main/overcooked-engine.hypercubical"><code>overcooked-engine.hypercubical</code></a>.
+            <strong>No.</strong> <code>HX</code> never inspects layout names, never loads human gameplay datasets, and never touches private simulator state. On each tick, <a href="https://github.com/avikj/overcooked-hyperactivity/blob/main/hx_overcooked.py"><code>hx_overcooked.py</code></a> marshals only public terrain bitboards, active recipes, player positions/orientations/held items, counter objects, and pot timers into <code>libhx_overcooked.so</code>. Chamber connectivity and shared counter bridges (such as on <code>forced_coordination</code>) are derived on tick 0 from 128-bit bitboard fixed-point closure (<code>oce-reach</code> and <code>oce-shared-bridges</code>) inside <a href="https://github.com/avikj/overcooked-hyperactivity/blob/main/overcooked-engine.hypercubical"><code>overcooked-engine.hypercubical</code></a>.
           </div>
         </details>
 
         <details class="faq-item" open>
-          <summary>2. How does zero-shot HX beat 15.6M-step PPO_BC (140.4 vs. 132.4) even on PPO_BC's own training partner BC_train — and where does PPO_BC still win?</summary>
+          <summary>2. Why does replacing single-point partner prediction with universal quantification over pFullFiber prevent corridor oscillations?</summary>
           <div class="faq-ans">
-            Look at Table 2A layout-by-layout: when <code>PPO_BC</code> plays its exact training partner <code>BC_train</code>, <code>PPO_BC</code> does outperform 0-prior <code>HX</code> on tight convention-heavy layouts where memorizing <code>BC_train</code>'s specific timing helps (<code>forced_coordination</code> <code>78.0</code> vs. <code>44.0</code>, <code>cramped_room</code> <code>158.0</code> vs. <code>126.0</code>, <code>coordination_ring</code> <code>134.0</code> vs. <code>116.0</code>). However, <code>HX</code> wins decisively on <code>asymmetric_advantages</code> (<code>304.0</code> vs. <code>210.0</code>, <code>+44.8%</code>) and <code>counter_circuit_o_1order</code> (<code>112.0</code> vs. <code>82.0</code>, <code>+36.6%</code>) because <code>oc-assign-best</code> immediately exploits comparative advantage and counter staging while dynamically yielding hallway priority. Then, as soon as the partner shifts to held-out <code>H_proxy</code>, <code>PPO_BC</code> loses its memorized convention advantage (dropping to <code>30.0</code> on <code>forced_coordination</code> and <code>84.20</code> overall), whereas <code>HX</code> holds steady at <strong><code>126.00</code> (+49.6%)</strong>, winning 4 of 5 layouts and tying the 5th within <code>0.3</code> SE.
+            A point-prediction heuristic guesses one next cell <code>p_hat</code> for the human partner; whenever a stochastic or Boltzmann-rational human takes an alternate shortest path or pauses for one tick, the point prediction errs and triggers head-on vertex or edge-swap collisions. By contrast, <code>oce-partner-next-fiber</code> unions all subgoal-consistent responder steps with <code>otherPos</code> and every geodesic-decreasing step toward active kitchen targets for <code>otherHeld</code> into a 128-bit bitboard <code>pFullFiber</code>, and <code>oce-safe-over-fiber</code> permits a step only when it avoids vertex and swap collisions against <em>every</em> cell in <code>pFullFiber</code>.
           </div>
         </details>
 
         <details class="faq-item">
-          <summary>3. How were UC Berkeley CHAI's legacy TF1 / Ray RLlib BAIR checkpoints evaluated cleanly in modern Python 3.12?</summary>
+          <summary>3. How were UC Berkeley CHAI's legacy TF1 / Ray RLlib BAIR checkpoints evaluated in modern Python 3.12?</summary>
           <div class="faq-ans">
-            Upstream <code>overcooked_ai</code> issues <code>#162</code> and <code>#165</code> document that the legacy TensorFlow 1.x / Ray RLlib checkpoint loader is broken on modern Python/PyTorch stacks. In <a href="https://github.com/avikj/overcooked-hyperactivity/blob/main/benchmark_human_bc_zsc.py"><code>benchmark_human_bc_zsc.py</code></a> (and our upstream PR branch <code>feat/pytorch-bc-ppo-162</code>), we load CHAI's exact pre-trained <code>Rllib*SP</code>, <code>Rllib*BC</code>, and <code>bc_params</code> weights directly into PyTorch with verified logit parity—achieving <code>248.0</code> self-play mean across the 5 official BAIR <code>PPO_SP</code> checkpoints (slightly exceeding the paper's <code>238.4</code> table figure).
+            Upstream <code>overcooked_ai</code> issues <code>#162</code> and <code>#165</code> document that the legacy TensorFlow 1.x / Ray RLlib checkpoint loader no longer runs on Python 3.10+. In <a href="https://github.com/avikj/overcooked-hyperactivity/blob/main/benchmark_human_bc_zsc.py"><code>benchmark_human_bc_zsc.py</code></a> (and upstream contribution branch <a href="https://github.com/avikj/overcooked_ai/tree/feat/pytorch-bc-ppo-162"><code>avikj/overcooked_ai:feat/pytorch-bc-ppo-162</code></a>), we load CHAI's bundled <code>Rllib*SP</code>, <code>Rllib*BC</code>, and <code>bc_params</code> weights directly into PyTorch with exact CNN/MLP layer parity, reproducing a <code>248.0</code> self-play mean across the 5 official BAIR <code>PPO_SP</code> checkpoints.
           </div>
         </details>
 
         <details class="faq-item">
-          <summary>4. What is the exact boundary between the in-browser live canvas on this page and the compiled C11 shared library?</summary>
+          <summary>4. What is the boundary between the in-browser live canvas on this page and libhx_overcooked.so?</summary>
           <div class="faq-ans">
-            So you can press <code>WASD</code> in your browser tab with zero server latency, Section 01 embeds a faithful client-side JavaScript port of <code>oce-update-fiber</code>, <code>oc-assign-best</code>, and 1-step collision resolution. Every number in Tables 2A and 2B comes strictly from running the conversion-checked <code>overcooked-engine.hypercubical → oce_engine_emitted.c → libhx_overcooked.so</code> shared library (which runs full 128-bit bitboard wavefronts and 200-expansion coupled 2-agent A*) inside unmodified Python <code>overcooked_ai</code>.
-          </div>
-        </details>
-
-        <details class="faq-item">
-          <summary>5. Why compile .hypercubical to ISO C11 via lib/emit-c.hypercubical? What does "0 hy_bad() call sites" verify?</summary>
-          <div class="faq-ans">
-            <code>lib/emit-c.hypercubical</code> (<code>emit-c-lib</code>) compiles closed De Morgan cubical definitions directly into portable ISO C11 functions operating over an explicit bump arena that resets in <code>O(1)</code> at the end of every tick (<code>hy_reset()</code>). Whenever a definition has an unhandled constructor or partial branch, the emitter generates a <code>hy_bad()</code> trap call. Running <code>grep -c "hy_bad(" oce_engine_emitted.c</code> (excluding the 1-line runtime header declaration) returns <strong><code>0</code></strong>—confirming total pattern coverage across all <code>1,574</code> lines of <code>overcooked-engine.hypercubical</code>.
+            To enable zero-latency <code>WASD</code> play directly in a static browser tab, Section 2 runs a client-side JavaScript port of <code>oce-update-fiber</code>, <code>oc-assign-best</code>, and local collision resolution. Every empirical number in Tables 3A and 3B is produced strictly by executing compiled <code>overcooked-engine.hypercubical &rarr; oce_engine_emitted.c &rarr; libhx_overcooked.so</code> inside unmodified Python <code>overcooked_ai</code>.
           </div>
         </details>
       </div>
 
       <div class="repro-box">
         <div class="repro-head">
-          <span>Reproduce Every Result Locally in 3 Commands (~90 Seconds on Laptop CPU, Zero GPU Required)</span>
+          <span>Reproduce Every Result Locally in 3 Commands (~90 Seconds on CPU, No GPU Required)</span>
           <button id="btnCopyRepro" class="btn" type="button">Copy Commands</button>
         </div>
         <pre><code id="reproCmds">git clone https://github.com/avikj/overcooked-hyperactivity.git &amp;&amp; cd overcooked-hyperactivity
@@ -1463,7 +1381,7 @@ python3 benchmark_overcooked.py &amp;&amp; python3 benchmark_human_bc_zsc.py</co
 
     <footer>
       <span>Copyright &copy; 2026 Hyperactive Labs, Inc. and Avik Jain (<a href="mailto:root@hyperactivity.ai">root@hyperactivity.ai</a>). Hyperactive Anti-Capitalist Commons &amp; Commercial License v1.0.</span>
-      <span><a href="https://github.com/avikj/overcooked-hyperactivity">avikj/overcooked-hyperactivity</a> &middot; <a href="https://avikj.github.io/designworld-hyperactivity/">DesignWorld-Bench &times; HX</a> &middot; <a href="https://github.com/avikj/hyperactivity">avikj/hyperactivity (0fdb3fe218)</a></span>
+      <span><a href="https://github.com/avikj/overcooked-hyperactivity">avikj/overcooked-hyperactivity</a> &middot; <a href="https://avikj.github.io/immunebench-hyperactivity/">ImmuneBench &times; HX</a> &middot; <a href="https://avikj.github.io/designworld-hyperactivity/">DesignWorld-Bench &times; HX</a> &middot; <a href="https://github.com/avikj/hyperactivity">avikj/hyperactivity</a></span>
     </footer>
   </main>
 
@@ -1482,40 +1400,45 @@ python3 benchmark_overcooked.py &amp;&amp; python3 benchmark_human_bc_zsc.py</co
     // Annotated .hypercubical -> C11 Code Explorer Tabs
     const CODE_TABS = [
       {
-        meta: "overcooked.hypercubical · Lines 26–60 (#safe: 0 postulates)",
-        title: "1. Joint 2-Agent Vertex & Edge-Swap Collision Algebra",
-        desc: "Formalizes OvercookedGridworld.is_transition_collision and proves constructive collision-freedom for train-following handoffs and co-directional chiral ring rotation:",
-        code: `-- Exact Overcooked 2-agent vertex & head-on edge-swap collision law:
-oc-collide : Word → Word → Word → Word → Bool
-oc-collide o0 o1 n0 n1 =
-  orB (%weq n0 n1) (andB (%weq n0 o1) (%weq n1 o0))
+        meta: "overcooked.hypercubical · Lines 32–71 & 128–153",
+        title: "1. Macro/Spatial State-Space Factorization & Spatial Coupling Partition",
+        desc: "Decomposes M × Sp into spatial fibers over discrete macro-states via fiberEquiv, quotients pots into commutative multisets, and partitions 2-agent coordinates into decoupled and locally coupled fibers:",
+        code: `-- Full kitchen state M × Sp factors into spatial fibers over macro-states b : M:
+oc-macro-proj : {M Sp : Type} → M × Sp → M
+oc-macro-proj s = fst s
 
-oc-safe-joint : Word → Word → Word → Word → Bool
-oc-safe-joint o0 o1 n0 n1 = not (oc-collide o0 o1 n0 n1)
+oc-state-factor-equiv :
+  {M Sp : Type} →
+  Equiv (M × Sp) ((b : M) × fiber (oc-macro-proj {M} {Sp}) b)
+oc-state-factor-equiv {M} {Sp} = fiberEquiv (oc-macro-proj {M} {Sp})
 
--- Simultaneous train-following pot handoff on cramped_room is collision-free:
-oc-thm-train-follow-safe : oc-safe-joint #7 #6 #12 #7 ≡ true
-oc-thm-train-follow-safe = λ i → true
+-- Pure spatial transitions acting in-fiber preserve the macro-state identically:
+oc-thm-motion-preserves-macro :
+  {M Sp : Type} →
+  (g : (b : M) → fiber (oc-macro-proj {M} {Sp}) b → fiber (oc-macro-proj {M} {Sp}) b) →
+  (s : M × Sp) →
+  oc-macro-proj (oc-in-macro-fiber g s) ≡ oc-macro-proj s
+oc-thm-motion-preserves-macro {M} {Sp} g s = in-fiber-key (oc-macro-proj {M} {Sp}) g s
 
--- Head-on hallway swap ((1,1) <-> (2,1)) is blocked:
-oc-thm-head-on-swap-blocked : oc-collide #6 #7 #7 #6 ≡ true
-oc-thm-head-on-swap-blocked = λ i → true
+-- Commutative pot multiset & 2-agent spatial coupling-zone partition:
+oc-thm-pot-bag-comm :
+  oc-pot-bag-add #1 (oc-pot-bag-add #2 #0) ≡ oc-pot-bag-add #2 (oc-pot-bag-add #1 #0)
+oc-thm-pot-bag-comm = refl
 
--- Co-directional chiral rotation around coordination_ring is safe:
-oc-thm-chiral-ring-safe :
-  andB (oc-safe-joint #6 #8 #7 #13) (oc-safe-joint #7 #13 #8 #18) ≡ true
-oc-thm-chiral-ring-safe = λ i → true`,
+oc-spatial-zone-partition :
+  (w : Word) → Equiv (Word × Word) ((coupled : Bool) × fiber (oc-coupled-zone-pair w) coupled)
+oc-spatial-zone-partition w = fiberEquiv (oc-coupled-zone-pair w)`,
         bullets: [
-          "In cubical type theory, `λ i → true` is a machine-checked reflexivity path: the typechecker reduces `oc-safe-joint` by interaction-net rewriting and verifies both endpoints normalize to `true`.",
-          "Notice `oc-thm-train-follow-safe`: Chef 1 can step into Chef 0's vacated tile `#7` on the exact same tick Chef 0 steps `#7 → #12`, enabling zero-stall pot loading in tight 3×2 rooms.",
-          "Eliminates the #1 self-play failure mode (`PPO_SP` dropping from `248.0 → 8.0` on `counter_circuit_o_1order` due to head-on hallway swaps)."
+          "`oc-state-factor-equiv` separates discrete macro-pipeline planning (`Held_0, Held_1, Pots, Counters`) from continuous grid navigation inside each macro-state's spatial fiber.",
+          "`oc-thm-pot-bag-comm` collapses ordered ingredient insertions (`onion` then `tomato` vs. `tomato` then `onion`) onto canonical bit-packed multiset counts.",
+          "Outside overlapping local balls, `oc-thm-disjoint-balls-no-collide` proves `oc-collide` vanishes identically."
         ],
-        foot: "Runtime result: 0 collisions across all 15 v1 & v2 benchmark layouts (49,600+ checked steps)."
+        foot: "Verified across 49,600 live C11 calls with 0 collisions on all 15 v1 and v2 layouts."
       },
       {
-        meta: "overcooked.hypercubical · Lines 68–133 & overcooked-engine.hypercubical",
-        title: "2. 128-Bit Bitboard Wavefront BFS & Zero-Demo Counter-Bridge Synthesis",
-        desc: "Discovers room disconnection on tick 0 purely from bitboard fixed-point closure and synthesizes shared relay counters without human demonstrations or map-name checks:",
+        meta: "overcooked.hypercubical · Lines 122–220 & overcooked-engine.hypercubical",
+        title: "2. 128-Bit Wavefront Geodesics & Counter-Bridge Synthesis",
+        desc: "Detects chamber disconnection on tick 0 purely from bitboard fixed-point closure and synthesizes shared relay counters from boundary intersection:",
         code: `-- 1-step cardinal neighbor expansion on a grid of width w:
 oc-neighbors : Word → Word → Word
 oc-neighbors w cur =
@@ -1525,75 +1448,76 @@ oc-neighbors w cur =
 oc-wave-step : Word → Word → Word → Word
 oc-wave-step walk w cur = %wor cur (%wand walk (oc-neighbors w cur))
 
--- Disconnection proof on forced_coordination (Left #67648 ∩ Right #270592 = 0):
+-- Disconnection theorem on forced_coordination (Left #67648 ∩ Right #270592 = 0):
 oc-thm-forced-disconnected :
   %wand (oc-reach-go (toNat #3) oc-forced-walk #5 #2048) #270592 ≡ #0
 oc-thm-forced-disconnected = λ i → #0
 
--- Constructive bridge theorem: 1-step counter boundary common to both rooms
--- is automatically X(2,1) | X(2,2) | X(2,3) = #135296:
+-- Shared counter boundary common to both chambers is X(2,1) | X(2,2) | X(2,3) = #135296:
 oc-thm-forced-bridge :
   %wand (%wand oc-forced-counters (oc-neighbors #5 #67648))
         (%wand oc-forced-counters (oc-neighbors #5 #270592))
   ≡ oc-forced-counters
 oc-thm-forced-bridge = λ i → #135296`,
         bullets: [
-          "`overcooked-engine.hypercubical` generalizes this to 128-bit twin-word bitboards (`Word × Word`), handling arbitrary kitchen geometries up to 13×5 = 65 cells in constant register operations.",
-          "When `oce-reach` finds pots unreachable from a chef's component, `oce-shared-bridges` intersects the 1-step counter boundaries of both reachability sets—discovering counter passing from topology alone.",
-          "`oce-icost` computes exact orientation-aware interaction ticks (`+1` aligned, `+2` turn-and-interact, `-1` collinear approach bonus)."
+          "`overcooked-engine.hypercubical` lifts bitboards to 128-bit twin words (`Word × Word`), covering kitchen grids up to 128 cells in register operations.",
+          "When `oce-reach` detects that pots lie outside a chef's connected component, `oce-shared-bridges` intersects the 1-step counter boundaries of both reachability sets to synthesize counter relays automatically.",
+          "`oce-icost` accounts for exact turn alignment (`+1` aligned, `+2` turn-and-interact, collinear approach bonus)."
         ],
-        foot: "Zero layout-name strings exist anywhere in overcooked-engine.hypercubical."
+        foot: "No layout-name strings or per-map rules appear anywhere in overcooked-engine.hypercubical."
       },
       {
-        meta: "lib/observation.hypercubical & overcooked-engine.hypercubical",
-        title: "3. Zero-Prior Observation-Fiber Partner Contraction (Warrants)",
-        desc: "Models the unknown human/neural partner as a live standpoint bitmask fiber and prunes incompatible behavioral hypotheses online as actions are observed:",
-        code: `-- Universal monotone refinement law (lib/observation.hypercubical):
--- Finer observations (o = g ∘ o') preserve every warranted property P:
+        meta: "overcooked.hypercubical · Lines 300–353 & overcooked-engine.hypercubical · Lines 533–588",
+        title: "3. Online Policy-Fiber Contraction & 128-Bit Universal SafeAt",
+        desc: "Projects all unfalsified partner policies onto a 128-bit compatible next-position fiber and enforces universal vertex/swap safety and automatic spatial deference:",
+        code: `-- Monotone observation refinement preserves warranted properties (lib/observation.hypercubical):
 oc-thm-warrants-refine :
   {O O' : Type} → (o' : PartnerStandpoint → O') → (g : O' → O) →
   (y' : O') → (P : PartnerStandpoint → Type) →
   Warrants (λ s → g (o' s)) (g y') P → Warrants o' y' P
 oc-thm-warrants-refine o' g y' P w = warrants-refine o' g y' P w
 
--- Online 4-mode partner standpoint fiber contraction in overcooked-engine:
--- Bit 0: Pot-Direct (Greedy) | Bit 1: Counter-Bridge Relay
--- Bit 2: Dish/Serve Ready    | Bit 3: Unconstrained / Ad-Hoc Human
-oce-update-fiber : Word → Word → Word → Word → Word
-oce-update-fiber fib usedBridge matchedGhm dishProgress =
-  let f1 = if %weq usedBridge #1 then %wor (%wand fib #14) #2 else fib
-      f2 = if %weq matchedGhm #1 then %wor (%wand f1 #7) #1 else f1
-      f3 = if %weq dishProgress #1 then %wor f2 #4 else f2
-  in if %weq f3 #0 then #15 else f3`,
+-- O(1) 128-bit Universal Fiber-Safety Operator (SafeAt(y) = ∀ p ∈ pFib, ¬Collide(me, p)):
+oce-safe-over-fiber : Word → Word → Word → Word × Word → Bool
+oce-safe-over-fiber myPos otherPos myNextPos pFib =
+  let vertHit = oce-b-has pFib myNextPos
+      swapHit = andB (%weq myNextPos otherPos) (oce-b-has pFib myPos)
+  in not (orB vertHit swapHit)
+
+-- Automatic spatial deference when myPos (#6) lies inside partnerNextFiber (#192):
+oc-thm-fiber-derives-spatial-deference :
+  andB (not (oc-safe-over-fiber64 #6 #7 #6 #192))
+       (oc-safe-over-fiber64 #6 #7 #11 #192) ≡ true
+oc-thm-fiber-derives-spatial-deference = refl`,
         bullets: [
-          "Starts every episode at `0b1111` (`#15`, maximum epistemic humility: all partner conventions live).",
-          "If the partner drops/picks an item on a shared counter (`usedBridge == 1`), Bit 0 (pot-only myopic) is pruned and counter-relay tasks stay warranted; if the partner ignores counters and marches straight to pots (`matchedGhm == 1`), `HX` immediately adapts by taking complementary dish/pot-support roles.",
-          "Requires zero offline human trajectories (`BC_train`) and never suffers out-of-distribution prior collapse."
+          "`oce-partner-next-fiber` constructs `(pCoreFiber , pFullFiber)` as 128-bit bitboards uniting compatible responder policies with `otherPos` and all geodesic-decreasing partner moves toward active kitchen targets.",
+          "`oce-safe-over-fiber` checks universal collision and edge-swap freedom across every cell in `pFullFiber` in three bitwise operations.",
+          "Whenever `myPos ∈ pFullFiber`, `STAY` is refuted (`false`) and orthogonal sidestepping (`#11`) is warranted automatically."
         ],
-        foot: "Drives +49.6% gain over Official BAIR PPO_BC on held-out H_proxy (126.0 vs 84.2)."
+        foot: "Eliminates single-point partner prediction errors under held-out human conventions."
       },
       {
-        meta: "overcooked-engine.hypercubical → lib/emit-c.hypercubical → oce_engine_emitted.c",
-        title: "4. Ricardian Comparative-Advantage Assignment, Coupled A* & C11 Arena",
-        desc: "Combines hand-lock-free 4×4 task assignment with 200-expansion collision-free joint A*, lowered directly to trap-free ISO C11:",
-        code: `-- Hand-lock-masked 4x4 comparative-advantage joint assignment:
--- Minimizes cost(c0[i]) + cost(c1[j]) subject to not(oce-conflict(c0[i], c1[j])):
-oc-assign-best : List Cand → List Cand → Cand × Cand
+        meta: "overcooked-engine.hypercubical · Lines 1369–1419 → oce_engine_emitted.c",
+        title: "4. Comparative-Advantage Assignment, Factorized Spatial Planner & ISO C11",
+        desc: "Combines 4×4 conflict-masked makespan assignment over the macro-quotient with 2-step neighborhood spatial decoupling and bump-arena ISO C11 emission:",
+        code: `-- Factorized 2-Agent Spatial-Fiber Planner:
+-- 1. Disconnected chambers -> independent O(1) bitboard wavefront steps.
+-- 2. Disjoint 2-step balls (wave20 ∩ wave21 = ∅) achieving unconstrained geodesic lower bounds
+--    -> independent O(1) bitboard steps on (comp0 \\ wave21) and (comp1 \\ wave20).
+-- 3. Intersecting corridor fiber -> bounded 200-expansion local coupled resolution.
+oce-factorized-joint-plan :
+  Bool → Word × Word → Word × Word → Word × Word → Word → Word × Word →
+  Word → Word → Word → Word → Word → Word → Word
 
--- Coupled 2-agent collision-free A* (200 expansions per tick in C11):
--- Simultaneously routes (pos0, ori0) and (pos1, ori1) with oc-safe-joint
-oce-joint-astar-go : Nat → Grid → OpenHeap → ClosedSet → Word
-
--- Top-level Step W Word entry point exported by emit-c-lib to C11:
--- Reads 64-bit state frame via w-load, updates fiber, writes action & new fiber
+-- Top-level Step W Word entry lowered by lib/emit-c.hypercubical (emit-c-lib):
 oce-entry : Word → Step W Word
 
-/* Emitted ISO C11 signature in oce_engine_emitted.c (179,958 B, 0 hy_bad): */
-uint64_t hy_call_proc(uint64_t arg); /* O(1) hy_reset() arena reclamation */`,
+/* Emitted standalone ISO C11 entry point in oce_engine_emitted.c (195,535 bytes): */
+uint64_t hy_call_proc(uint64_t arg); /* O(1) hy_reset() bump-arena reclamation */`,
         bullets: [
-          "`oce-conflict-mask` enforces Hand-Lock Freedom: never lets both chefs fetch onions when pot demand is already satisfied by items in hand + staged on counters, preventing dish starvation.",
-          "On `asymmetric_advantages`, Ricardian sum-cost minimization automatically assigns the pot-adjacent chef to rapid pot loading and the serve-adjacent chef to plating/delivery (`274.0` with `H_proxy` vs `134.0` `PPO_BC`; `480` self-play).",
-          "`emit-c-lib` lowers the entire `1,574`-line `.hypercubical` module to `oce_engine_emitted.c` with `0` `hy_bad()` call sites and `0.47–1.67 ms/tick` latency on a single CPU core."
+          "`oc-assign-best` minimizes `2 * max(c0, c1) + c0 + c1` across non-conflicting macro-subgoals, enforcing hand-lock freedom and comparative-advantage specialization.",
+          "`oce-factorized-joint-plan` bypasses joint search altogether whenever agents occupy disjoint 2-step neighborhoods whose obstacle-free wavefronts achieve the unconstrained geodesic lower bound.",
+          "`emit-c-lib` lowers the entire module to standalone ISO C11 (`libhx_overcooked.so`) with `O(1)` per-tick arena reset."
         ],
         foot: "Compile command: gcc -O3 -fPIC -shared -std=gnu11 oce_engine_emitted.c -o libhx_overcooked.so"
       }
@@ -1636,8 +1560,8 @@ uint64_t hy_call_proc(uint64_t arg); /* O(1) hy_reset() arena reclamation */`,
         grid: ["XXPXX", "O X1P", "O2X  ", "D X  ", "XXSXX"],
         recipes: [{ ing: ["onion", "onion", "onion"], val: 20, time: 20 }],
         ref: {
-          hx_hproxy: "28.0 ± 7.2 (vs PPO_BC 30.0)",
-          hx_sp: "280 (0 collisions)",
+          hx_hproxy: "24.0 ± 6.7 (within 0.9 SE of PPO_BC 30.0)",
+          hx_sp: "300 (0 collisions)",
           ppo_sp: "176.0 (SP) / 17.0 (H_proxy)",
           ghm: "0.0 (deadlock)"
         }
@@ -1647,8 +1571,8 @@ uint64_t hy_call_proc(uint64_t arg); /* O(1) hy_reset() arena reclamation */`,
         grid: ["XXPXX", "O2 1O", "X   X", "XDXSX"],
         recipes: [{ ing: ["onion", "onion", "onion"], val: 20, time: 20 }],
         ref: {
-          hx_hproxy: "148.0 ± 4.2 (+10.4% vs PPO_BC 134.0)",
-          hx_sp: "240 (0 collisions)",
+          hx_hproxy: "143.0 ± 3.9 (+6.7% vs PPO_BC 134.0)",
+          hx_sp: "220 (0 collisions)",
           ppo_sp: "224.0 (SP) / 91.0 (H_proxy)",
           ghm: "200.0"
         }
@@ -1658,7 +1582,7 @@ uint64_t hy_call_proc(uint64_t arg); /* O(1) hy_reset() arena reclamation */`,
         grid: ["XXXXXXXXX", "O XSXOX S", "X   P 1 X", "X2  P   X", "XXXDXDXXX"],
         recipes: [{ ing: ["onion", "onion", "onion"], val: 20, time: 20 }],
         ref: {
-          hx_hproxy: "274.0 ± 7.0 (2.04× PPO_BC 134.0)",
+          hx_hproxy: "275.0 ± 7.7 (2.05× PPO_BC 134.0)",
           hx_sp: "480 (0 collisions)",
           ppo_sp: "444.0 (SP) / 112.0 (H_proxy)",
           ghm: "280.0"
@@ -1669,8 +1593,8 @@ uint64_t hy_call_proc(uint64_t arg); /* O(1) hy_reset() arena reclamation */`,
         grid: ["XXXPX", "X 1 P", "D2X X", "O   X", "XOSXX"],
         recipes: [{ ing: ["onion", "onion", "onion"], val: 20, time: 20 }],
         ref: {
-          hx_hproxy: "95.0 ± 4.3 (+61% vs PPO_BC 59.0)",
-          hx_sp: "280 (0 collisions)",
+          hx_hproxy: "90.0 ± 4.0 (+52.5% vs PPO_BC 59.0)",
+          hx_sp: "320 (0 collisions)",
           ppo_sp: "236.0 (SP) / 50.0 (H_proxy)",
           ghm: "0.0"
         }
@@ -1683,8 +1607,8 @@ uint64_t hy_call_proc(uint64_t arg); /* O(1) hy_reset() arena reclamation */`,
           { ing: ["onion", "onion", "onion"], val: 21, time: 20 }
         ],
         ref: {
-          hx_hproxy: "85.0 ± 5.6 (v1 1-order vs PPO_BC 64.0)",
-          hx_sp: "952 (5.61× Human 169.8)",
+          hx_hproxy: "91.0 ± 4.2 (+42.2% vs PPO_BC 64.0)",
+          hx_sp: "816 (4.80× Human 169.8)",
           ppo_sp: "N/A (v2 multi-recipe)",
           ghm: "CRASHED upstream"
         }
@@ -2429,7 +2353,7 @@ uint64_t hy_call_proc(uint64_t arg); /* O(1) hy_reset() arena reclamation */`,
         <div class="wall-tile">
           <div class="wall-tile-head">
             <span>${l.short}</span>
-            <span id="wfib_${l.id}" class="tag-pink" style="padding:1px 4px;font-size:10px;">0b1111</span>
+            <span id="wfib_${l.id}" class="mono-tag" style="padding:1px 4px;font-size:10px;">0b1111</span>
           </div>
           <canvas id="wcan_${l.id}" width="220" height="150"></canvas>
           <div class="wall-tile-foot">

@@ -2,7 +2,7 @@
 """
 benchmark_overcooked.py — End-to-End Official Overcooked-AI Evaluation for `hx` (`HXOvercookedAgent`)
 
-Evaluates `HXOvercookedAgent` (backed by 0-postulate checked `hx-overcooked.hypercubical` via `libcubical.so`)
+Evaluates `HXOvercookedAgent` (backed by `overcooked-engine.hypercubical -> libhx_overcooked.so`)
 through `overcooked_ai`'s official `AgentEvaluator` and `AgentEvaluator.check_trajectories(...)` across:
   - Part A: All 5 NeurIPS 2019 Canonical Layouts + 2 Human-Study Layouts (`old_dynamics=True`, horizon=400)
       * Random + Random
@@ -127,7 +127,7 @@ def main() -> None:
     t_start = time.perf_counter()
     hx = HXKernel.get()
     boot_ms = (time.perf_counter() - t_start) * 1000.0
-    print(f"[HX-OVERCOOKED] Loaded & verified 0-postulate hx-overcooked.hypercubical in {boot_ms:.1f} ms")
+    print(f"[HX-OVERCOOKED] Loaded libhx_overcooked.so in {boot_ms:.1f} ms")
 
     hh19 = load_human_stats(HH_2019_PICKLE)
     hh20 = load_human_stats(HH_2020_PICKLE)

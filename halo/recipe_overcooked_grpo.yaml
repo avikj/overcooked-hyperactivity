@@ -1,9 +1,9 @@
 # White Circle Halo Competition — Async Environmental GRPO Recipe for Overcooked-AI
 # Compatible with `whitecircle/halo` (`competition` branch) `examples/grpo/environmental/`
-# Warm-start with `halo/data/sft_trajectories.jsonl` (distilled from 0-postulate `HXOvercookedAgent`),
+# Warm-start with `halo/data/sft_trajectories.jsonl` (distilled from `HXOvercookedAgent`),
 # then train online with `halo/data/grpo_prompts.jsonl` + `score_overcooked_completion` verifier.
 
-model_name_or_path: Qwen/Qwen3.5-9B
+model_name_or_path: <base_model_id>
 
 # --- Rollout Server (vLLM / SGLang) ---
 rollout_backend: vllm

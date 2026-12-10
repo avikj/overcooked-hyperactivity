@@ -2,7 +2,7 @@
 """
 halo_overcooked_kit.py — White Circle Halo Competition Post-Training & Async Environmental GRPO Kit
 
-Bridges the 0-postulate `HXOvercookedAgent` oracle (`avikj/hyperactivity`) directly into
+Bridges the `HXOvercookedAgent` observation-fiber engine (`avikj/hyperactivity`) directly into
 White Circle's Halo post-training engine (`whitecircle/halo`, branch `competition`):
 
   1. Generates SFT Warm-Start Dataset (`data/sft_trajectories.jsonl`):
@@ -193,7 +193,7 @@ def generate_datasets(out_dir: str) -> None:
                         "messages": [
                             {
                                 "role": "system",
-                                "content": "You are an optimal cooperative Overcooked-AI agent verified against zero-postulate observation-fiber and collision-freedom invariants.",
+                                "content": "You are a cooperative Overcooked-AI agent operating over observation-fiber and collision-freedom invariants.",
                             },
                             {"role": "user", "content": prompt},
                             {"role": "assistant", "content": completion},

@@ -130,33 +130,40 @@ def evaluate_single_layout(idx_and_layout: Tuple[int, str]) -> Tuple[str, Dict[s
         seed=100 + idx,
     )
 
-    # 2. Load CHAI's official pre-trained BAIR models (13.2M-15.6M timesteps)
-    off_sp = load_official_rllib_agent(layout, mode="sp", stochastic=True)
-    off_pbc = load_official_rllib_agent(layout, mode="bc", stochastic=True)
-    off_bc = load_official_bc_agent(layout, stochastic=True)
+    # 2. Load CHAI's official pre-trained BAIR models once per layout (13.2M-15.6M timesteps)
+    import copy
 
     ae = AgentEvaluator.from_layout_name(
         mdp_params={"layout_name": layout, "old_dynamics": True},
         env_params={"horizon": 400},
     )
+    off_sp = load_official_rllib_agent(layout, mode="sp", stochastic=True)
+    off_pbc = load_official_rllib_agent(layout, mode="bc", stochastic=True)
+    off_bc = load_official_bc_agent(layout, stochastic=True)
+    off_sp.set_mdp(ae.env.mdp)
+    off_pbc.set_mdp(ae.env.mdp)
+    off_bc.set_mdp(ae.env.mdp)
+    shared_mlam = getattr(off_bc, "_mlam", None)
+
+    def _clone_agent(base_ag: Agent) -> Agent:
+        ag = copy.copy(base_ag)
+        ag.reset()
+        return ag
 
     # Sanity check: official BAIR PPO_SP self-play
     np.random.seed(900 + idx)
     sp_self = ae.evaluate_agent_pair(
-        AgentPair(
-            load_official_rllib_agent(layout, mode="sp", stochastic=True),
-            load_official_rllib_agent(layout, mode="sp", stochastic=True),
-        ),
+        AgentPair(_clone_agent(off_sp), _clone_agent(off_sp)),
         num_games=5,
         display=False,
         info=False,
     )
     off_sp_self_mean = round(float(np.mean(sp_self["ep_returns"])), 2)
 
-    h_proxy_fn = lambda: PyTorchBCAgent(bc_test_m, bc_test_meta, stochastic=True)
-    off_bc_fn = lambda: load_official_bc_agent(layout, stochastic=True)
-    off_sp_fn = lambda: load_official_rllib_agent(layout, mode="sp", stochastic=True)
-    off_pbc_fn = lambda: load_official_rllib_agent(layout, mode="bc", stochastic=True)
+    h_proxy_fn = lambda: PyTorchBCAgent(bc_test_m, bc_test_meta, mlam=shared_mlam, stochastic=True)
+    off_bc_fn = lambda: _clone_agent(off_bc)
+    off_sp_fn = lambda: _clone_agent(off_sp)
+    off_pbc_fn = lambda: _clone_agent(off_pbc)
     hx_fn = lambda: HXOvercookedAgent()
 
     # Panel A: Held-Out Neural Human Proxy (H_proxy = BC_test) across both seats (N=20)
@@ -217,7 +224,7 @@ def main() -> None:
         "layouts": {},
     }
 
-    with ProcessPoolExecutor(max_workers=5) as pool:
+    with ProcessPoolExecutor(max_workers=2) as pool:
         futs = {
             pool.submit(evaluate_single_layout, (idx, layout)): layout
             for idx, layout in enumerate(CANONICAL_LAYOUTS)

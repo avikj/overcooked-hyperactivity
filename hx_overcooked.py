@@ -1,20 +1,20 @@
 """
-hx_overcooked.py — Thin Zero-Logic State Marshaler for the Checked `.hypercubical` Overcooked-AI Engine
+hx_overcooked.py — Thin State Marshaler for the Factorized `.hypercubical` Overcooked-AI Engine
 
-100% of the Overcooked-AI algorithm — 128-bit twin-word bitboard wavefront reachability (`oce-reach`),
+The cooperative algorithm — macro/spatial state-space factorization (`oc-state-factor-equiv`,
+`oc-thm-motion-preserves-macro`), 128-bit twin-word bitboard wavefront reachability (`oce-reach`),
 orientation-aware interaction cost (`oce-icost`), causal bridge & island relay classification
-(`oce-shared-bridges`, `oce-relay-counters`), geometry-aware multi-recipe value-rate optimization
-(`oce-best-recipe`), exact partner observation-fiber contraction (`oce-update-fiber`, eq. 10.12
-`knowledge-after` with zero prior distribution), exact `GreedyHumanModel` policy prediction
-(`oce-ghm-act`), zero-hardcoding pipeline task synthesis (`oce-build-cands`), Hand-Lock Freedom
-conflict masking (`oce-conflict-mask`), Ricardian comparative-advantage 4x4 assignment (`oc-assign-best`),
-coupled 2-agent collision-free Bellman lookahead (`oce-joint-plan`), and warranted collision-free
-best-response (`oce-warranted-plan`, eq. 1.3 `Warrants`) — lives inside checked
-`experiments/overcooked/overcooked-engine.hypercubical` (0 postulates) and is emitted directly by
-`lib/emit-c.hypercubical` (`emit-c-lib`) into ISO C11 (`oce_engine_emitted.c` -> `libhx_overcooked.so`).
+(`oce-shared-bridges`, `oce-relay-counters`), multi-recipe value-rate optimization (`oce-best-recipe`),
+online partner observation-fiber contraction (`oce-update-fiber`, `knowledge-after`), 128-bit partner
+next-position fiber construction & universal collision safety (`oce-partner-next-fiber`,
+`oce-safe-over-fiber`, `SafeAt` / `Warrants`), modular quotient-graph macro-transition synthesis
+(`oce-macro-cands`), Hand-Lock Freedom conflict masking (`oce-conflict-mask`), Ricardian
+comparative-advantage 4x4 assignment (`oc-assign-best`), spatial coupling-zone factorized planning
+(`oce-factorized-joint-plan`), and fiber-warranted single-agent best-response
+(`oce-fiber-warranted-plan`) — executes inside `experiments/overcooked/overcooked-engine.hypercubical`
+lowered via `lib/emit-c.hypercubical` (`emit-c-lib`) to ISO C11 (`oce_engine_emitted.c` -> `libhx_overcooked.so`).
 
-This Python file performs ZERO planning, ZERO BFS, ZERO task scoring, and ZERO heuristic logic:
-it packs the raw `OvercookedGridworld` + `OvercookedState` into the 46-word (368-byte) array
+This Python file packs `OvercookedGridworld` + `OvercookedState` into the 46-word (368-byte) array
 expected by `oce-step-proc` and decodes the returned 4-bit action index.
 """
 
