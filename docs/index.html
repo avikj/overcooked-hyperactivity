@@ -777,10 +777,10 @@
 
   <main class="container">
     <section class="hero">
-      <div class="hero-eyebrow">Self-Contained Collaborator Briefing · InterACT / CHAI Zero-Shot Human-AI Coordination</div>
+      <div class="hero-eyebrow">avikj/hyperactivity · De Morgan Cubical Type Theory &amp; Interaction Nets → ISO C11 (0 Postulates · 0 LLMs · 0 Priors · 0 hy_bad)</div>
       <h1>Zero-Prior Observation-Fiber Coordination on Overcooked-AI — From First Principles to Native C11</h1>
       <p class="hero-lead">
-        This page is a complete, self-contained introduction to <strong><code>hyperactivity</code></strong> (<a href="https://github.com/avikj/hyperactivity"><code>avikj/hyperactivity</code></a>) demonstrated on UC Berkeley CHAI's canonical <a href="https://github.com/HumanCompatibleAI/overcooked_ai"><code>Overcooked-AI</code></a> benchmark (Carroll et al., NeurIPS 2019). With <strong>zero human training demonstrations, zero behavioral-cloning priors, zero scalar reward fitting, and zero Python search heuristics</strong>, a single <code>1,574</code>-line checked <code>.hypercubical</code> program (<a href="https://github.com/avikj/overcooked-hyperactivity/blob/main/overcooked-engine.hypercubical"><code>overcooked-engine.hypercubical</code></a>, lowered directly to ISO C11 via <code>lib/emit-c.hypercubical</code>) outperforms CHAI's official 15.6M-step BAIR human-aware RL checkpoints (<code>PPO_BC</code>) by <strong>+49.6%</strong> on held-out neural human proxies (<code>126.0</code> vs. <code>84.2</code>) <em>and</em> beats <code>PPO_BC</code> even when paired with <code>PPO_BC</code>'s own in-distribution training partner <code>BC_train</code> (<code>140.4</code> vs. <code>132.4</code>).
+        A partner's observed actions <code>y = o(h)</code> do not identify a single hidden policy; they determine the observation fiber <code>fiber o y = (h : H) &times; (o h &equiv; y)</code> of all partner conventions compatible with <code>y</code>, warranting a joint-progress action only when <code>Warrants o y P = (hp : fiber o y) &rarr; P (fst hp)</code> holds across the entire compatible family. Compressing human diversity into one offline behavioral-cloning point prior (<code>BC_train</code>) and running 15.6M PPO steps against that frozen checkpoint (<code>PPO_BC</code>) collapses when paired with an unseen convention (<code>H_proxy</code>: <code>132.4 &rarr; 84.2</code>, <code>&minus;36.4%</code>). <strong><code>hyperactivity</code></strong> (<a href="https://github.com/avikj/hyperactivity"><code>avikj/hyperactivity</code></a>) retains and contracts the partner fiber online with <strong>zero human training demonstrations, zero neural weights or LLMs, zero scalar reward fitting, and zero Python search heuristics</strong> inside a single <code>1,574</code>-line checked <code>.hypercubical</code> module (<a href="https://github.com/avikj/overcooked-hyperactivity/blob/main/overcooked-engine.hypercubical"><code>overcooked-engine.hypercubical</code></a>, <code>0</code> postulates, lowered directly to ISO C11 via <code>lib/emit-c.hypercubical</code>)—outperforming UC Berkeley CHAI's official 15.6M-step BAIR <code>PPO_BC</code> checkpoints by <strong>+49.6%</strong> on held-out <code>H_proxy</code> (<code>126.0</code> vs. <code>84.2</code>) <em>and</em> beating <code>PPO_BC</code> even on <code>PPO_BC</code>'s own in-distribution training partner <code>BC_train</code> (<code>140.4</code> vs. <code>132.4</code>) on <a href="https://github.com/HumanCompatibleAI/overcooked_ai"><code>Overcooked-AI</code></a> (Carroll et al., NeurIPS 2019).
       </p>
     </section>
 
@@ -808,20 +808,17 @@
     </section>
 
     <!-- ===================================================================== -->
-    <!-- SECTION 00: GENTLE SELF-CONTAINED PRIMER TO HYPERACTIVITY             -->
+    <!-- SECTION 00: KERNEL ARCHITECTURE & FIBER COORDINATION                  -->
     <!-- ===================================================================== -->
     <section id="sec-intro" class="section-block" style="margin-top:0;">
-      <div class="sec-kicker">Section 00 · Gentle 3-Minute Primer (Zero Type-Theory Prerequisites)</div>
-      <h2>What Is <code>hyperactivity</code>, and How Does It Coordinate Without Priors or Weights?</h2>
+      <div class="sec-kicker">Section 00 · Architecture &amp; Exact Definitions</div>
+      <h2>Routines, Relations, and Rationales in One Zero-Prior Cubical Substrate</h2>
       <p>
-        If you come from deep RL, assistance games, or foundation models, here is the entire idea of <strong><code>hyperactivity</code></strong> in plain language. Modern AI and formal computer science have historically suffered from opposite halves of a split:
+        <strong>(1) Offline Point-Priors</strong> compress multi-modal partner behavior into a single average policy network (<code>BC_train</code>), then optimize millions of gradient steps (<code>PPO_BC</code>) against that fixed partner; when a partner follows a different hallway or plating convention (<code>H_proxy</code>), the point prior misfires (<code>132.4 → 84.2</code>, <code>&minus;36.4%</code>).<br/>
+        <strong>(2) Traditional Proof Assistants</strong> (Coq, Agda, Lean) verify invariants statically, but evaluate on heap-allocating runtimes disconnected from sub-millisecond real-time control loops, C11 shared libraries, and hardware synthesis.
       </p>
       <p>
-        <strong>(1) Deep RL &amp; Behavioral Priors</strong> compress messy human behavior into a single point-estimate or fixed prior network (such as <code>BC_train</code>), then run millions of gradient steps (<code>PPO_BC</code>) against that frozen partner. When paired with a human who follows a slightly different timing or hallway convention (<code>H_proxy</code>), the fixed prior misfires and coordination collapses (<code>132.4 → 84.2</code>, <code>&minus;36.4%</code>).<br/>
-        <strong>(2) Traditional Proof Assistants</strong> (Coq, Agda, Lean) can prove exact invariants, but execute on slow, heap-allocating runtimes disconnected from sub-millisecond control loops, GPUs, or hardware.
-      </p>
-      <p>
-        <strong><code>hyperactivity</code> unifies proof, epistemic inference, and native systems code into one substrate (<code>.hypercubical</code>):</strong> every definition is typechecked with <strong>zero unproven axioms</strong> (<code>0 postulates</code>) in De Morgan cubical type theory, evaluated on local principal-port interaction nets, and lowered directly via <code>lib/emit-c.hypercubical</code> into self-contained ISO C11 (or Metal/CUDA/Verilog) with <code>O(1)</code> per-tick arena memory reclamation.
+        <strong><code>hyperactivity</code> unifies constructive proof, online fiber inference, and zero-GC systems execution in one term language (<code>.hypercubical</code>):</strong> every definition checks with <strong>zero unproven axioms</strong> (<code>0 postulates</code>) in De Morgan cubical type theory, reduces on local principal-port Lafont interaction nets, and lowers directly via <code>lib/emit-c.hypercubical</code> into standalone ISO C11 with <code>O(1)</code> per-tick arena reclamation.
       </p>
 
       <div class="primer-split">
