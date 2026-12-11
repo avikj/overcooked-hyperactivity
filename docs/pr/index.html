@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Opening Pull Request — HumanCompatibleAI/overcooked_ai</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      max-width: 640px;
+      margin: 32px auto;
+      padding: 0 20px;
+      line-height: 1.5;
+    }
+    h1 { font-size: 1.2rem; margin-bottom: 0.4rem; }
+    p { font-size: 0.95rem; opacity: 0.85; }
+    .btn {
+      display: inline-block;
+      margin: 6px 8px 6px 0;
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: 1px solid #2da44e;
+      background: #2da44e;
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn.secondary {
+      background: transparent;
+      border-color: #888;
+      color: inherit;
+    }
+    pre {
+      white-space: pre-wrap;
+      word-break: break-word;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(128,128,128,0.35);
+      font-size: 0.82rem;
+      max-height: 320px;
+      overflow: auto;
+    }
+  </style>
+</head>
+<body>
+  <h1>Redirecting in Safari to Pre-Filled GitHub Pull Request&hellip;</h1>
+  <p>Routing via <code>avikj.github.io</code> bypasses the iOS GitHub App Universal Link hijack so Mobile Safari opens the web Pull Request form directly with Title and Description pre-filled.</p>
+  <div>
+    <button class="btn" id="openBtn" type="button">Open Pre-Filled PR in Safari</button>
+    <button class="btn secondary" id="copyBodyBtn" type="button">Copy PR Description</button>
+    <button class="btn secondary" id="copyTitleBtn" type="button">Copy Title</button>
+  </div>
+  <pre id="previewBox"></pre>
+
+  <script>
+    const PR_TITLE = "feat(pytorch): native PyTorch BC/PPO, zero-TF BAIR checkpoint loaders (#162), v2 GreedyHumanModel & featurize_state fixes (#165)";
+
+    const PR_BODY = [
+      "# Description",
+      "",
+      "Restores a self-contained PyTorch Behavioral Cloning (`BC`) and Self-Play / Human-Aware `PPO` (`PPO_SP`, `PPO_BC`) stack on Python `>=3.10` (#162), loads all 15 bundled 2019 BAIR checkpoints directly in PyTorch without TensorFlow or Ray, fixes `featurize_state` player-index closure capture (#165), and fixes `GreedyHumanModel` crashing on multi-recipe / `old_dynamics=False` v2 layouts.",
+      "",
+      "### Summary of Changes",
+      "",
+      "1. **Native PyTorch BC, PPO & Zero-TF/Zero-Ray BAIR Loaders (`src/human_aware_rl/pytorch`, fixes #162)**",
+      "   - `bc.py`: `BCNetwork` (`[64, 64]` MLP on 96-D `featurize_state` with stuck-agent unblocking), `PyTorchBCAgent`, and `train_bc_model` / `save_bc_model` / `load_bc_model` on `2019_hh_trials_{train,test,all}.pickle`.",
+      "   - `ppo.py`: `OvercookedCNNActorCritic` (NeurIPS 2019 `5x5`/`3x3`/`3x3` `LeakyReLU(0.2)` CNN + `3x64` MLP on `lossless_state_encoding`), `ActorCritic`, `PyTorchPPOAgent`, and `train_ppo_overcooked` with GAE and reward-shaping annealing for `PPO_SP` and `PPO_BC`.",
+      "   - `rllib_compat.py`: `load_official_rllib_agent` and `load_official_bc_agent`, loading all 10 bundled BAIR `Rllib*SP`/`Rllib*BC` policies (`13.2M-15.6M` steps; `248.0` 5-layout `PPO_SP` self-play mean) and all 5 TF2 `bc_params` shards directly in PyTorch with zero TensorFlow or Ray dependencies.",
+      "2. **Multi-Recipe / `old_dynamics=False` `GreedyHumanModel` Fix (`src/overcooked_ai_py/agents/agent.py`)**",
+      "   - Fixes `AssertionError` across all 8 multi-recipe / tomato v2 layouts where `ml_action` queried `pickup_onion_actions` on tomato-only maps and omitted `start_cooking_actions` when `old_dynamics=False`.",
+      "3. **`featurize_state` Closure Indexing & Docstring Fix (`src/overcooked_ai_py/mdp/overcooked_mdp.py`, fixes #165)**",
+      "   - Binds `idx` explicitly in `make_closest_feature(idx, ...)` instead of capturing outer loop variable `i`, and aligns docstring slice offsets.",
+      "4. **Packaging & CI Tests (`pyproject.toml`, `process_dataframes.py`, `testing/pytorch_bc_ppo_test.py`, `README.md`)**",
+      "   - Relaxes `requires-python` to `>=3.10`, adds optional `[pytorch]` extra (`pip install -e \".[pytorch]\"`), removes deprecated `numpy.core.numeric` import, fixes `data_path_to_layouts` loop shadowing, and passes both base CI (`unittest discover` without `torch`) and `[pytorch]` CI (`58/58` tests).",
+      "",
+      "Fixes #162",
+      "Fixes #165",
+      "",
+      "## Type of change",
+      "",
+      "- [x] Bug fix (non-breaking change which fixes an issue)",
+      "- [x] New feature (non-breaking change which adds functionality)",
+      "- [ ] Breaking change (fix or feature that would cause existing functionality to not work as expected)",
+      "- [x] This change requires a documentation update",
+      "",
+      "# Checklist:",
+      "",
+      "- [x] I have commented my code, particularly in hard-to-understand areas",
+      "- [x] I have made corresponding changes to the documentation",
+      "- [x] My changes generate no new warnings",
+      "- [x] I have added tests that prove my fix is effective or that my feature works"
+    ].join("\n");
+
+    const qs = new URLSearchParams({
+      quick_pull: "1",
+      expand: "1",
+      title: PR_TITLE,
+      body: PR_BODY
+    }).toString();
+
+    const GH_URL = "https://github.com/HumanCompatibleAI/overcooked_ai/compare/master...avikj:overcooked_ai:feat/pytorch-bc-ppo-162?" + qs;
+
+    document.getElementById("previewBox").textContent = PR_TITLE + "\n\n" + PR_BODY;
+
+    // Scripted window.location.replace stays inside iOS Safari (does NOT trigger iOS Universal Links to GitHub App):
+    document.getElementById("openBtn").addEventListener("click", function () {
+      setTimeout(function () { window.location.assign(GH_URL); }, 40);
+    });
+
+    document.getElementById("copyBodyBtn").addEventListener("click", function (e) {
+      navigator.clipboard.writeText(PR_BODY);
+      e.target.textContent = "Copied Description!";
+    });
+
+    document.getElementById("copyTitleBtn").addEventListener("click", function (e) {
+      navigator.clipboard.writeText(PR_TITLE);
+      e.target.textContent = "Copied Title!";
+    });
+
+    if (!window.location.search.includes("stay=1")) {
+      window.location.replace(GH_URL);
+    }
+  </script>
+</body>
+</html>
