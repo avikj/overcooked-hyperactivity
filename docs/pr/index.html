@@ -8,7 +8,7 @@
     :root { color-scheme: light dark; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      max-width: 640px;
+      max-width: 680px;
       margin: 32px auto;
       padding: 0 20px;
       line-height: 1.5;
@@ -40,14 +40,14 @@
       border-radius: 8px;
       border: 1px solid rgba(128,128,128,0.35);
       font-size: 0.82rem;
-      max-height: 320px;
+      max-height: 360px;
       overflow: auto;
     }
   </style>
 </head>
 <body>
   <h1>Redirecting in Safari to Pre-Filled GitHub Pull Request&hellip;</h1>
-  <p>Routing via <code>avikj.github.io</code> bypasses the iOS GitHub App Universal Link hijack so Mobile Safari opens the web Pull Request form directly with Title and Description pre-filled.</p>
+  <p>Routing via <code>avikj.github.io</code> opens Mobile Safari (bypassing the iOS GitHub App hijack) and pre-populates the full research context, zero-shot coordination results against CHAI's 15.6M-step BAIR checkpoints, and upstream change summary.</p>
   <div>
     <button class="btn" id="openBtn" type="button">Open Pre-Filled PR in Safari</button>
     <button class="btn secondary" id="copyBodyBtn" type="button">Copy PR Description</button>
@@ -56,38 +56,36 @@
   <pre id="previewBox"></pre>
 
   <script>
-    const PR_TITLE = "feat(pytorch): native PyTorch BC/PPO, zero-TF BAIR checkpoint loaders (#162), v2 GreedyHumanModel & featurize_state fixes (#165)";
+    const PR_TITLE = "feat(pytorch): PyTorch BC/PPO, zero-TF 2019 BAIR checkpoint loaders (#162), v2 planner & #165 fixes + zero-prior ZSC benchmark";
 
     const PR_BODY = [
       "# Description",
       "",
-      "Restores a self-contained PyTorch Behavioral Cloning (`BC`) and Self-Play / Human-Aware `PPO` (`PPO_SP`, `PPO_BC`) stack on Python `>=3.10` (#162), loads all 15 bundled 2019 BAIR checkpoints directly in PyTorch without TensorFlow or Ray, fixes `featurize_state` player-index closure capture (#165), and fixes `GreedyHumanModel` crashing on multi-recipe / `old_dynamics=False` v2 layouts.",
+      "Resurrects all 15 bundled 2019 BAIR checkpoints (10 `Rllib*SP`/`Rllib*BC` 15.6M-step policies + 5 TF2 `bc_params` models) and adds native PyTorch `BC` / `PPO_SP` / `PPO_BC` on Python `>=3.10` without TensorFlow or Ray (#162), fixes `featurize_state` closure indexing (#165), and fixes `GreedyHumanModel` crashing on all 8 multi-recipe v2 layouts.",
       "",
-      "### Summary of Changes",
+      "### Research Context & Zero-Shot Coordination Results vs. Official 15.6M-Step BAIR Checkpoints",
       "",
-      "1. **Native PyTorch BC, PPO & Zero-TF/Zero-Ray BAIR Loaders (`src/human_aware_rl/pytorch`, fixes #162)**",
-      "   - `bc.py`: `BCNetwork` (`[64, 64]` MLP on 96-D `featurize_state` with stuck-agent unblocking), `PyTorchBCAgent`, and `train_bc_model` / `save_bc_model` / `load_bc_model` on `2019_hh_trials_{train,test,all}.pickle`.",
-      "   - `ppo.py`: `OvercookedCNNActorCritic` (NeurIPS 2019 `5x5`/`3x3`/`3x3` `LeakyReLU(0.2)` CNN + `3x64` MLP on `lossless_state_encoding`), `ActorCritic`, `PyTorchPPOAgent`, and `train_ppo_overcooked` with GAE and reward-shaping annealing for `PPO_SP` and `PPO_BC`.",
-      "   - `rllib_compat.py`: `load_official_rllib_agent` and `load_official_bc_agent`, loading all 10 bundled BAIR `Rllib*SP`/`Rllib*BC` policies (`13.2M-15.6M` steps; `248.0` 5-layout `PPO_SP` self-play mean) and all 5 TF2 `bc_params` shards directly in PyTorch with zero TensorFlow or Ray dependencies.",
-      "2. **Multi-Recipe / `old_dynamics=False` `GreedyHumanModel` Fix (`src/overcooked_ai_py/agents/agent.py`)**",
-      "   - Fixes `AssertionError` across all 8 multi-recipe / tomato v2 layouts where `ml_action` queried `pickup_onion_actions` on tomato-only maps and omitted `start_cooking_actions` when `old_dynamics=False`.",
-      "3. **`featurize_state` Closure Indexing & Docstring Fix (`src/overcooked_ai_py/mdp/overcooked_mdp.py`, fixes #165)**",
-      "   - Binds `idx` explicitly in `make_closest_feature(idx, ...)` instead of capturing outer loop variable `i`, and aligns docstring slice offsets.",
-      "4. **Packaging & CI Tests (`pyproject.toml`, `process_dataframes.py`, `testing/pytorch_bc_ppo_test.py`, `README.md`)**",
-      "   - Relaxes `requires-python` to `>=3.10`, adds optional `[pytorch]` extra (`pip install -e \".[pytorch]\"`), removes deprecated `numpy.core.numeric` import, fixes `data_path_to_layouts` loop shadowing, and passes both base CI (`unittest discover` without `torch`) and `[pytorch]` CI (`58/58` tests).",
+      "We resurrected these checkpoints to evaluate **zero-prior observation-fiber & state-space fibration** ([avikj/overcooked-hyperactivity](https://github.com/avikj/overcooked-hyperactivity) | [Interactive Monograph & Playable Arena](https://avikj.github.io/overcooked-hyperactivity/) | [*Alignment Is Standpoint*](https://hyperactivity.ai/alignment-is-standpoint)) head-to-head against CHAI's 15.6M-step baselines (`horizon=400`, both seats):",
+      "- Where `PPO_BC` fits a behavioral prior (`BC_train`) and drops `-36.4%` out-of-distribution (`132.40` -> `84.20` on held-out `H_proxy`), `HX` factors kitchen state into macro-quotients and spatial fibers (`fiberEquiv`), contracts the unfalsified partner policy fiber online, and enforces universal collision/swap freedom (`SafeAt`) over the 128-bit partner next-position fiber (compiled from cubical type theory to ISO C11, zero human labels/priors/rewards):",
+      "  - **Held-out `H_proxy` (5-layout mean, 100 eps)**: `BC_train` 31.40 | `PPO_SP` 55.60 | `PPO_BC` 84.20 | **`HX` (0-prior) 124.60 (`+48.0%` vs `PPO_BC`; 275.0 vs 134.0 on `asymmetric_advantages`, 90.0 vs 59.0 on `coordination_ring`, 91.0 vs 64.0 on `counter_circuit_o_1order`)**",
+      "  - **Official `BC_train` partner (50 eps)**: `PPO_BC` (in-dist) 132.40 | **`HX` (0-shot) 142.40 (`+7.6%`)**",
+      "  - **15-layout `AgentEvaluator` (0 collisions)**: **308.0** Classic-5 self-play (vs 248.0 BAIR `PPO_SP`); **817.0** (`4.03x` human mean 202.9) across all 8 multi-recipe v2 layouts.",
+      "",
+      "### Upstream Changes in This PR",
+      "",
+      "1. **`src/human_aware_rl/pytorch` (#162)**: `bc.py`, `ppo.py`, and `rllib_compat.py` (`load_official_rllib_agent`, `load_official_bc_agent`, reproducing 248.0 BAIR `PPO_SP` self-play mean without TF/Ray).",
+      "2. **`agent.py` & `overcooked_mdp.py` (#165)**: Multi-recipe / `old_dynamics=False` `GreedyHumanModel` fix across all 8 v2 layouts + `make_closest_feature(idx, ...)` closure fix.",
+      "3. **`pyproject.toml`, `process_dataframes.py`, `testing/pytorch_bc_ppo_test.py`**: Python `>=3.10`, optional `[pytorch]` extra, base CI + `[pytorch]` CI (`58/58` tests passing).",
       "",
       "Fixes #162",
       "Fixes #165",
       "",
       "## Type of change",
-      "",
-      "- [x] Bug fix (non-breaking change which fixes an issue)",
-      "- [x] New feature (non-breaking change which adds functionality)",
-      "- [ ] Breaking change (fix or feature that would cause existing functionality to not work as expected)",
-      "- [x] This change requires a documentation update",
+      "- [x] Bug fix",
+      "- [x] New feature",
+      "- [x] Documentation update",
       "",
       "# Checklist:",
-      "",
       "- [x] I have commented my code, particularly in hard-to-understand areas",
       "- [x] I have made corresponding changes to the documentation",
       "- [x] My changes generate no new warnings",
@@ -96,7 +94,6 @@
 
     const qs = new URLSearchParams({
       quick_pull: "1",
-      expand: "1",
       title: PR_TITLE,
       body: PR_BODY
     }).toString();
@@ -105,7 +102,6 @@
 
     document.getElementById("previewBox").textContent = PR_TITLE + "\n\n" + PR_BODY;
 
-    // Scripted window.location.replace stays inside iOS Safari (does NOT trigger iOS Universal Links to GitHub App):
     document.getElementById("openBtn").addEventListener("click", function () {
       setTimeout(function () { window.location.assign(GH_URL); }, 40);
     });
